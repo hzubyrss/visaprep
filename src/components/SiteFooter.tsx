@@ -1,12 +1,31 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { CurrencyDropdown } from "@/components/CurrencyDropdown";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
 import { SITE_DOMAIN, SUPPORT_EMAIL } from "@/lib/site";
 
 export function SiteFooter() {
+  const [showStickyTop, setShowStickyTop] = useState(false);
+
+  useEffect(() => {
+    const updateScrollVisibility = () => {
+      const doc = document.documentElement;
+      const scrollable = doc.scrollHeight - window.innerHeight;
+      setShowStickyTop(scrollable > 0 && window.scrollY / scrollable >= 0.6);
+    };
+
+    updateScrollVisibility();
+    window.addEventListener("scroll", updateScrollVisibility, { passive: true });
+    window.addEventListener("resize", updateScrollVisibility, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScrollVisibility);
+      window.removeEventListener("resize", updateScrollVisibility);
+    };
+  }, []);
+
   const scrollToTop = () => {
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -14,7 +33,8 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="relative mt-auto overflow-hidden bg-[#071D45] text-slate-200">
+    <>
+      <footer className="relative mt-auto overflow-hidden bg-[#071D45] text-slate-200">
       {/* Subtle World Map Dots Texture */}
       <div
         aria-hidden="true"
@@ -120,5 +140,22 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+
+      <button
+        type="button"
+        onClick={scrollToTop}
+        aria-label="Go to top"
+        aria-hidden={!showStickyTop}
+        tabIndex={showStickyTop ? 0 : -1}
+        className={`fixed right-4 bottom-5 z-40 inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white shadow-[0_14px_32px_-8px_rgba(37,99,235,0.55)] ring-2 ring-white/85 transition-all duration-200 hover:bg-[#1D4ED8] sm:right-6 sm:bottom-6 ${
+          showStickyTop
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-3 opacity-0"
+        }`}
+      >
+        <span>Go Top</span>
+        <ArrowUp className="h-4 w-4" />
+      </button>
+    </>
   );
 }
