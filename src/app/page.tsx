@@ -246,21 +246,19 @@ export default async function VisaPrepHomePage() {
 
       <main id="main-content" className="flex-1">
         {/* 2. Hero Section */}
-        <section className="relative overflow-x-clip bg-gradient-to-br from-white via-[#F3F8FF] to-[#DCEBFF] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-34 lg:pb-28">
-          {/* Smooth Soft Blue Ambient Orbs Matching Mockup */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-16 h-[480px] w-[480px] rounded-full bg-[#BFDBFE]/45 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-24 bottom-0 h-[360px] w-[360px] rounded-full bg-[#DBEAFE]/55 blur-3xl"
-          />
+        <section
+          className="relative overflow-x-clip bg-[#EFF6FF] pt-[78px] pb-12 sm:pt-[82px] sm:pb-14 lg:pt-[86px] lg:pb-[58px]"
+          style={{
+            backgroundImage: "url('/marketing/decor/hero_soft_blue_waves.svg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
           <HeroPracticeShowcase />
         </section>
 
         {/* 3. Unified Elevated Metric & Capability Strip Overlapping Hero Bottom */}
-        <section className="relative z-10 -mt-9 px-4 sm:px-6 lg:px-8">
+        <section className="relative z-10 -mt-7 px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[1200px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_14px_36px_-12px_rgba(15,23,42,0.1)]">
             <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
               {TRUST_CAPABILITIES.map((item) => {
