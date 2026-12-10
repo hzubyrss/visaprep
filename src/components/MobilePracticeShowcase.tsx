@@ -28,20 +28,20 @@ export function MobilePracticeShowcase() {
               Android APK—fast, simple, and synced to your account.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/register"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#2563EB] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
               >
-                Open Mobile Web App
+                Mobile Web App
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/downloads"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-50"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-50"
               >
                 <Download className="h-4 w-4 text-[#0D9488]" />
-                Android APK v1.6.0
+                Android APK
               </Link>
             </div>
           </div>

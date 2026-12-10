@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Loader2, RefreshCw } from "lucide-react";
+import { Check, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -124,6 +124,7 @@ export function DynamicPricingCatalog({
   const packs = visaPlans.filter(
     (p) => p.billing_interval === "one_time" || p.slug === "business-teams"
   );
+  const hasProSlug = subscriptions.some((s) => s.slug === "starter-monthly");
 
   if (loading && visaPlans.length === 0) {
     return (
@@ -151,14 +152,14 @@ export function DynamicPricingCatalog({
   }
 
   return (
-    <div className={compactHeader ? "space-y-8" : "mt-6 space-y-14"}>
+    <div className={compactHeader ? "space-y-6" : "mt-6 space-y-14"}>
       <section>
-        {/* Top Currency Switcher & Account Sync Row */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+        {/* Top Currency Switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-semibold text-[#64748B]">Choose Currency:</span>
             <div
-              className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-1"
+              className="inline-flex rounded-full border border-[#E2E8F0] bg-white p-1 shadow-2xs"
               role="group"
               aria-label="Pricing display currency"
             >
@@ -170,10 +171,10 @@ export function DynamicPricingCatalog({
                     type="button"
                     onClick={() => setCurrency(pill.code)}
                     aria-pressed={active}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
                       active
                         ? "bg-[#2563EB] text-white shadow-2xs"
-                        : "text-[#0F172A] hover:bg-white"
+                        : "text-[#0F172A] hover:bg-[#F8FAFC]"
                     }`}
                   >
                     <CountryFlag country={pill.flag} className="h-3 w-4" />
@@ -184,111 +185,117 @@ export function DynamicPricingCatalog({
             </div>
           </div>
 
-          {user ? (
-            <Link
-              href="/dashboard/billing"
-              className="text-xs font-semibold text-[#0D9488] hover:underline"
-            >
-              Manage billing in Dashboard &rarr;
-            </Link>
-          ) : (
-            <Link
-              href="/login?next=/dashboard/billing"
-              className="text-xs font-semibold text-[#0D9488] hover:underline"
-            >
-              Existing member? Sign in &rarr;
-            </Link>
+          {!compactHeader && (
+            user ? (
+              <Link
+                href="/dashboard/billing"
+                className="text-xs font-semibold text-[#0D9488] hover:underline"
+              >
+                Manage billing in Dashboard &rarr;
+              </Link>
+            ) : (
+              <Link
+                href="/login?next=/dashboard/billing"
+                className="text-xs font-semibold text-[#0D9488] hover:underline"
+              >
+                Existing member? Sign in &rarr;
+              </Link>
+            )
           )}
         </div>
 
         {isEstimatedCurrency && (
-          <p className="mt-3 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF]/60 px-4 py-2.5 text-xs text-[#1E3A8A]">
+          <p className="mb-5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF]/70 px-4 py-2 text-xs text-[#1E3A8A]">
             <strong>Currency Disclosure:</strong> {currency} amounts are approximate display
             estimates using reference rates. Checkout and renewals are billed in USD.
           </p>
         )}
 
         {subscriptions.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
             No active VisaPrep subscriptions are currently published.
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-3 lg:gap-7">
-            {subscriptions.map((plan) => (
-              <div
-                key={plan.slug}
-                className={`flex h-full flex-col rounded-[20px] border bg-white p-7 transition ${
-                  plan.is_featured
-                    ? "border-[#2563EB] shadow-[0_14px_34px_rgba(37,99,235,0.14)] ring-2 ring-[#2563EB]"
-                    : "border-[#E2E8F0] shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:border-[#2563EB]/40"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xl font-extrabold text-[#0F172A]">{plan.name}</h3>
-                  {plan.is_featured && (
-                    <span className="rounded-full bg-[#2563EB] px-3 py-1 text-xs font-bold text-white">
-                      Popular
-                    </span>
-                  )}
-                </div>
-
-                {plan.description && (
-                  <p className="mt-2 min-h-[42px] text-sm leading-6 text-[#64748B]">
-                    {plan.description}
-                  </p>
-                )}
-
-                <div className="mt-4 flex flex-wrap items-baseline gap-1.5">
-                  <span className="text-4xl font-extrabold tracking-tight text-[#0F172A]">
-                    {plan.price_cents <= 0
-                      ? formatDisplayPrice(0)
-                      : formatDisplayPrice(plan.price_cents)}
-                  </span>
-                  <span className="text-sm font-medium text-[#64748B]">
-                    {formatCadence(plan.billing_interval, plan.price_cents)}
-                  </span>
-                </div>
-
-                {isEstimatedCurrency && plan.price_cents > 0 && (
-                  <div className="mt-1 text-xs font-medium text-[#64748B]">
-                    Checkout price: {formatUsdExact(plan.price_cents, plan.currency)}{" "}
-                    {plan.currency.toUpperCase()} {formatCadence(plan.billing_interval, plan.price_cents)}
-                  </div>
-                )}
-
-                <div className="mt-2 text-xs font-bold text-[#2563EB]">
-                  {plan.monthly_credits} credits &bull; up to {plan.max_session_minutes} min/session
-                </div>
-
-                <ul className="mt-6 flex-1 space-y-3 border-t border-[#E2E8F0] pt-5 text-sm leading-6 text-slate-700">
-                  {(plan.features || []).map((f) => (
-                    <li key={f} className="flex items-start gap-2.5">
-                      <Check className="mt-1 h-4 w-4 shrink-0 text-[#0D9488]" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={
-                    plan.price_cents <= 0
-                      ? user
-                        ? "/dashboard/start"
-                        : "/register"
-                      : user
-                      ? `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}`
-                      : `/register?next=${encodeURIComponent(`/dashboard/billing?plan=${plan.slug}`)}`
-                  }
-                  className={`mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-full px-5 py-3 text-center text-sm font-bold transition ${
-                    plan.is_featured
-                      ? "bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8]"
-                      : "bg-[#0F172A] text-white hover:bg-[#1E3A8A]"
+          <div className="mt-4 grid items-stretch gap-5 sm:grid-cols-3">
+            {subscriptions.map((plan) => {
+              const isHighlighted = hasProSlug ? plan.slug === "starter-monthly" : plan.is_featured;
+              return (
+                <div
+                  key={plan.slug}
+                  className={`relative flex h-full flex-col rounded-[20px] border bg-white p-6 transition sm:p-7 ${
+                    isHighlighted
+                      ? "border-[#2563EB] pt-8 shadow-[0_18px_40px_-14px_rgba(37,99,235,0.22)] ring-2 ring-[#2563EB]"
+                      : "border-[#E2E8F0] shadow-[0_10px_28px_-12px_rgba(15,23,42,0.06)] hover:border-[#2563EB]/40"
                   }`}
                 >
-                  {plan.price_cents <= 0 ? "Start Free" : `Choose ${plan.name}`}
-                </Link>
-              </div>
-            ))}
+                  {isHighlighted && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#2563EB] px-3.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                        <Sparkles className="h-3 w-3" />
+                        Most Popular
+                      </span>
+                    </div>
+                  )}
+
+                  <h3 className="text-lg font-extrabold text-[#0F172A]">{plan.name}</h3>
+                  {plan.description && (
+                    <p className="mt-1 min-h-[38px] text-xs leading-5 text-[#64748B]">
+                      {plan.description}
+                    </p>
+                  )}
+
+                  <div className="mt-4 flex flex-wrap items-baseline gap-1">
+                    <span className="whitespace-nowrap text-3xl font-extrabold tracking-tight text-[#0F172A] xl:text-[34px]">
+                      {plan.price_cents <= 0
+                        ? formatDisplayPrice(0)
+                        : formatDisplayPrice(plan.price_cents)}
+                    </span>
+                    <span className="whitespace-nowrap text-xs font-medium text-[#64748B]">
+                      {formatCadence(plan.billing_interval, plan.price_cents)}
+                    </span>
+                  </div>
+
+                  {isEstimatedCurrency && plan.price_cents > 0 && (
+                    <div className="mt-0.5 text-[11px] font-medium text-[#64748B]">
+                      Billed: {formatUsdExact(plan.price_cents, plan.currency)}{" "}
+                      {plan.currency.toUpperCase()}
+                    </div>
+                  )}
+
+                  <div className="mt-2 text-xs font-bold text-[#2563EB]">
+                    {plan.monthly_credits} credits &bull; {plan.max_session_minutes} min/session
+                  </div>
+
+                  <ul className="mt-5 flex-1 space-y-2.5 border-t border-[#E2E8F0] pt-4 text-xs leading-5 text-slate-700 sm:text-[13px]">
+                    {(plan.features || []).map((f) => (
+                      <li key={f} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    href={
+                      plan.price_cents <= 0
+                        ? user
+                          ? "/dashboard/start"
+                          : "/register"
+                        : user
+                        ? `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}`
+                        : `/register?next=${encodeURIComponent(`/dashboard/billing?plan=${plan.slug}`)}`
+                    }
+                    className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 py-2.5 text-center text-xs font-bold transition sm:text-sm ${
+                      isHighlighted
+                        ? "bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8]"
+                        : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
+                    }`}
+                  >
+                    {plan.price_cents <= 0 ? "Start Free" : `Get ${plan.name} →`}
+                  </Link>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>

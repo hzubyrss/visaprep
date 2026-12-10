@@ -2,22 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  ArrowRight,
-  BarChart3,
-  CheckCircle2,
-  GraduationCap,
-  Mic,
-  Plane,
-  Sparkles,
-  Volume2,
-} from "lucide-react";
-import { CountryFlag } from "@/components/CountryFlag";
+import { CheckCircle2, Mic, Sparkles, Volume2 } from "lucide-react";
 
 interface PracticeScene {
   id: string;
   label: string;
-  badgeText: string;
   applicantPhoto: string;
   applicantAlt: string;
   officerName: string;
@@ -25,144 +14,95 @@ interface PracticeScene {
   sampleQuestion: string;
   sampleFeedback: string;
   ctaHref: string;
-  ctaLabel: string;
-  kind: "visa-us" | "f1" | "uk" | "canada" | "schengen";
 }
 
 const PRACTICE_SCENES: PracticeScene[] = [
   {
     id: "us-b1b2",
-    label: "US B1/B2 Visa",
-    badgeText: "Simulated US B1/B2 Session",
+    label: "US B1/B2",
     applicantPhoto: "/hero/practice-us-b1b2.jpg",
-    applicantAlt: "Simulated applicant rehearsing a US B1/B2 visitor visa interview on laptop",
-    officerName: "Elena Rostova (AI Officer)",
+    applicantAlt: "Sample applicant practicing US B1/B2 interview",
+    officerName: "Elena Rostova",
     officerAvatar: "/avatars/elena.jpg",
-    sampleQuestion: "What is the purpose of your trip to the United States?",
-    sampleFeedback: "Clear, direct timeline with matching employer leave dates.",
+    sampleQuestion: "What is the purpose of your visit to the United States?",
+    sampleFeedback: "Clear, relevant, and confident.",
     ctaHref: "/visa-interview/usa/b1-b2",
-    ctaLabel: "Try US B1/B2",
-    kind: "visa-us",
   },
   {
     id: "f1-student",
     label: "F-1 Student",
-    badgeText: "Simulated F-1 Student Session",
     applicantPhoto: "/hero/practice-f1-student.jpg",
-    applicantAlt: "Simulated university applicant practicing US F-1 student visa answers",
-    officerName: "Marcus Vance (AI Officer)",
+    applicantAlt: "Sample applicant practicing F-1 Student interview",
+    officerName: "Marcus Vance",
     officerAvatar: "/avatars/marcus.jpg",
-    sampleQuestion: "Why did you choose this specific U.S. program, and who covers Year 1 I-20 costs?",
-    sampleFeedback: "Connects coursework fit and verified scholarship plus family funding.",
+    sampleQuestion: "Why did you choose this university and how is Year 1 funded?",
+    sampleFeedback: "Specific degree fit & verified sponsor details.",
     ctaHref: "/visa-interview/usa/f1",
-    ctaLabel: "Try F-1 Student",
-    kind: "f1",
+  },
+  {
+    id: "canada-visa",
+    label: "Canada",
+    applicantPhoto: "/hero/practice-canada-visa.jpg",
+    applicantAlt: "Sample applicant practicing Canada Study Permit interview",
+    officerName: "Maya Chen",
+    officerAvatar: "/avatars/maya.jpg",
+    sampleQuestion: "How does this Canadian program align with your background?",
+    sampleFeedback: "Logical study progression & return ties.",
+    ctaHref: "/visa-interview/canada",
   },
   {
     id: "uk-visa",
     label: "UK Visa",
-    badgeText: "Simulated UKVI Session",
     applicantPhoto: "/hero/practice-uk-visa.jpg",
-    applicantAlt: "Simulated applicant practicing UK Student Route credibility questions",
-    officerName: "Daniel Brooks (AI Officer)",
+    applicantAlt: "Sample applicant practicing UK Student Route interview",
+    officerName: "Daniel Brooks",
     officerAvatar: "/avatars/daniel.jpg",
-    sampleQuestion: "Which core university modules led you to choose this UK course?",
-    sampleFeedback: "Specific module recall with consistent CAS fee breakdown.",
+    sampleQuestion: "Which core modules make this UK course right for your career?",
+    sampleFeedback: "Accurate module knowledge & CAS clarity.",
     ctaHref: "/visa-interview/uk",
-    ctaLabel: "Try UK Track",
-    kind: "uk",
-  },
-  {
-    id: "canada-visa",
-    label: "Canada Visa",
-    badgeText: "Simulated IRCC Session",
-    applicantPhoto: "/hero/practice-canada-visa.jpg",
-    applicantAlt: "Simulated applicant preparing Canadian Study Permit and TRV answers",
-    officerName: "Maya Chen (AI Officer)",
-    officerAvatar: "/avatars/maya.jpg",
-    sampleQuestion: "How does your Canadian study plan support career progression back home?",
-    sampleFeedback: "Clear progression from prior work history to local market demand.",
-    ctaHref: "/visa-interview/canada",
-    ctaLabel: "Try Canada Track",
-    kind: "canada",
-  },
-  {
-    id: "schengen-visa",
-    label: "Schengen",
-    badgeText: "Simulated Type C Session",
-    applicantPhoto: "/hero/practice-schengen-visa.webp",
-    applicantAlt: "Simulated traveler practicing Schengen short-stay itinerary questions",
-    officerName: "Elena Rostova (AI Officer)",
-    officerAvatar: "/avatars/elena.jpg",
-    sampleQuestion: "Which Schengen country is your main destination and where are you staying?",
-    sampleFeedback: "Exact city-by-city order matching return ticket and hotel dates.",
-    ctaHref: "/visa-interview/schengen",
-    ctaLabel: "Try Schengen Track",
-    kind: "schengen",
   },
 ];
-
-function TrackIcon({ kind }: { kind: PracticeScene["kind"] }) {
-  switch (kind) {
-    case "f1":
-      return <GraduationCap className="h-3.5 w-3.5 shrink-0" />;
-    case "uk":
-      return <CountryFlag country="uk" className="h-3 w-4" />;
-    case "canada":
-      return <CountryFlag country="canada" className="h-3 w-4" />;
-    case "schengen":
-      return <CountryFlag country="eu" className="h-3 w-4" />;
-    default:
-      return <Plane className="h-3.5 w-3.5 shrink-0" />;
-  }
-}
 
 export function HeroPracticeShowcase() {
   const [selectedId, setSelectedId] = useState<string>("us-b1b2");
   const active = PRACTICE_SCENES.find((s) => s.id === selectedId) ?? PRACTICE_SCENES[0];
 
   return (
-    <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
-      {/* Subtle Outer Frame Matching Clean SaaS Preview Card */}
-      <div className="overflow-hidden rounded-[24px] border border-[#E2E8F0] bg-white p-3 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.14)] sm:p-4">
-        {/* Main Simulation Canvas */}
-        <div className="relative overflow-hidden rounded-[18px] bg-[#0F172A] aspect-[16/10] sm:aspect-[16/9.5]">
-          {/* Neutral Studio Portrait Background of AI Officer */}
+    <div className="relative mx-auto w-full max-w-[600px] lg:max-w-none">
+      {/* Glossy White Floating Frame matching approved mockup */}
+      <div className="relative rounded-[26px] border border-white/90 bg-white/95 p-2.5 shadow-[0_24px_64px_-12px_rgba(37,99,235,0.22)] ring-1 ring-[#BFDBFE]/60 sm:p-3.5">
+        <div className="relative min-h-[264px] w-full overflow-hidden rounded-[20px] bg-gradient-to-br from-[#F4F8FF] via-[#E8F1FF] to-[#DBEAFE] sm:aspect-[16/10] sm:min-h-0">
+          {/* Bright Studio Portrait cleanly framed right without washed face fog */}
           <img
             src={active.officerAvatar}
-            alt={active.officerName}
-            className="h-full w-full object-cover object-top"
+            alt={`${active.officerName} AI Interviewer`}
+            className="absolute right-0 top-0 h-full w-[58%] object-cover object-top"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0F172A]/85 via-[#0F172A]/30 to-[#0F172A]/20" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F172A]/80 via-transparent to-transparent" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F8FF] via-[#F4F8FF]/95 via-38% to-transparent to-58%" />
 
-          {/* Top Bar */}
-          <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/95 px-3 py-1 text-[11px] font-bold text-[#0F172A] shadow-sm backdrop-blur">
-              <Sparkles className="h-3 w-3 text-[#2563EB]" />
-              <span>{active.badgeText}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#0F172A]/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-teal-300 backdrop-blur">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-400" />
-              Example UI Only
-            </span>
+          {/* Top-Right Sample Simulation Tag (Honest replacement for REC badge) */}
+          <div className="absolute right-2.5 top-2.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/90 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-[#0F172A] shadow-sm backdrop-blur sm:right-3.5 sm:top-3.5 sm:px-3 sm:py-1 sm:text-[10px]">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#0D9488]" />
+            <span>Sample Simulation</span>
           </div>
 
-          {/* Left Spoken Question Speech Bubble */}
-          <div className="absolute left-3 bottom-14 z-10 max-w-[270px] rounded-2xl border border-[#DBEAFE] bg-white/95 p-3.5 shadow-lg backdrop-blur sm:left-4 sm:bottom-16 sm:max-w-[300px]">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#2563EB]">
+          {/* Left Spoken Question Card matching mockup */}
+          <div className="absolute left-2.5 top-10 z-10 w-[60%] max-w-[215px] rounded-2xl border border-[#DBEAFE] bg-white/95 p-2.5 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.16)] backdrop-blur sm:left-5 sm:top-6 sm:w-[56%] sm:max-w-[268px] sm:p-4">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2563EB]">
               <Volume2 className="h-3.5 w-3.5 shrink-0" />
               <span>Visa Officer (AI)</span>
             </div>
-            <p className="mt-1 text-xs font-semibold leading-5 text-[#0F172A] sm:text-[13px]">
-              &ldquo;{active.sampleQuestion}&rdquo;
+            <p className="mt-1.5 text-xs font-semibold leading-5 text-[#0F172A] sm:text-sm sm:leading-snug">
+              {active.sampleQuestion}
             </p>
-            <div className="mt-2.5 flex items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white">
-                <Mic className="h-3.5 w-3.5" />
+
+            {/* Blue Mic Button + Live Audio Wave Bar */}
+            <div className="mt-3 flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm ring-4 ring-[#DBEAFE]/70">
+                <Mic className="h-4 w-4" />
               </span>
               <div className="flex flex-1 items-center gap-1" aria-hidden="true">
-                {[12, 20, 26, 16, 28, 22, 14, 24, 18, 12].map((h, i) => (
+                {[10, 18, 26, 14, 24, 30, 18, 22, 12, 20, 14].map((h, i) => (
                   <span
                     key={i}
                     className="w-1 rounded-full bg-gradient-to-t from-[#2563EB] to-[#0EA5E9]"
@@ -173,65 +113,60 @@ export function HeroPracticeShowcase() {
             </div>
           </div>
 
-          {/* Bottom-Right Applicant Thumbnail Preview */}
-          <div className="absolute right-3 bottom-14 z-10 hidden w-28 overflow-hidden rounded-xl border-2 border-white bg-[#0F172A] shadow-xl sm:block sm:right-4 sm:bottom-16 sm:w-32">
+          {/* Bottom-Right Applicant PiP Window */}
+          <div className="absolute bottom-14 right-3.5 z-10 hidden w-28 overflow-hidden rounded-xl border-2 border-white bg-white shadow-xl sm:block sm:bottom-14 sm:right-4 sm:w-32">
             <img
               src={active.applicantPhoto}
               alt={active.applicantAlt}
-              className="aspect-[16/10] w-full object-cover object-center"
+              className="aspect-[16/11] w-full object-cover object-center"
             />
-            <div className="bg-[#0F172A]/90 px-2 py-0.5 text-[9px] font-semibold text-slate-200">
-              Your Camera / Mic
-            </div>
           </div>
 
-          {/* Bottom Positive Feedback Overlay */}
-          <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-white/95 px-3.5 py-2 shadow-md backdrop-blur">
-            <div className="flex min-w-0 items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0D9488]" />
-              <div className="min-w-0 text-[11px] sm:text-xs">
-                <span className="font-bold text-[#0D9488]">AI Feedback:</span>{" "}
-                <span className="truncate font-medium text-[#0F172A]">{active.sampleFeedback}</span>
+          {/* Bottom-Center White/Mint AI Feedback Pill (No fake % approval badge) */}
+          <div className="absolute bottom-3 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2.5 rounded-2xl border border-emerald-200 bg-white/95 px-3.5 py-2 shadow-lg backdrop-blur sm:left-5 sm:right-5 sm:px-4">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[#0D9488]">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 text-xs">
+                <span className="font-extrabold text-[#0D9488]">AI Feedback: Strong Answer</span>
+                <div className="truncate text-[11px] text-[#64748B]">{active.sampleFeedback}</div>
               </div>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[10px] font-bold text-[#0D9488] ring-1 ring-[#0D9488]/20">
-              <BarChart3 className="h-3 w-3" />
-              Sample Rubric
-            </span>
+            <Link
+              href={active.ctaHref}
+              className="hidden shrink-0 items-center gap-1 rounded-full bg-[#EFF6FF] px-3 py-1 text-[11px] font-bold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white sm:inline-flex"
+            >
+              <Sparkles className="h-3 w-3" />
+              <span>Practice</span>
+            </Link>
           </div>
         </div>
 
-        {/* Bottom Interactive Track Pills + CTA */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Preview visa interview track">
-            {PRACTICE_SCENES.map((scene) => {
-              const isSelected = scene.id === active.id;
-              return (
-                <button
-                  key={scene.id}
-                  type="button"
-                  onClick={() => setSelectedId(scene.id)}
-                  aria-pressed={isSelected}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                    isSelected
-                      ? "bg-[#2563EB] text-white shadow-2xs"
-                      : "bg-[#F8FAFC] text-[#0F172A] ring-1 ring-[#E2E8F0] hover:bg-[#EFF6FF]"
-                  }`}
-                >
-                  <TrackIcon kind={scene.kind} />
-                  <span>{scene.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <Link
-            href={active.ctaHref}
-            className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline"
-          >
-            {active.ctaLabel}
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+        {/* Minimal Track Switcher Pills Tucked Cleanly Outside Visual Frame */}
+        <div
+          className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5"
+          role="group"
+          aria-label="Preview simulated interview track"
+        >
+          {PRACTICE_SCENES.map((scene) => {
+            const isSelected = scene.id === active.id;
+            return (
+              <button
+                key={scene.id}
+                type="button"
+                onClick={() => setSelectedId(scene.id)}
+                aria-pressed={isSelected}
+                className={`min-h-[32px] rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  isSelected
+                    ? "bg-[#2563EB] text-white shadow-2xs"
+                    : "bg-[#F8FAFC] text-[#64748B] hover:bg-[#EFF6FF] hover:text-[#0F172A]"
+                }`}
+              >
+                {scene.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

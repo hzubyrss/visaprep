@@ -10,7 +10,7 @@ interface VisaPrepLogoProps {
 
 export function VisaPrepLogo({
   href = "/",
-  subtitle = "AI Visa Interview Practice",
+  subtitle = "AI Visa Practice",
   showSubtitle = true,
   size = "md",
   inverted = false,
