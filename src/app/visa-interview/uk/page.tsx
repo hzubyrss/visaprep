@@ -1,195 +1,170 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
-import { PageHeroBanner } from "@/components/PageHeroBanner";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SITE_URL } from "@/lib/site";
+import { VisaTrackLanding } from "@/components/VisaTrackLanding";
 
 export const metadata: Metadata = {
-  title: "UK Visa Interview Preparation — Student Route & Standard Visitor",
+  title: "UK Visa Interview Preparation — Student Route Credibility & Visitor",
   description:
-    "Practice UK Student Route credibility interviews and Standard Visitor visa questions out loud with realistic AI voice feedback on course logic, finances, and genuine intent.",
+    "Practice UK Student Route credibility interviews and Standard Visitor visa questions out loud. Rehearse CAS course modules, UKVI funding, and genuine temporary intent with instant AI feedback.",
   alternates: { canonical: "/visa-interview/uk" },
-};
-
-const FOCUS_AREAS = [
-  {
-    title: "Genuine Student & Course Knowledge",
-    detail:
-      "Explain why you chose your UK university modules, course structure, and how the degree fits your academic progression without sounding memorized.",
-  },
-  {
-    title: "CAS, Tuition & Maintenance Funds",
-    detail:
-      "Articulate your Confirmation of Acceptance for Studies (CAS), sponsor source, scholarship letters, and maintenance budget accurately.",
-  },
-  {
-    title: "Standard Visitor & Business Purpose",
-    detail:
-      "Clarify exact UK travel itinerary, accommodation details, employer leave approval, and strong home-country return commitments.",
-  },
-  {
-    title: "Concise Directness Under Time Limits",
-    detail:
-      "Practice clear 2-to-3 sentence answers for UKVI credibility interview follow-ups with structured rubric scoring after every turn.",
-  },
-];
-
-const SAMPLE_QUESTIONS = [
-  "Why did you choose this specific UK university and course instead of studying in your home country?",
-  "Can you walk me through the core modules in your degree and what career role you plan afterward?",
-  "Who is funding your UK tuition and living costs, and how are those savings held?",
-  "What is the exact duration of your visit to the United Kingdom, and where will you stay?",
-  "What employment, family, or academic ties ensure you will return home after your stay?",
-];
-
-const FAQS = [
-  {
-    q: "Who is asked to take a UK visa credibility interview?",
-    a: "UK Visas and Immigration (UKVI) may conduct a credibility interview for Student Route applicants—or ask clarifying questions for certain Visitor and work applications—to confirm genuine study intent, academic understanding, and financial readiness.",
-  },
-  {
-    q: "What matters most in a UK Student Route credibility check?",
-    a: "Interviewers look for authentic understanding of your university syllabus, tuition and living costs, realistic accommodation plans, English readiness, and logical career alignment—not scripted textbook answers.",
-  },
-  {
-    q: "Does practicing with VisaPrep guarantee UKVI approval?",
-    a: "No. VisaPrep is an independent voice preparation tool that helps you organize truthful facts and speak clearly under interview pressure. All visa decisions rest solely with UKVI.",
-  },
-];
-
-const SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
-
-const BREADCRUMB_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    { "@type": "ListItem", position: 2, name: "Visa Practice", item: `${SITE_URL}/visa-interview` },
-    { "@type": "ListItem", position: 3, name: "UK Visa", item: `${SITE_URL}/visa-interview/uk` },
-  ],
 };
 
 export default function UkVisaPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
-      />
-      <SiteHeader />
-      <main id="main-content" className="flex-1">
-        <PageHeroBanner
-          breadcrumbs={[
-            { label: "Home", href: "/" },
-            { label: "Visa Practice", href: "/visa-interview" },
-            { label: "United Kingdom Visa" },
-          ]}
-          badge="UKVI Credibility & Visitor Prep"
-          title="UK Visa Interview Preparation"
-          description="Rehearse UK Student Route credibility checks and Standard Visitor interviews out loud. Explain your university choice, CAS details, funding breakdown, and return ties calmly before speaking with a caseworker."
-          primaryCta={{ label: "Start UK Visa Practice", href: "/dashboard/start?category=visa" }}
-          secondaryCta={{ label: "Try 4 Free Credits", href: "/register" }}
-          imageSrc="/hero/practice-uk-visa.jpg"
-          imageAlt="Applicant in navy blazer preparing UK Student Route credibility visa interview"
-          imageBadge="Student Route & Visitor Prep"
-          highlights={["CAS & Modules", "Maintenance Funds", "Genuine Intent"]}
-        />
-
-        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-
-        <section className="mt-12 grid gap-4 sm:grid-cols-2">
-          {FOCUS_AREAS.map((area) => (
-            <div key={area.title} className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#0D9488]" />
-                <div>
-                  <h2 className="text-base font-bold text-[#0F172A]">{area.title}</h2>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">{area.detail}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        <section className="mt-12">
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-[#0F172A]">
-            <FileCheck2 className="h-5 w-5 text-[#2563EB]" />
-            Common UK Visa Credibility Questions to Practice
-          </h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {SAMPLE_QUESTIONS.map((q) => (
-              <div
-                key={q}
-                className="flex items-start gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-sm text-slate-700"
-              >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
-                <span>{q}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-12 space-y-4">
-          <h2 className="text-xl font-bold text-[#0F172A]">Frequently Asked Questions</h2>
-          {FAQS.map((f) => (
-            <div key={f.q} className="rounded-2xl border border-[#E2E8F0] p-6">
-              <h3 className="font-semibold text-[#0F172A]">{f.q}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{f.a}</p>
-            </div>
-          ))}
-        </section>
-
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 p-6">
-          <div>
-            <div className="text-sm font-bold text-[#0F172A]">
-              Read our UK Student Route Credibility Guide
-            </div>
-            <p className="mt-1 text-xs text-slate-600">
-              Checklist of course knowledge, CAS accuracy, and maintenance fund explanations.
-            </p>
-          </div>
-          <Link
-            href="/blog/uk-student-route-credibility-interview-guide"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
-          >
-            Read UKVI Guide <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-8 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-5 text-amber-900">
-          <ShieldAlert className="h-5 w-5 shrink-0" />
-          <p>
-            <strong>Official Guidance Notice:</strong> Always verify current UK Student Route and
-            Standard Visitor requirements at{" "}
-            <a
-              href="https://www.gov.uk/browse/visas-immigration"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              gov.uk/browse/visas-immigration
-            </a>
-            . VisaPrep is an independent AI educational practice simulator and is not affiliated
-            with UKVI or the British government.
-          </p>
-        </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+    <VisaTrackLanding
+      canonicalPath="/visa-interview/uk"
+      breadcrumbs={[
+        { label: "Home", href: "/" },
+        { label: "Visa Preparation", href: "/visa-interview" },
+        { label: "United Kingdom Visa" },
+      ]}
+      badge="UKVI Credibility & Standard Visitor Track"
+      title="UK Visa Interview Preparation (Student Route & Visitor)"
+      description="Prepare for UK Visas and Immigration (UKVI) Student Route credibility checks and Standard Visitor questions with realistic AI voice conversations covering CAS course logic, finances, and home ties."
+      primaryCta={{
+        label: "Start Free UK Visa Practice",
+        href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Duk-student",
+      }}
+      secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
+      imageSrc="/hero/practice-uk-visa.jpg"
+      imageAlt="Applicant preparing for a UKVI Student Route credibility interview on laptop"
+      imageBadge="UKVI Credibility Alignment"
+      highlights={["CAS Module Fluency", "Tuition & Maintenance Clarity", "Genuine Student Focus"]}
+      aeoSummaryTitle="What UKVI Evaluates in a UK Visa Credibility Interview"
+      aeoDirectAnswer="UK Visas and Immigration (UKVI) uses Student Route credibility interviews—commonly conducted via video or audio link at Visa Application Centres—to verify that you are a genuine student. Officers test personal knowledge of your chosen UK university, exact course modules on your Confirmation of Acceptance for Studies (CAS), realistic accommodation and tuition/maintenance budget math, and clear post-study career goals."
+      quickFacts={[
+        { label: "Covered UK Visas", value: "Student Route Credibility & Standard Visitor" },
+        { label: "Typical Format", value: "Structured Video / Audio Credibility Interview" },
+        { label: "Key Document Base", value: "CAS Letter, Sponsor Funds, Course Syllabus" },
+        { label: "Critical Assessment", value: "Specific knowledge of modules & living costs" },
+        { label: "Practice Access", value: "Web Browser + Android Mobile App" },
+      ]}
+      focusSectionTitle="What UKVI Interviewers Expect From Genuine Applicants"
+      focusSectionSubtitle="Generic statements about UK reputation aren't enough—demonstrate thorough personal research into your university and budget."
+      focusAreas={[
+        {
+          title: "University & CAS Module Familiarity",
+          detail:
+            "Know why you picked that UK city and university, name core modules, assessment methods, and how the degree supports your career plan.",
+        },
+        {
+          title: "Tuition Deposit & Maintenance Cost Math",
+          detail:
+            "Break down tuition fees, CAS deposit paid, required UKVI living funds, sponsor earnings, and accommodation expenses cleanly.",
+        },
+        {
+          title: "Educational & Employment Gaps Explained",
+          detail:
+            "Provide a clear, honest timeline covering any study gap, career transition, or previous UK/international visa refusals.",
+        },
+        {
+          title: "Standard Visitor & Return Ties",
+          detail:
+            "For UK Visitor visas, articulate exact hotel/host arrangements, employer leave approval, and strong family or career obligations at home.",
+        },
+      ]}
+      qaSectionTitle="Sample UKVI Questions: Weak vs. Strong Answer Examples"
+      answerComparisons={[
+        {
+          question: "Why did you choose this UK university and course instead of studying locally?",
+          weakExample:
+            "\"Because UK degrees are only one year, universally respected, and my consultant recommended this city.\"",
+          strongApproach:
+            "\"I selected University of Leeds MSc Data Science because its core modules in Cloud Computing and Applied Machine Learning directly complement my software bachelor's and two years in retail analytics.\"",
+        },
+        {
+          question: "Can you name key modules in your degree and how you will be assessed?",
+          weakExample:
+            "\"I think it has finance and management subjects, mostly exams or assignments probably.\"",
+          strongApproach:
+            "\"Term one focuses on Financial Econometrics and Risk Modeling, followed by Corporate Treasury and a summer capstone dissertation assessed through coursework and technical case projects.\"",
+        },
+        {
+          question: "How are you funding your tuition and monthly living expenses in the UK?",
+          weakExample:
+            "\"My father arranged a bank letter and paid some fees; I haven't calculated monthly rent yet.\"",
+          strongApproach:
+            "\"Annual tuition is £18,500, of which I paid a £5,000 deposit. The remaining tuition plus £1,136/month living requirement are covered by £31,000 in matured family savings and my mother's business income.\"",
+        },
+      ]}
+      commonMistakes={[
+        "Saying 'my agent picked the university/course'—UKVI strictly tests personal academic ownership.",
+        "Not knowing basic module titles, campus city, or realistic weekly/monthly accommodation costs.",
+        "Failing to explain employment gaps or changes between an earlier degree and your UK program.",
+        "Reading rehearsed answers stiffly instead of answering direct follow-ups conversationally.",
+      ]}
+      rubricDimensions={[
+        {
+          name: "Academic Ownership",
+          weightNote: "CAS Syllabus",
+          focus: "Evaluates genuine personal familiarity with modules, campus facilities, and course structure.",
+        },
+        {
+          name: "Financial Accuracy",
+          weightNote: "UKVI Budget",
+          focus: "Checks clarity on deposits, remaining tuition, maintenance funds, and sponsor proof.",
+        },
+        {
+          name: "Timeline Consistency",
+          weightNote: "Gap Clarity",
+          focus: "Reviews logical progression across prior schooling, work experience, and future goals.",
+        },
+        {
+          name: "English Readiness",
+          weightNote: "Live Speech",
+          focus: "Assesses smooth, natural English comprehension and response pace without robotic scripting.",
+        },
+      ]}
+      faqHeading="UK Visa & Credibility Interview FAQs"
+      faqs={[
+        {
+          q: "Why does UKVI conduct Student Route credibility interviews?",
+          a: "UKVI uses credibility interviews to confirm that Student Route applicants possess genuine educational intent, accurate understanding of their course and costs, adequate English proficiency, and truthful application facts.",
+        },
+        {
+          q: "What questions are asked in a UK university CAS credibility interview?",
+          a: "Expect questions about why you picked the UK, why that specific university, course modules and credits, campus accommodation, exact tuition deposit and living budget, study gaps, and career goals afterward.",
+        },
+        {
+          q: "Should I mention wanting to settle permanently in the UK during a Student Route check?",
+          a: "No. Your credibility answers should demonstrate genuine motivation to study the chosen degree and pursue credible career plans, respecting temporary student visa rules.",
+        },
+        {
+          q: "Can Standard Visitor applicants also practice on VisaPrep?",
+          a: "Yes. You can configure VisaPrep for UK Standard Visitor tourism, family visits, or business trips covering itinerary dates, sponsor funding, and return employment ties.",
+        },
+        {
+          q: "Does VisaPrep guarantee UKVI approval or replace university CAS checks?",
+          a: "No. VisaPrep is an independent AI communication training simulator and is not affiliated with UKVI, the UK Home Office, or universities. All immigration decisions belong solely to UKVI.",
+        },
+      ]}
+      relatedTracks={[
+        {
+          href: "/visa-interview/usa/f1",
+          label: "US F-1 Student Visa Prep",
+          desc: "Compare U.S. Form I-20 & consular F-1 prep",
+        },
+        {
+          href: "/visa-interview/canada",
+          label: "Canada Study Permit & TRV",
+          desc: "DLI course logic & proof of funds prep",
+        },
+        {
+          href: "/visa-interview/schengen",
+          label: "Schengen & Australia Prep",
+          desc: "Short-stay & GTE interview rehearsals",
+        },
+      ]}
+      relatedArticles={[
+        {
+          href: "/blog/uk-student-route-credibility-interview-guide",
+          title: "UK Student Route Credibility Interview Preparation Guide",
+        },
+        {
+          href: "/blog/us-f1-student-visa-interview-complete-guide",
+          title: "How Student Visa Interviews Compare Across US & UK",
+        },
+      ]}
+      disclaimerText="VisaPrep is an independent AI educational practice platform and is not affiliated with UK Visas and Immigration (UKVI), the Home Office, or any UK university. We never guarantee visa approval."
+    />
   );
 }

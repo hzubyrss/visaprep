@@ -1,177 +1,170 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
-import { PageHeroBanner } from "@/components/PageHeroBanner";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SITE_URL } from "@/lib/site";
+import { VisaTrackLanding } from "@/components/VisaTrackLanding";
 
 export const metadata: Metadata = {
-  title: "Schengen & Australia Visa Interview Preparation — Short-Stay & Student Prep",
+  title: "Schengen & Australia Visa Interview Prep — Type C & Subclass 500/600",
   description:
-    "Prepare for Schengen Type C short-stay, Australia Subclass 600/500, and embassy verification questions with clear travel itinerary, funding, and genuine temporary entrant rehearsal.",
+    "Prepare for Schengen Type C short-stay, embassy verification calls, and Australian Subclass 600/500 Genuine Student & Visitor interviews out loud with instant AI feedback.",
   alternates: { canonical: "/visa-interview/schengen" },
-};
-
-const FOCUS_AREAS = [
-  {
-    title: "Schengen Type C Itinerary Alignment",
-    detail:
-      "Explain multi-country entry order, hotel reservations, return flights, and day-by-day business or tourism schedules cleanly.",
-  },
-  {
-    title: "Genuine Temporary Entrant (GTE) Logic",
-    detail:
-      "Articulate your employment leave, business ownership, or family ties for European embassies and Australian Subclass 600/500 reviews.",
-  },
-  {
-    title: "Funding, Bank Statements & Sponsorship",
-    detail:
-      "Summarize your personal savings, monthly income, employer sponsorship letter, or invitation letter without contradicting submitted documents.",
-  },
-  {
-    title: "Calm Spoken Delivery in Embassy Calls",
-    detail:
-      "Handle unexpected verification phone calls or VFS/embassy desk questions calmly without sounding vague or contradictory.",
-  },
-];
-
-const SAMPLE_QUESTIONS = [
-  "Which Schengen country is your main destination, and how many nights will you stay in each country?",
-  "How is your travel funded, and what is your current monthly income or business role at home?",
-  "Why are you traveling on these specific dates, and when are you expected back at work or university?",
-  "Do you have prior travel history in Europe, the UK, North America, or Australia?",
-];
-
-const FAQS = [
-  {
-    q: "Do Schengen embassies conduct in-person or phone interviews?",
-    a: "While many Schengen Type C decisions rely on biometric submission and verified itinerary documents, consular officers can call or request an in-person interview to clarify travel purpose, sponsorship, or return ties.",
-  },
-  {
-    q: "Does VisaPrep help align my answers with my visa file?",
-    a: "Yes. Practicing out loud ensures your spoken dates, host details, employer leave, and financial figures match your submitted application forms cleanly.",
-  },
-  {
-    q: "Is VisaPrep affiliated with any Schengen member embassy or the European Union?",
-    a: "No. VisaPrep is an independent educational AI voice simulator for personal interview readiness and is not affiliated with any embassy or government agency.",
-  },
-];
-
-const FAQ_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
-
-const BREADCRUMB_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    { "@type": "ListItem", position: 2, name: "Visa Practice", item: `${SITE_URL}/visa-interview` },
-    { "@type": "ListItem", position: 3, name: "Schengen & Australia", item: `${SITE_URL}/visa-interview/schengen` },
-  ],
 };
 
 export default function SchengenVisaPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
-      />
-      <SiteHeader />
-
-      <main id="main-content" className="flex-1">
-        <PageHeroBanner
-          breadcrumbs={[
-            { label: "Home", href: "/" },
-            { label: "Visa Practice", href: "/visa-interview" },
-            { label: "Schengen & Australia" },
-          ]}
-          badge="Schengen Type C & International Short-Stay"
-          title="Schengen & Australia Visa Interview Preparation"
-          description="Rehearse clear spoken explanations for Schengen Type C short-stay business or tourism trips and Australian genuine-stay checks—aligning itinerary, sponsorship, and return ties."
-          primaryCta={{ label: "Start Visa Practice", href: "/dashboard/start?category=visa" }}
-          secondaryCta={{ label: "Try 4 Free Credits", href: "/register" }}
-          imageSrc="/hero/practice-us-b1b2.jpg"
-          imageAlt="Traveler rehearsing Schengen Type C and international short-stay visa questions"
-          imageBadge="Embassy Verification Ready"
-          highlights={["Type C Itinerary", "Employer Sponsorship", "Genuine Temporary Stay"]}
-        />
-
-        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-
-        <section className="mt-12 grid gap-4 sm:grid-cols-2">
-          {FOCUS_AREAS.map((area) => (
-            <div key={area.title} className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[#0D9488]" />
-                <div>
-                  <h2 className="text-base font-bold text-[#0F172A]">{area.title}</h2>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">{area.detail}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        <section className="mt-12">
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-[#0F172A]">
-            <FileCheck2 className="h-5 w-5 text-[#2563EB]" />
-            Common Schengen &amp; Embassy Verification Prompts
-          </h2>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {SAMPLE_QUESTIONS.map((q) => (
-              <div
-                key={q}
-                className="flex items-start gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-sm text-slate-700"
-              >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
-                <span>{q}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-12 space-y-4">
-          <h2 className="text-xl font-bold text-[#0F172A]">Frequently Asked Questions</h2>
-          {FAQS.map((f) => (
-            <div key={f.q} className="rounded-2xl border border-[#E2E8F0] p-6">
-              <h3 className="font-semibold text-[#0F172A]">{f.q}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{f.a}</p>
-            </div>
-          ))}
-        </section>
-
-        <div className="mt-10 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-5 text-amber-900">
-          <ShieldAlert className="h-5 w-5 shrink-0" />
-          <p>
-            <strong>Official Guidance Notice:</strong> Consult the European Commission{" "}
-            <a
-              href="https://home-affairs.ec.europa.eu/policies/schengen/visa-policy_en"
-              target="_blank"
-              rel="noreferrer"
-              className="underline"
-            >
-              Schengen Visa Policy portal
-            </a>{" "}
-            and your destination embassy checklist for current document requirements.
-          </p>
-        </div>
-        </div>
-      </main>
-
-      <SiteFooter />
-    </div>
+    <VisaTrackLanding
+      canonicalPath="/visa-interview/schengen"
+      breadcrumbs={[
+        { label: "Home", href: "/" },
+        { label: "Visa Preparation", href: "/visa-interview" },
+        { label: "Schengen & Australia" },
+      ]}
+      badge="Schengen Type C & Australia GTE Track"
+      title="Schengen & Australia Visa Interview Preparation"
+      description="Rehearse crisp spoken answers for European Schengen Type C short-stay business or tourism reviews, embassy verification phone calls, and Australian Genuine Student / Visitor checks."
+      primaryCta={{
+        label: "Start Free Embassy Practice",
+        href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
+      }}
+      secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
+      imageSrc="/hero/practice-job-interview.jpg"
+      imageAlt="Traveler rehearsing Schengen Type C and Australian visa questions online"
+      imageBadge="Itinerary & Genuine Stay Focus"
+      highlights={["Schengen Type C Itinerary", "Employer Leave & Funds", "Genuine Temporary Stay"]}
+      aeoSummaryTitle="How Schengen Embassies & Australian Officers Assess Short-Stay & Student Intent"
+      aeoDirectAnswer="Schengen Type C embassies (France, Germany, Italy, Spain, Netherlands) and Australia's Department of Home Affairs rely heavily on verified itinerary, sponsorship, and Genuine Temporary Entrant / Genuine Student reasoning. While many reviews are file-based, embassies frequently conduct telephone verification calls or desk interviews to test exact multi-city hotel bookings, daily cost math, employer leave letters, and return ties."
+      quickFacts={[
+        { label: "Covered Destinations", value: "29 Schengen States + Australia" },
+        { label: "Visa Types Supported", value: "Schengen Type C (Tourism/Business), AU 600 & 500" },
+        { label: "Common Interview Trigger", value: "Embassy verification calls or VFS/desk checks" },
+        { label: "Core Document Match", value: "Flight/Hotel Itinerary, Sponsor Letter, Leave NOC" },
+        { label: "Practice Languages", value: "11 Live Languages + English Coaching" },
+      ]}
+      focusSectionTitle="Four Areas Checked Across Schengen & Australia Applications"
+      focusSectionSubtitle="Ensure you never get caught off guard by unannounced embassy verification calls or desk questions."
+      focusAreas={[
+        {
+          title: "Schengen Multi-City Order & Main Destination",
+          detail:
+            "State your exact entry airport, number of nights per Schengen member state, hotel locations, and exit flight without mixing dates.",
+        },
+        {
+          title: "Employment NOC & Leave Return Guarantee",
+          detail:
+            "Explain your salaried position or business ownership, exact approved leave dates, and when work responsibilities resume at home.",
+        },
+        {
+          title: "Australia Genuine Student & Subclass 600 Logic",
+          detail:
+            "For Australia, clearly articulate why your chosen Australian course or tourist trip fits your current background and economic ties home.",
+        },
+        {
+          title: "Daily Budget, Bank Savings & Invitations",
+          detail:
+            "Walk clearly through bank statement savings, monthly income, corporate trade-fair invitations, or relative sponsorship details.",
+        },
+      ]}
+      qaSectionTitle="Sample Schengen & Australia Prompts: Weak vs. Strong Responses"
+      answerComparisons={[
+        {
+          question: "Which Schengen country is your main destination, and how many nights will you spend in each city?",
+          weakExample:
+            "\"My travel agent booked some dummy tickets to Paris and Germany; I have to check the printout to tell you.\"",
+          strongApproach:
+            "\"France is my primary destination—I arrive in Paris on June 4 for 5 nights, take the train to Brussels for 2 nights, and finish with 2 nights in Amsterdam before flying home June 13.\"",
+        },
+        {
+          question: "What do you do for work, and does your employer know you are away for two weeks?",
+          weakExample:
+            "\"I manage projects online so I can work from Europe too while touring around.\"",
+          strongApproach:
+            "\"I am a Supply Chain Analyst at Meridian Foods with three years of service. HR approved 10 business days of annual vacation, and my Leave NOC confirms I resume office duties July 1.\"",
+        },
+        {
+          question: "For Australia Subclass 500/600, why travel or study in Australia now, and what ensures return?",
+          weakExample:
+            "\"Australia has high wages and my friend lives in Sydney so I'll see what happens afterward.\"",
+          strongApproach:
+            "\"I am visiting Melbourne for 10 days during our company's quiet season to attend my sister's graduation ceremony and return immediately afterward for my ongoing management role and family commitments.\"",
+        },
+      ]}
+      commonMistakes={[
+        "Not knowing the cities, hotels, or dates booked on your own Schengen application itinerary.",
+        "Suggesting you plan to work remotely on a short-stay tourist visa without authorization.",
+        "Applying through an embassy that is NOT your longest-stay Schengen main destination.",
+        "Mixing up sponsor relationship details or recent deposits shown on submitted bank statements.",
+      ]}
+      rubricDimensions={[
+        {
+          name: "Itinerary Precision",
+          weightNote: "Main State Rule",
+          focus: "Verifies exact entry country, nights split, and matching flight/hotel timeline.",
+        },
+        {
+          name: "Sponsorship & Leave Clarity",
+          weightNote: "Employment NOC",
+          focus: "Checks clean explanations of approved leave, salary, and corporate/host letters.",
+        },
+        {
+          name: "Genuine Intent Logic",
+          weightNote: "GTE / GS",
+          focus: "Evaluates realistic study progression or temporary tourism motivation.",
+        },
+        {
+          name: "Verification Call Composure",
+          weightNote: "Live Audio",
+          focus: "Rehearses concise, calm spoken responses suitable for embassy phone checks.",
+        },
+      ]}
+      faqHeading="Schengen & Australia Visa Interview FAQs"
+      faqs={[
+        {
+          q: "Do Schengen embassies conduct face-to-face or phone interviews?",
+          a: "Many Schengen applications are evaluated on submitted biometrics and travel files, yet embassies routinely place unexpected verification calls—or request brief in-person interviews—to confirm itinerary knowledge, sponsorship, and return employment.",
+        },
+        {
+          q: "What is the Schengen Main Destination rule interviewers check?",
+          a: "Applicants must apply at the embassy of the Schengen member state where they spend the most nights (or first entry port if nights are equal). Knowing your exact city order prevents avoidable inconsistencies.",
+        },
+        {
+          q: "How can I prepare for Australian Genuine Student or Subclass 600 checks?",
+          a: "Focus clearly on why the Australian program or short-term visit makes sense relative to your academic history, home-country career value, and family/employment obligations returning home.",
+        },
+        {
+          q: "Can I practice in languages besides English before embassy day?",
+          a: "Yes. VisaPrep lets you rehearse across 11 live languages (including English, French, German, Spanish, Urdu, Hindi, and Arabic) with synced desktop web and Android access.",
+        },
+        {
+          q: "Is VisaPrep affiliated with any Schengen member embassy or Australian Home Affairs?",
+          a: "No. VisaPrep is strictly an independent AI communication simulator for educational preparation and makes no official visa predictions.",
+        },
+      ]}
+      relatedTracks={[
+        {
+          href: "/visa-interview/uk",
+          label: "UK Visa Interview Prep",
+          desc: "Student Route credibility & Standard Visitor",
+        },
+        {
+          href: "/visa-interview/usa/b1-b2",
+          label: "US B1/B2 Visitor Visa Prep",
+          desc: "Consular tourism & business travel prep",
+        },
+        {
+          href: "/visa-interview/canada",
+          label: "Canada Visa Preparation",
+          desc: "IRCC Study Permit, TRV & CBSA border prep",
+        },
+      ]}
+      relatedArticles={[
+        {
+          href: "/blog/us-b1-b2-visa-interview-questions-and-sample-answers",
+          title: "Answering Short-Stay Visitor Itinerary & Sponsorship Questions",
+        },
+        {
+          href: "/blog/canada-study-permit-trv-interview-preparation",
+          title: "Preparing Genuine Temporary Stay & Study Explanations",
+        },
+      ]}
+      disclaimerText="VisaPrep is an independent AI communication practice tool and is not affiliated with VFS Global, TLScontact, any Schengen member state embassy, or the Australian Department of Home Affairs. We provide no legal advice or visa guarantees."
+    />
   );
 }

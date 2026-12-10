@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Globe, ShieldAlert } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  ClipboardCheck,
+  Globe,
+  HelpCircle,
+  Languages,
+  ShieldAlert,
+  Sparkles,
+} from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
 import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -8,61 +18,107 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Visa Interview Practice — US B1/B2, F-1, UK, Canada & Schengen",
+  title: "All Visa Interview Guides — US B1/B2, F-1, UK, Canada & Schengen",
   description:
-    "Practice realistic visa interviews out loud with an adaptive AI interviewer across US B1/B2, US F-1, UK Student Route, Canada Study Permit & TRV, and Schengen destinations.",
+    "Browse all AI visa interview practice tracks on VisaPrep. Compare US B1/B2, US F-1 Student, UK Student Route, Canada Study Permit & TRV, and Schengen Type C interviews side by side.",
   alternates: { canonical: "/visa-interview" },
 };
 
 const DESTINATIONS = [
   {
-    country: "United States",
+    country: "United States (B1/B2, F-1, Work)",
     flag: "us" as const,
     href: "/visa-interview/usa",
+    secondaryHref: "/visa-interview/usa/b1-b2",
+    secondaryLabel: "B1/B2 Track",
     badge: "Most Popular",
-    format: "Consular Oral Interview",
+    format: "Brief Consular Window Oral Interview (1–3 mins)",
     visas: [
-      "B1/B2 Visitor & Business Visa",
-      "F-1 Academic Student Visa",
-      "J-1 Exchange Visitor",
-      "H-1B / L-1 Employment",
+      "US B1/B2 Visitor & Business Visa",
+      "US F-1 Academic Student Visa",
+      "US J-1 Exchange Visitor Visa",
+      "H-1B / L-1 Employment Petition",
     ],
   },
   {
-    country: "United Kingdom",
+    country: "United Kingdom (Student & Visitor)",
     flag: "uk" as const,
     href: "/visa-interview/uk",
+    secondaryHref: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Duk-student",
+    secondaryLabel: "Practice UK",
     badge: "Active",
     format: "UKVI Credibility & Document Review",
     visas: [
-      "Student Route Credibility Interview",
-      "Standard Visitor Eligibility",
-      "CAS & Course Knowledge Checks",
+      "Student Route CAS Credibility Interview",
+      "Standard Visitor & Family Visit",
+      "Tuition Deposit & Maintenance Math",
     ],
   },
   {
-    country: "Canada",
+    country: "Canada (Study Permit, TRV & Border)",
     flag: "canada" as const,
     href: "/visa-interview/canada",
+    secondaryHref: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dcanada",
+    secondaryLabel: "Practice Canada",
     badge: "Active",
-    format: "IRCC Eligibility & Border Screening",
+    format: "IRCC Verification & CBSA Port-of-Entry Screening",
     visas: [
-      "Study Permit Statement & LOA Prep",
-      "Visitor Visa (TRV) Purpose & Funds",
-      "CBSA Port-of-Entry Questions",
+      "Study Permit SOP & DLI Rationale",
+      "Temporary Resident Visitor Visa (TRV)",
+      "CBSA Airport Port-of-Entry Readiness",
     ],
   },
   {
     country: "Schengen & Australia",
     flag: "eu" as const,
     href: "/visa-interview/schengen",
+    secondaryHref: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
+    secondaryLabel: "Practice Multi-Region",
     badge: "Multi-Region",
-    format: "Short-Stay & Genuine Intent Prep",
+    format: "Itinerary Verification Calls & GTE Checks",
     visas: [
-      "Schengen Type C Business & Tourism",
+      "Schengen Type C Short-Stay Business & Tourism",
       "Australia Subclass 600 & 500 Prep",
-      "Embassy Itinerary & Funding Alignment",
+      "Main Destination Night Split & Leave NOC",
     ],
+  },
+];
+
+const COMPARISON_MATRIX = [
+  {
+    track: "US B1/B2 Visitor Visa",
+    format: "In-person consular window",
+    duration: "90 sec – 3 min",
+    focus: "Travel purpose, salary/funding, 214(b) home ties",
+    href: "/visa-interview/usa/b1-b2",
+  },
+  {
+    track: "US F-1 Student Visa",
+    format: "In-person consular window",
+    duration: "2 – 4 min",
+    focus: "University shortlist, curriculum fit, Form I-20 funding",
+    href: "/visa-interview/usa/f1",
+  },
+  {
+    track: "UK Student Route / Visitor",
+    format: "Video / audio credibility call",
+    duration: "10 – 20 min",
+    focus: "CAS course modules, tuition deposit, living budget",
+    href: "/visa-interview/uk",
+  },
+  {
+    track: "Canada Study / TRV & CBSA",
+    format: "IRCC clarification / airport desk",
+    duration: "3 – 10 min",
+    focus: "DLI program progression, GIC, housing & return ties",
+    href: "/visa-interview/canada",
+  },
+  {
+    track: "Schengen Type C & Australia",
+    format: "Embassy verification phone / desk",
+    duration: "2 – 8 min",
+    focus: "Multi-city night split, leave approval, temporary intent",
+    href: "/visa-interview/schengen",
   },
 ];
 
@@ -88,15 +144,27 @@ const EVALUATION_RUBRIC = [
 const FAQS = [
   {
     q: "How do visa interview formats differ between the US, UK, Canada, and Europe?",
-    a: "U.S. embassies conduct brief, direct oral consular interviews for most B1/B2 and F-1 applicants. UKVI often uses structured Student Route credibility interviews over video/audio. Canada and Schengen embassies focus heavily on aligned documents alongside clarification calls and live border arrival questioning.",
+    a: "U.S. embassies conduct brief 1-to-3 minute oral consular interviews at a window for most B1/B2 and F-1 applicants. UKVI uses structured video or audio credibility interviews for Student Route checks. Canada and Schengen embassies often conduct verification phone calls alongside live CBSA border screening.",
+  },
+  {
+    q: "Which VisaPrep destination track should I start with?",
+    a: "Pick the exact destination and visa page matching your application (US B1/B2, US F-1, UK Visa, Canada Visa, or Schengen & Australia). Inside your dashboard setup wizard, tap-friendly country and category selectors customize the AI interviewer automatically.",
   },
   {
     q: "Can I rehearse in my native language before switching to English?",
-    a: "Yes. VisaPrep supports 11 languages so you can organize your timeline and reasoning naturally, then switch to English for official embassy practice.",
+    a: "Yes. VisaPrep supports 11 live languages—including English, Urdu, Hindi, Arabic, Spanish, French, Punjabi, and Bengali—so you can organize your timeline naturally before practicing directly in English for official consular readiness.",
   },
   {
-    q: "Is VisaPrep affiliated with any embassy or government?",
-    a: "No. VisaPrep is strictly an independent AI communication simulator for educational practice and never predicts official visa outcomes.",
+    q: "What documents should I keep consistent with my spoken practice?",
+    a: "Keep key facts aligned with your DS-160 and Form I-20 (U.S.), CAS letter (UK), Letter of Acceptance & Study Plan (Canada), or travel itinerary and Employer Leave NOC (Schengen). Never enter passport numbers or bank account credentials into VisaPrep.",
+  },
+  {
+    q: "How do I start free practice?",
+    a: "Create a free VisaPrep account using a 6-digit Email verification code (no password needed) to receive 4 complimentary practice credits synced across Web and Android.",
+  },
+  {
+    q: "Is VisaPrep affiliated with any embassy or government agency?",
+    a: "No. VisaPrep is strictly an independent educational AI voice simulator for communication practice and never provides legal advice or predicts official visa decisions.",
   },
 ];
 
@@ -105,7 +173,7 @@ const BREADCRUMB_SCHEMA = {
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    { "@type": "ListItem", position: 2, name: "Visa Practice", item: `${SITE_URL}/visa-interview` },
+    { "@type": "ListItem", position: 2, name: "Visa Preparation", item: `${SITE_URL}/visa-interview` },
   ],
 };
 
@@ -116,6 +184,18 @@ const FAQ_SCHEMA = {
     "@type": "Question",
     name: f.q,
     acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const ITEM_LIST_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "VisaPrep Consular & Embassy Interview Tracks",
+  itemListElement: COMPARISON_MATRIX.map((row, idx) => ({
+    "@type": "ListItem",
+    position: idx + 1,
+    name: row.track,
+    url: `${SITE_URL}${row.href}`,
   })),
 };
 
@@ -130,114 +210,220 @@ export default function VisaInterviewHubPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_SCHEMA) }}
+      />
       <SiteHeader />
 
       <main id="main-content" className="flex-1">
         <PageHeroBanner
-          breadcrumbs={[{ label: "Home", href: "/" }, { label: "Visa Practice" }]}
-          badge="Global Embassy & Border Interview Simulator"
-          title="Realistic AI Visa Interview Practice Across Top Destinations"
-          description="Every country assesses applicants differently—from 2-minute U.S. consular window questions to UKVI credibility calls and Canadian Port-of-Entry screening. Rehearse your factual story out loud before appointment day."
-          primaryCta={{ label: "Start Free Visa Practice", href: "/register" }}
+          breadcrumbs={[{ label: "Home", href: "/" }, { label: "Visa Preparation" }]}
+          badge="Global Consular & Embassy Tracks"
+          title="AI Visa Interview Practice Across Major Destinations"
+          description="Practice natural two-way consular conversations out loud for the United States (B1/B2 & F-1), United Kingdom, Canada, and Schengen embassies—calibrated to realistic pacing and factual consistency."
+          primaryCta={{
+            label: "Start Free Visa Practice",
+            href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
+          }}
           secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
           imageSrc="/hero/practice-us-b1b2.jpg"
-          imageAlt="Applicant rehearsing a global visa interview out loud using VisaPrep voice simulator"
-          imageBadge="Live Adaptive Voice Simulator"
-          highlights={["US B1/B2 & F-1", "UKVI & Canada", "Schengen Type C"]}
+          imageAlt="Applicant preparing for global consular visa interview out loud on VisaPrep"
+          imageBadge="US • UK • Canada • Schengen"
+          highlights={["4 Free Credits", "Email OTP • Web & Android", "11 Live Languages"]}
         />
 
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                <Globe className="h-3.5 w-3.5" />
-                Destination Tracks
+        {/* AEO Quick Summary Banner */}
+        <section className="border-b border-[#E2E8F0] bg-white py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-3xl border border-[#DBEAFE] bg-gradient-to-br from-[#F8FAFC] to-white p-6 sm:p-9">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
+                <Sparkles className="h-3.5 w-3.5" />
+                Platform Overview
               </div>
-              <h2 className="mt-1.5 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
-                Choose Your Visa Country &amp; Category
+              <h2 className="mt-3 text-2xl font-bold text-[#0F172A]">
+                How VisaPrep Prepares Applicants for Consular &amp; Credibility Interviews
               </h2>
+              <p className="mt-2.5 max-w-4xl text-sm leading-7 text-[#475569] sm:text-[15px]">
+                Consular interviews rarely fail because an applicant lacks documents—they fail when
+                spoken answers sound contradictory, vague, or overly rehearsed under brief time
+                limits. VisaPrep uses tap-based preparation profiles (never requesting passport
+                numbers) to run adaptive live voice mock interviews tailored to US B1/B2, F-1, UK,
+                Canada, and Schengen standards, then computes an objective four-part readiness report.
+              </p>
             </div>
-            <Link href="/blog" className="text-sm font-semibold text-[#2563EB] hover:underline">
-              Read Visa Preparation Guides &rarr;
-            </Link>
-          </div>
-
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {DESTINATIONS.map((d) => (
-              <div
-                key={d.country}
-                className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-2xs transition hover:border-[#2563EB]/35 hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <CountryFlag country={d.flag} className="h-4 w-6" />
-                      <h3 className="text-xl font-bold text-[#0F172A]">{d.country}</h3>
-                    </div>
-                    <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
-                      {d.badge}
-                    </span>
-                  </div>
-                  <div className="mt-2 text-xs font-semibold text-[#0D9488]">{d.format}</div>
-                  <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                    {d.visas.map((v) => (
-                      <li key={v} className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2563EB]" />
-                        <span>{v}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href={d.href}
-                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:underline"
-                >
-                  Explore {d.country} Preparation <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            ))}
           </div>
         </section>
 
-        <section className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-14">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl font-extrabold text-[#0F172A]">
-              What Every Visa Simulation Evaluates
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-slate-600">
-              After each voice practice run, your readiness report grades four practical
-              communication dimensions without predicting embassy decisions.
-            </p>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {EVALUATION_RUBRIC.map((item) => (
-                <div key={item.title} className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-                  <h3 className="text-sm font-bold text-[#0F172A]">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-5 text-slate-600">{item.desc}</p>
+        {/* Destination Cards Grid */}
+        <section className="bg-white py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+                <Globe className="h-3.5 w-3.5" />
+                Choose Your Country Track
+              </div>
+              <h2 className="mt-2 text-2xl font-bold text-[#0F172A] sm:text-3xl">
+                Select a Consular Guide &amp; Simulator
+              </h2>
+            </div>
+
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
+              {DESTINATIONS.map((d) => (
+                <div
+                  key={d.country}
+                  className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-7 transition hover:border-[#2563EB]/40 hover:bg-white hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <CountryFlag country={d.flag} className="h-6 w-9 rounded shadow-2xs" />
+                      <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#2563EB]">
+                        {d.badge}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 text-xl font-bold text-[#0F172A]">{d.country}</h3>
+                    <div className="mt-1 text-xs font-semibold text-[#0D9488]">{d.format}</div>
+                    <ul className="mt-4 space-y-2 text-sm text-[#475569]">
+                      {d.visas.map((v) => (
+                        <li key={v} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
+                          <span>{v}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] pt-5">
+                    <Link
+                      href={d.href}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8]"
+                    >
+                      Explore Full Guide <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      href={d.secondaryHref}
+                      className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    >
+                      {d.secondaryLabel}
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-extrabold text-[#0F172A]">Frequently Asked Questions</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
-            {FAQS.map((f) => (
-              <div key={f.q} className="rounded-2xl border border-[#E2E8F0] p-6">
-                <h3 className="text-sm font-bold text-[#0F172A]">{f.q}</h3>
-                <p className="mt-2 text-xs leading-5 text-slate-600">{f.a}</p>
+        {/* AEO Side-by-Side Comparison Matrix */}
+        <section className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                Side-by-Side Format Comparison
               </div>
-            ))}
-          </div>
+              <h2 className="mt-2 text-2xl font-bold text-[#0F172A] sm:text-3xl">
+                Compare Visa Interview Styles by Destination
+              </h2>
+            </div>
 
-          <div className="mt-10 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-5 text-amber-900">
-            <ShieldAlert className="h-5 w-5 shrink-0" />
-            <p>
-              <strong>Independent Educational Simulator:</strong> VisaPrep prepares applicants for
-              clearer spoken interviews. We are not affiliated with any government embassy or
-              consulate and never provide legal immigration advice.
-            </p>
+            <div className="mt-8 overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                      <th className="px-6 py-4">Visa Track</th>
+                      <th className="px-4 py-4">Interview Format</th>
+                      <th className="px-4 py-4">Typical Length</th>
+                      <th className="px-4 py-4">Primary Assessment Focus</th>
+                      <th className="px-4 py-4">Guide</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
+                    {COMPARISON_MATRIX.map((row) => (
+                      <tr key={row.track} className="hover:bg-[#F8FAFC]/70">
+                        <td className="px-6 py-4 font-bold text-[#0F172A]">{row.track}</td>
+                        <td className="px-4 py-4 text-[#475569]">{row.format}</td>
+                        <td className="px-4 py-4 font-semibold text-[#0D9488]">{row.duration}</td>
+                        <td className="px-4 py-4 text-[#475569]">{row.focus}</td>
+                        <td className="px-4 py-4">
+                          <Link
+                            href={row.href}
+                            className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline"
+                          >
+                            Open <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Rubric + Languages */}
+        <section className="bg-white py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  Objective Feedback System
+                </div>
+                <h2 className="mt-2 text-2xl font-bold text-[#0F172A] sm:text-3xl">
+                  Four Metrics Scored After Every Practice Interview
+                </h2>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#0F172A]">
+                <Languages className="h-4 w-4 text-[#2563EB]" />
+                11 Live Languages Supported
+              </div>
+            </div>
+
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {EVALUATION_RUBRIC.map((item) => (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6"
+                >
+                  <h3 className="text-base font-bold text-[#0F172A]">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-5 text-[#64748B]">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* FAQs + Conversion CTA */}
+        <section className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-16">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <h2 className="flex items-center gap-2 text-2xl font-bold text-[#0F172A]">
+              <HelpCircle className="h-5 w-5 text-[#2563EB]" />
+              Visa Interview Preparation FAQs
+            </h2>
+
+            <div className="mt-6 space-y-4">
+              {FAQS.map((faq) => (
+                <article
+                  key={faq.q}
+                  className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs"
+                >
+                  <h3 className="text-base font-bold text-[#0F172A]">{faq.q}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#475569]">{faq.a}</p>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs leading-5 text-amber-950">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+              <div>
+                <strong>Independent Educational Disclaimer:</strong> VisaPrep is an independent AI
+                voice preparation tool and is not affiliated with the U.S. Embassy, UKVI, IRCC,
+                CBSA, or any government body. We never provide immigration legal advice or guarantee
+                official visa approval.
+              </div>
+            </div>
           </div>
         </section>
       </main>
