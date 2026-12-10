@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileCheck2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  FileCheck2,
+  MessageSquare,
+} from "lucide-react";
 import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -41,6 +48,54 @@ const SAMPLE_QUESTIONS = [
   "Tell us about an independent academic project or thesis where initial assumptions turned out wrong.",
   "If awarded this scholarship or admission, what skills do you aim to bring back to your field within five years?",
   "How do your quantitative or analytical courses prepare you for the workload of this degree?",
+];
+
+const ANSWER_COMPARISONS = [
+  {
+    topic: "Research & Program Rationale",
+    question:
+      "Why does this specific department curriculum fit your research or professional objectives?",
+    weakExample:
+      "Your university has a very strong global ranking and great campus facilities, so graduating from here will help me get a better job in my field.",
+    strongApproach:
+      "My undergraduate capstone examined low-cost water filtration sensors, and your department's Environmental Systems track pairs field instrumentation with applied hydrology modeling. Taking the Environmental Sensing Lab directly bridges the modeling gap I encountered during my thesis.",
+  },
+  {
+    topic: "Leadership & Societal Impact",
+    question:
+      "Tell us about a leadership initiative where your actions created lasting value in your academic or local community.",
+    weakExample:
+      "I was part of a student committee where we organized several workshops and everyone said the sessions were helpful.",
+    strongApproach:
+      "When first-year students struggled with introductory statistics, I coordinated with two faculty advisors to launch weekly peer problem-solving clinics. I drafted the diagnostic problem sets and trained senior tutors so the department could continue running the clinics after my graduation.",
+  },
+];
+
+const RUBRIC_DIMENSIONS = [
+  {
+    name: "Research & Intellectual Curiosity",
+    weightNote: "Core Signal",
+    focus:
+      "Demonstrates genuine inquiry into methodology, unanswered questions, and lessons learned from prior projects or coursework.",
+  },
+  {
+    name: "Course & Faculty Fit",
+    weightNote: "Program Match",
+    focus:
+      "Connects specific curriculum modules, labs, or faculty research themes directly to your academic background and post-study goals.",
+  },
+  {
+    name: "Leadership & Societal Impact",
+    weightNote: "Stewardship",
+    focus:
+      "Uses concrete first-person examples showing initiative, collaboration, and durable benefit to a campus, workplace, or community.",
+  },
+  {
+    name: "Calm Analytical Defense",
+    weightNote: "Composure",
+    focus:
+      "Handles challenging follow-ups on methodology limits, grading dips, or funding logic without defensiveness or vague filler.",
+  },
 ];
 
 const FAQS = [
@@ -151,6 +206,89 @@ export default function AcademicInterviewPage() {
             </div>
           </section>
 
+          <section className="mt-12">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                <MessageSquare className="h-3.5 w-3.5" />
+                Spoken Answer Comparison
+              </div>
+              <h2 className="mt-2 text-2xl font-bold text-[#0F172A]">
+                Admissions &amp; Scholarship Prompts: Weak vs. Strong Answers
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                Compare generic, unfocused replies with concise spoken examples grounded in real
+                coursework, faculty fit, and personal leadership ownership.
+              </p>
+            </div>
+
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              {ANSWER_COMPARISONS.map((item) => (
+                <article
+                  key={item.topic}
+                  className="flex flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-2xs"
+                >
+                  <div className="border-b border-[#E2E8F0] bg-[#F8FAFC] px-6 py-4">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+                      {item.topic}
+                    </span>
+                    <h3 className="mt-1 text-base font-bold text-[#0F172A]">
+                      &ldquo;{item.question}&rdquo;
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-1 flex-col divide-y divide-[#E2E8F0]">
+                    <div className="p-6">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
+                        <AlertTriangle className="h-3 w-3" />
+                        Weak Spoken Response
+                      </div>
+                      <p className="mt-2.5 text-sm leading-6 text-slate-600">
+                        &ldquo;{item.weakExample}&rdquo;
+                      </p>
+                    </div>
+
+                    <div className="flex-1 bg-[#F0FDFA]/40 p-6">
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0D9488]">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Strong Spoken Response
+                      </div>
+                      <p className="mt-2.5 text-sm leading-6 text-[#0F172A]">
+                        &ldquo;{item.strongApproach}&rdquo;
+                      </p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-12">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+                <BarChart3 className="h-3.5 w-3.5" />
+                Evaluation Rubric Dimensions
+              </div>
+              <h2 className="mt-2 text-2xl font-bold text-[#0F172A]">
+                How Academic &amp; Scholarship Panels Score Your Readiness
+              </h2>
+            </div>
+
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {RUBRIC_DIMENSIONS.map((dim) => (
+                <div
+                  key={dim.name}
+                  className="flex flex-col rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5"
+                >
+                  <span className="w-fit rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
+                    {dim.weightNote}
+                  </span>
+                  <h3 className="mt-3 text-base font-bold text-[#0F172A]">{dim.name}</h3>
+                  <p className="mt-2 text-xs leading-5 text-slate-600">{dim.focus}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
           <div className="mt-12 rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-8">
             <h2 className="text-xl font-bold text-[#0F172A]">Evaluated Academic Readiness Signals</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -166,14 +304,23 @@ export default function AcademicInterviewPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-6 border-t border-slate-200 pt-4">
-              <Link
-                href="/blog/university-admissions-scholarship-interview-guide"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
-              >
-                Read the University &amp; Scholarship Preparation Guide <ArrowRight className="h-4 w-4" />
-              </Link>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 p-6">
+            <div>
+              <div className="text-sm font-bold text-[#0F172A]">
+                Preparing for university admissions or scholarship panels?
+              </div>
+              <p className="mt-1 text-xs text-slate-600">
+                Explore full answer structures, faculty fit checklists, and funding articulation tips.
+              </p>
             </div>
+            <Link
+              href="/blog/university-admissions-scholarship-interview-guide"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
+            >
+              Read University Admissions Guide <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
           <section className="mt-12 space-y-4">

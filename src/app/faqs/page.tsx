@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SITE_DOMAIN } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions — VisaPrep AI Interview Simulator",
@@ -71,6 +71,15 @@ const FAQ_GROUPS = [
 
 const ALL_FAQS = FAQ_GROUPS.flatMap((g) => g.items);
 
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "FAQs", item: `${SITE_URL}/faqs` },
+  ],
+};
+
 const FAQ_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -84,6 +93,10 @@ const FAQ_SCHEMA = {
 export default function FaqsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_SCHEMA) }}

@@ -25,8 +25,8 @@ export default function SchengenVisaPage() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-job-interview.jpg"
-      imageAlt="Traveler rehearsing Schengen Type C and Australian visa questions online"
+      imageSrc="/hero/practice-schengen-visa.webp"
+      imageAlt="Traveler rehearsing Schengen Type C and Australian visa questions in a quiet home study"
       imageBadge="Itinerary & Genuine Stay Focus"
       highlights={["Schengen Type C Itinerary", "Employer Leave & Funds", "Genuine Temporary Stay"]}
       aeoSummaryTitle="How Schengen Embassies & Australian Officers Assess Short-Stay & Student Intent"

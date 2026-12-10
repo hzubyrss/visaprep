@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { SITE_DOMAIN, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -11,9 +11,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legal/terms" },
 };
 
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Terms of Service",
+      item: `${SITE_URL}/legal/terms`,
+    },
+  ],
+};
+
 export default function TermsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
+      />
       <SiteHeader />
       <main id="main-content" className="mx-auto max-w-3xl flex-1 px-4 py-16 sm:px-6 lg:px-8">
         <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">

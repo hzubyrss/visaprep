@@ -5,6 +5,7 @@ import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BLOG_POSTS } from "@/lib/blog-posts";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Interview Preparation Guides — Visa & Career Frameworks",
@@ -40,9 +41,22 @@ const QUICK_CHECKLISTS = [
   },
 ];
 
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
+  ],
+};
+
 export default function GuidesPage() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
+      />
       <SiteHeader overlayHero />
 
       <main id="main-content" className="flex-1">

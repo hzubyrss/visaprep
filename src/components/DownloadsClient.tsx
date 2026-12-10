@@ -123,7 +123,17 @@ export function DownloadsClient() {
             </div>
           </div>
 
-          <div className="space-y-4 rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-7 lg:col-span-2">
+          <div className="space-y-5 rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-7 lg:col-span-2">
+            <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+              <img
+                src="/hero/visaprep-android-mockup.webp"
+                alt="VisaPrep mobile voice interview wave interface on Android smartphone"
+                width={1280}
+                height={720}
+                className="aspect-video w-full object-cover"
+              />
+            </div>
+
             <h3 className="flex items-center gap-2 text-base font-bold text-[#0F172A]">
               <ShieldCheck className="h-4.5 w-4.5 text-[#0D9488]" />
               Quick Install Steps
