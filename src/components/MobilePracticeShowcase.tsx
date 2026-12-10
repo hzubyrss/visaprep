@@ -11,7 +11,7 @@ const MOBILE_BULLETS = [
 
 export function MobilePracticeShowcase() {
   return (
-    <section className="bg-gradient-to-b from-[#F4F8FF]/80 via-[#F8FAFC] to-white py-24 lg:py-28">
+    <section className="bg-gradient-to-b from-[#F4F8FF]/80 via-[#F8FAFC] to-white py-10 lg:py-12">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           {/* Left Copy & Verified Mobile CTAs */}

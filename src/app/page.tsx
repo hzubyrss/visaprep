@@ -284,18 +284,17 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 4. Visa Destination Section: 2-Column Intro + Skyline + 5 Destination Cards */}
-        <section className="bg-white pt-10 pb-14 lg:pt-12 lg:pb-16">
+        <section className="bg-gradient-to-b from-white via-[#F5F9FF]/75 to-white pt-8 pb-8 lg:pt-10 lg:pb-10">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-            <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
-              <div className="lg:col-span-5">
+            <div className="grid items-center gap-5 lg:grid-cols-12 lg:items-end lg:gap-6">
+              <div className="lg:col-span-5 lg:pb-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DBEAFE] bg-[#EFF6FF] px-3.5 py-1 text-xs font-bold text-[#1D4ED8]">
                   Visa Interview Preparation for Your Goals
                 </span>
-                <h2 className="mt-3.5 text-[26px] font-extrabold leading-[1.2] tracking-tight text-[#0F172A] sm:text-[30px] lg:text-[31px]">
-                  Get Ready for the Visa
-                  <br className="hidden lg:inline" /> Interview That Matters to You
+                <h2 className="mt-3 max-w-[430px] text-[26px] font-extrabold leading-[1.18] tracking-tight text-[#0F172A] sm:text-[29px] lg:text-[30px]">
+                  Get Ready for the Visa Interview That Matters to You
                 </h2>
-                <p className="mt-3 text-base leading-7 text-[#64748B]">
+                <p className="mt-2.5 max-w-[430px] text-sm leading-6 text-[#64748B] sm:text-[15px]">
                   Choose your visa type and start practicing with realistic, country-specific
                   questions and AI feedback.
                 </p>
@@ -306,16 +305,16 @@ export default async function VisaPrepHomePage() {
                 <img
                   src="/marketing/usa_canada_skyline.webp"
                   alt="United States and Canada skyline destinations for visa interview preparation"
-                  width={1400}
-                  height={440}
+                  width={542}
+                  height={97}
                   loading="lazy"
-                  className="w-full object-cover [mask-image:radial-gradient(ellipse_92%_90%_at_50%_55%,black_62%,transparent_100%)]"
+                  className="h-auto w-full object-contain [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
                 />
               </div>
             </div>
 
             {/* 5 Destination Action Cards */}
-            <div className="mt-7 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
               {DESTINATION_CARDS.map((dest) => (
                 <Link
                   key={dest.name}
@@ -356,34 +355,35 @@ export default async function VisaPrepHomePage() {
           </div>
         </section>
 
-        {/* 5. Why Choose VisaPrepAI (Compact Light-Blue Horizontal Cards matching Mockup) */}
-        <section id="features" className="scroll-mt-24 bg-white py-14 lg:py-16">
+        {/* 5. Why Choose VisaPrep (Compact Centered Ice-Blue Wash Strip matching Mockup) */}
+        <section
+          id="features"
+          className="scroll-mt-24 bg-gradient-to-b from-white via-[#F3F8FF] to-white py-9 lg:py-11"
+        >
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4">
-              <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-r from-transparent to-[#CBD5E1] sm:block" />
-              <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[36px]">
+              <span className="hidden h-px max-w-[130px] flex-1 bg-gradient-to-r from-transparent to-[#93C5FD] sm:block" />
+              <h2 className="text-center text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[32px]">
                 Why Choose VisaPrep for US, Canada &amp; Global Tracks
               </h2>
-              <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-l from-transparent to-[#CBD5E1] sm:block" />
+              <span className="hidden h-px max-w-[130px] flex-1 bg-gradient-to-l from-transparent to-[#93C5FD] sm:block" />
             </div>
 
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#DBEAFE]">
               {WHY_CHOOSE_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="flex items-start gap-3.5 rounded-2xl border border-[#DBEAFE] bg-gradient-to-b from-[#F8FBFF] to-[#F0F7FF]/60 p-5"
+                    className="flex flex-col items-center px-4 text-center lg:px-6"
                   >
                     <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-2xs ring-1 ring-[#DBEAFE] ${item.accent}`}
+                      className={`flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-[#EFF6FF] to-[#DBEAFE] text-[#2563EB] shadow-[0_10px_24px_-8px_rgba(37,99,235,0.32)] ring-1 ring-[#BFDBFE]/80`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-6 w-6" />
                     </span>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#0F172A]">{item.title}</h3>
-                      <p className="mt-1 text-xs leading-5 text-[#64748B]">{item.desc}</p>
-                    </div>
+                    <h3 className="mt-3.5 text-[15px] font-extrabold text-[#0F172A]">{item.title}</h3>
+                    <p className="mt-1.5 max-w-[235px] text-xs leading-5 text-[#64748B]">{item.desc}</p>
                   </div>
                 );
               })}
@@ -392,50 +392,50 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 6. Applicant Scenarios Slider */}
-        <section id="stories" className="scroll-mt-24 bg-white py-16 lg:py-20">
+        <section id="stories" className="scroll-mt-24 bg-white pt-6 pb-12 lg:pt-8 lg:pb-14">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <ApplicantScenariosSlider />
           </div>
         </section>
 
-        {/* 7. How It Works */}
-        <section id="how-it-works" className="scroll-mt-24 bg-white py-20 lg:py-24">
+        {/* 7. How It Works (Compact Rounded White Step Cards matching Mockup) */}
+        <section id="how-it-works" className="scroll-mt-24 bg-white py-10 lg:py-12">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4">
-              <span className="hidden h-px max-w-[160px] flex-1 bg-gradient-to-r from-transparent to-[#CBD5E1] sm:block" />
-              <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[38px]">
+              <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-r from-transparent to-[#93C5FD] sm:block" />
+              <h2 className="text-center text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[34px]">
                 How It Works
               </h2>
-              <span className="hidden h-px max-w-[160px] flex-1 bg-gradient-to-l from-transparent to-[#CBD5E1] sm:block" />
+              <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-l from-transparent to-[#93C5FD] sm:block" />
             </div>
-            <p className="mt-3 text-center text-base text-[#64748B]">
+            <p className="mt-2 text-center text-sm text-[#64748B] sm:text-base">
               Get interview-ready in 3 simple steps.
             </p>
 
-            <div className="mt-12 grid items-center gap-6 md:grid-cols-3 lg:gap-4">
+            <div className="mt-7 grid items-stretch gap-4 md:grid-cols-3 lg:gap-5">
               {HOW_IT_WORKS_STEPS.map((step, index) => {
                 const Icon = step.icon;
                 return (
                   <div key={step.num} className="flex items-center gap-3">
-                    <div className="flex flex-1 items-start gap-4 rounded-2xl p-5">
-                      <div className="relative flex shrink-0 items-center">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF] text-[#2563EB]">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="absolute -left-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-xs font-extrabold text-white shadow-2xs">
-                          {step.num}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="text-base font-bold text-[#0F172A]">{step.title}</h3>
-                        <p className="mt-1.5 text-sm leading-6 text-[#64748B]">{step.desc}</p>
+                    <div className="flex h-full flex-1 items-center gap-3.5 rounded-2xl border border-[#DCE8F8] bg-white px-4 py-4 shadow-[0_10px_28px_-12px_rgba(37,99,235,0.14)] sm:px-5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-xs font-extrabold text-white shadow-2xs">
+                        {step.num}
+                      </span>
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] text-[#2563EB]">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-extrabold text-[#0F172A] sm:text-[15px]">
+                          {step.title}
+                        </h3>
+                        <p className="mt-0.5 text-xs leading-5 text-[#64748B]">{step.desc}</p>
                       </div>
                     </div>
 
                     {index < HOW_IT_WORKS_STEPS.length - 1 && (
                       <ArrowRight
                         aria-hidden="true"
-                        className="hidden h-6 w-6 shrink-0 text-[#2563EB]/65 md:block"
+                        className="hidden h-5 w-5 shrink-0 text-[#2563EB]/70 md:block"
                       />
                     )}
                   </div>
@@ -448,15 +448,21 @@ export default async function VisaPrepHomePage() {
         {/* 8. Exact Heading: Watch Sample Visa & Job Interviews in Action */}
         <SampleVideosSection />
 
-        {/* 9. Pricing Split Layout: Left Intro & Bullets (3 cols) | Right Currency Switcher & 3 Cards (9 cols) */}
-        <section id="pricing" className="scroll-mt-24 bg-gradient-to-b from-white via-[#F4F8FF]/70 to-white py-24 lg:py-28">
+        {/* 9. Pricing Spotlight Section: High-Focus Ice-Blue Band + 3/9 Split */}
+        <section
+          id="pricing"
+          className="scroll-mt-24 border-y border-[#DBEAFE] bg-gradient-to-b from-[#EFF6FF] via-[#E8F1FF]/85 to-[#F8FAFF] py-12 lg:py-14"
+        >
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-            <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
-              <div className="lg:col-span-3 lg:pt-12">
-                <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[34px] sm:leading-[1.15]">
+            <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-8">
+              <div className="lg:col-span-3 lg:pt-8">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] shadow-2xs">
+                  Simple &amp; Transparent Pricing
+                </span>
+                <h2 className="mt-3.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[32px] sm:leading-[1.16]">
                   Simple &amp; Affordable Plans for Everyone
                 </h2>
-                <ul className="mt-6 space-y-3 text-sm font-medium text-[#0F172A]">
+                <ul className="mt-5 space-y-2.5 text-sm font-medium text-[#0F172A]">
                   {[
                     "Built for applicants in Pakistan, India & globally",
                     "Flexible Free, Monthly Pro & Premium tiers",
@@ -470,7 +476,12 @@ export default async function VisaPrepHomePage() {
                   ))}
                 </ul>
 
-                <div className="mt-7">
+                <div className="mt-6 rounded-2xl border border-[#BFDBFE] bg-white/85 p-3.5 text-xs leading-5 text-[#475569] shadow-2xs">
+                  <strong className="text-[#0F172A]">4 Free Starter Credits</strong> included on
+                  Email OTP sign-up &mdash; no credit card required to test.
+                </div>
+
+                <div className="mt-5">
                   <Link
                     href="/pricing"
                     className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:underline"
@@ -489,7 +500,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 10. Verifiable Privacy & Support Reassurance Row */}
-        <section className="bg-white py-10">
+        <section className="border-b border-[#E2E8F0]/70 bg-white py-7">
           <div className="mx-auto grid max-w-[1240px] gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
             {REASSURANCE_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -508,24 +519,34 @@ export default async function VisaPrepHomePage() {
           </div>
         </section>
 
-        {/* 11. Split 2-Column Interactive FAQ Section */}
-        <section className="bg-white py-20 lg:py-24">
+        {/* 11. Split 2-Column Independent-Stack Interactive FAQ Section */}
+        <section className="bg-white py-10 lg:py-12">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-            <div className="grid items-start gap-10 lg:grid-cols-12">
+            <div className="grid items-start gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
-                <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[36px] sm:leading-[1.16]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DBEAFE] bg-[#EFF6FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                  Helpful Answers
+                </span>
+                <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[34px] sm:leading-[1.16]">
                   Frequently Asked Questions
                 </h2>
-                <p className="mt-3 text-base leading-7 text-[#64748B]">
-                  Got questions? We&apos;ve got you covered.
+                <p className="mt-2.5 text-sm leading-6 text-[#64748B] sm:text-base">
+                  Everything you should know about AI interviews, privacy, credits &amp; languages.
                 </p>
-                <div className="mt-5">
+
+                <div className="mt-5 flex flex-wrap items-center gap-3">
                   <Link
                     href="/faqs"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2563EB] hover:underline"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE]"
                   >
                     View full FAQ page
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] hover:text-[#0F172A]"
+                  >
+                    Contact Support &rarr;
                   </Link>
                 </div>
               </div>
@@ -541,7 +562,7 @@ export default async function VisaPrepHomePage() {
         <MobilePracticeShowcase />
 
         {/* 13. Final Royal Blue Airplane CTA Banner */}
-        <section className="bg-white py-14 lg:py-16">
+        <section className="bg-white py-8 lg:py-10">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="relative overflow-hidden rounded-[24px] bg-[#2563EB] px-6 py-10 text-white shadow-[0_18px_40px_-14px_rgba(37,99,235,0.45)] sm:px-12 sm:py-12">
               <img

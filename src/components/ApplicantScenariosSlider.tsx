@@ -1,95 +1,84 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
 
 interface ApplicantScenario {
   id: string;
-  initials: string;
-  avatarBg: string;
+  avatarSrc: string;
   applicantRole: string;
   applicantCityCountry: string;
   applicantFlag: "pk" | "in";
   targetVisa: string;
-  targetBadgeTone: string;
   quoteSample: string;
 }
 
 const SCENARIOS: ApplicantScenario[] = [
   {
     id: "pk-b1b2-business",
-    initials: "PK",
-    avatarBg: "bg-[#EFF6FF] text-[#1D4ED8]",
-    applicantRole: "Business Visitor",
+    avatarSrc: "/marketing/sample_avatar_1.webp",
+    applicantRole: "B1/B2 Candidate",
     applicantCityCountry: "Lahore, Pakistan",
     applicantFlag: "pk",
     targetVisa: "US B1/B2 Visa (Sample)",
-    targetBadgeTone: "bg-[#EFF6FF] text-[#1D4ED8]",
     quoteSample:
-      "Practiced answering trip purpose and employer leave in two clear sentences matching DS-160.",
+      "Practiced answering trip purpose and employer leave clearly in two concise sentences.",
   },
   {
-    id: "in-f1-graduate",
-    initials: "IN",
-    avatarBg: "bg-[#F0FDFA] text-[#0D9488]",
-    applicantRole: "MS Applicant",
+    id: "in-canada-study",
+    avatarSrc: "/marketing/sample_avatar_2.webp",
+    applicantRole: "MS Candidate",
     applicantCityCountry: "Delhi, India",
     applicantFlag: "in",
     targetVisa: "Canada Study Permit (Sample)",
-    targetBadgeTone: "bg-[#F0FDFA] text-[#0D9488]",
     quoteSample:
-      "Organized tuition funding proof, university fit logic, and return career ties into crisp replies.",
+      "Structured tuition funding explanations and post-study return goals under AI follow-ups.",
   },
   {
-    id: "in-b1b2-family",
-    initials: "IN",
-    avatarBg: "bg-[#EFF6FF] text-[#1D4ED8]",
+    id: "in-b1b2-visitor",
+    avatarSrc: "/marketing/sample_avatar_3.webp",
     applicantRole: "Operations Lead",
     applicantCityCountry: "Mumbai, India",
     applicantFlag: "in",
     targetVisa: "US Visitor Visa (Sample)",
-    targetBadgeTone: "bg-[#EFF6FF] text-[#1D4ED8]",
     quoteSample:
-      "Replaced long background stories with exact 14-day travel dates and active home commitments.",
+      "Refined exact 14-day itinerary dates and family ties with instant clarity feedback.",
   },
   {
     id: "pk-f1-undergrad",
-    initials: "PK",
-    avatarBg: "bg-[#F0FDFA] text-[#0D9488]",
-    applicantRole: "Student Applicant",
+    avatarSrc: "/marketing/sample_avatar_1.webp",
+    applicantRole: "F-1 Candidate",
     applicantCityCountry: "Islamabad, Pakistan",
     applicantFlag: "pk",
     targetVisa: "US F-1 Visa (Sample)",
-    targetBadgeTone: "bg-[#F0FDFA] text-[#0D9488]",
     quoteSample:
-      "Rehearsed Form I-20 living costs and scholarship details calmly under follow-up probing.",
+      "Rehearsed Form I-20 living cost breakdown calmly through rapid consular follow-up drills.",
   },
   {
     id: "in-uk-credibility",
-    initials: "IN",
-    avatarBg: "bg-[#EFF6FF] text-[#1D4ED8]",
-    applicantRole: "MSc Applicant",
+    avatarSrc: "/marketing/sample_avatar_2.webp",
+    applicantRole: "MSc Candidate",
     applicantCityCountry: "Bengaluru, India",
     applicantFlag: "in",
     targetVisa: "UK Student Route (Sample)",
-    targetBadgeTone: "bg-[#EFF6FF] text-[#1D4ED8]",
     quoteSample:
-      "Practiced UKVI degree module recall, campus city details, and CAS tuition fee explanations.",
+      "Practiced UKVI degree module recall and campus city details without reading from notes.",
   },
   {
     id: "pk-schengen-typec",
-    initials: "PK",
-    avatarBg: "bg-[#F0FDFA] text-[#0D9488]",
-    applicantRole: "Trade Visitor",
+    avatarSrc: "/marketing/sample_avatar_3.webp",
+    applicantRole: "Trade Candidate",
     applicantCityCountry: "Karachi, Pakistan",
     applicantFlag: "pk",
     targetVisa: "Schengen Type C (Sample)",
-    targetBadgeTone: "bg-[#F0FDFA] text-[#0D9488]",
     quoteSample:
-      "Verified main-destination hotel nights and approved employer leave letter before interview.",
+      "Checked main-destination hotel nights and leave documentation before embassy day.",
   },
 ];
+
+// Append first 2 slides to keep 3-up desktop & 2-up tablet tracks full during smooth transitions
+const TRACK_ITEMS = [...SCENARIOS, SCENARIOS[0], SCENARIOS[1]];
 
 export function ApplicantScenariosSlider() {
   const [startIndex, setStartIndex] = useState(0);
@@ -98,8 +87,6 @@ export function ApplicantScenariosSlider() {
 
   const prev = () => setStartIndex((i) => (i - 1 + total) % total);
   const next = () => setStartIndex((i) => (i + 1) % total);
-
-  const visibleCards = [0, 1, 2].map((offset) => SCENARIOS[(startIndex + offset) % total]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowLeft") {
@@ -127,83 +114,124 @@ export function ApplicantScenariosSlider() {
       onTouchEnd={handleTouchEnd}
       aria-roledescription="carousel"
       aria-label="Sample applicant preparation scenarios"
-      className="relative rounded-[28px] border border-[#DBEAFE] bg-gradient-to-br from-[#F0F7FF] via-[#E9F2FF] to-[#F8FAFC] px-6 py-14 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:px-8 lg:py-16"
+      className="relative overflow-hidden rounded-[28px] border border-[#DBEAFE] bg-gradient-to-br from-[#EAF2FF] via-[#E5F0FF] to-[#F3F8FF] px-5 py-10 shadow-[0_16px_42px_-16px_rgba(37,99,235,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:px-7 lg:py-12"
     >
-      <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-5">
+      {/* Subtle Photo & Wave Background Texture Matching Mockup */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-55"
+        style={{ backgroundImage: "url('/marketing/decor/hero_soft_blue_waves.svg')" }}
+      />
+      <img
+        src="/marketing/usa_canada_skyline.webp"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 right-0 h-28 w-auto max-w-[70%] object-contain opacity-[0.08]"
+      />
+
+      <div className="relative grid items-center gap-6 lg:grid-cols-12 lg:gap-4">
         <div className="lg:col-span-3">
-          <Quote className="h-9 w-9 text-[#2563EB]/35" aria-hidden="true" />
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[26px] sm:leading-[1.2]">
-            Sample Prep Scenarios
+          <Quote className="h-9 w-9 fill-[#2563EB]/20 text-[#2563EB]" aria-hidden="true" />
+          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[26px] sm:leading-[1.18]">
+            Sample Prep
+            <br className="hidden lg:inline" /> Scenarios
           </h2>
-          <p className="mt-2 text-xs leading-5 text-[#64748B] sm:text-sm sm:leading-6">
-            How applicants from Pakistan &amp; India practice clear answers. (Illustrative workflows;
-            flags indicate origin.)
+          <p className="mt-2 text-xs leading-5 text-[#64748B] sm:text-[13px]">
+            Illustrative workflows for applicants from Pakistan &amp; India. Sample previews only.
           </p>
         </div>
 
-        <div className="relative flex items-center gap-2.5 lg:col-span-9">
+        <div className="relative flex items-center gap-2 lg:col-span-9">
           <button
             type="button"
             onClick={prev}
             aria-label="Previous scenarios"
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-sm transition hover:border-[#2563EB] hover:bg-[#EFF6FF] sm:inline-flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-md transition hover:scale-105 hover:border-[#2563EB] sm:inline-flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <div className="grid flex-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {visibleCards.map((item, idx) => (
-              <article
-                key={item.id}
-                className={`flex min-h-[218px] flex-col justify-between rounded-[20px] border border-white bg-white p-5 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.08)] ${
-                  idx === 2 ? "hidden xl:flex" : ""
-                } ${idx === 1 ? "hidden md:flex" : ""}`}
-              >
-                <div>
-                  {/* Applicant Avatar Initial + Role + Origin Flag */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${item.avatarBg}`}
-                      >
-                        {item.initials}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-bold text-[#0F172A] sm:text-sm">
-                          {item.applicantRole}
-                        </div>
-                        <div className="truncate text-[11px] text-[#64748B]">
-                          {item.applicantCityCountry}
+          {/* Smooth Horizontal Sliding Viewport */}
+          <div className="min-w-0 flex-1 overflow-hidden py-1">
+            <div
+              className="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [--cards-per-view:1] md:[--cards-per-view:2] xl:[--cards-per-view:3]"
+              style={{
+                transform: `translateX(calc(-${startIndex} * (100% / var(--cards-per-view))))`,
+              }}
+            >
+              {TRACK_ITEMS.map((item, idx) => (
+                <div
+                  key={`${item.id}-${idx}`}
+                  className="w-full shrink-0 px-2 md:w-1/2 xl:w-1/3"
+                >
+                  <article className="flex h-full min-h-[214px] flex-col justify-between rounded-[20px] border border-white/90 bg-white/95 p-4.5 shadow-[0_12px_30px_-14px_rgba(15,23,42,0.14)] backdrop-blur-xs">
+                    <div>
+                      {/* Portrait Photo + Candidate Role + Origin Country Flag */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <img
+                            src={item.avatarSrc}
+                            alt={`${item.applicantRole} portrait`}
+                            width={44}
+                            height={44}
+                            loading="lazy"
+                            className="h-11 w-11 shrink-0 rounded-full object-cover object-top ring-2 ring-[#EFF6FF] shadow-2xs"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-xs font-extrabold text-[#0F172A] sm:text-[13px]">
+                                {item.applicantRole}
+                              </span>
+                              <CountryFlag
+                                country={item.applicantFlag}
+                                circular
+                                className="h-3.5 w-3.5 shrink-0"
+                              />
+                            </div>
+                            <div className="truncate text-[11px] font-medium text-[#64748B]">
+                              {item.applicantCityCountry}
+                            </div>
+                          </div>
                         </div>
                       </div>
+
+                      {/* 5-Star Visual Row Clearly Marked Sample UI */}
+                      <div className="mt-2.5 flex items-center gap-1.5">
+                        <div className="flex items-center gap-0.5" aria-hidden="true">
+                          {[0, 1, 2, 3, 4].map((star) => (
+                            <Star
+                              key={star}
+                              className="h-3.5 w-3.5 fill-[#FBBF24] text-[#FBBF24]"
+                            />
+                          ))}
+                        </div>
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+                          Sample Preview
+                        </span>
+                      </div>
+
+                      {/* Concise Clamped Description */}
+                      <p className="mt-2 line-clamp-3 text-xs leading-[1.55] text-[#334155] sm:text-[12.5px]">
+                        &ldquo;{item.quoteSample}&rdquo;
+                      </p>
                     </div>
-                    <CountryFlag
-                      country={item.applicantFlag}
-                      className="h-4 w-6 shrink-0 rounded-[3px]"
-                    />
-                  </div>
 
-                  <p className="mt-3.5 text-xs leading-5 text-[#0F172A] sm:text-[13px] sm:leading-6">
-                    &ldquo;{item.quoteSample}&rdquo;
-                  </p>
+                    <div className="mt-3.5">
+                      <span className="block truncate rounded-full border border-[#A7F3D0]/70 bg-[#ECFDF5] px-3 py-1 text-center text-[11px] font-bold text-[#059669]">
+                        {item.targetVisa}
+                      </span>
+                    </div>
+                  </article>
                 </div>
-
-                <div className="mt-4">
-                  <span
-                    className={`block rounded-full px-3 py-1 text-center text-[11px] font-bold ${item.targetBadgeTone}`}
-                  >
-                    {item.targetVisa}
-                  </span>
-                </div>
-              </article>
-            ))}
+              ))}
+            </div>
           </div>
 
           <button
             type="button"
             onClick={next}
             aria-label="Next scenarios"
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-sm transition hover:border-[#2563EB] hover:bg-[#EFF6FF] sm:inline-flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-md transition hover:scale-105 hover:border-[#2563EB] sm:inline-flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -211,12 +239,12 @@ export function ApplicantScenariosSlider() {
       </div>
 
       {/* Pagination Dots + Mobile Arrows */}
-      <div className="mt-7 flex items-center justify-center gap-3">
+      <div className="relative mt-5 flex items-center justify-center gap-3">
         <button
           type="button"
           onClick={prev}
           aria-label="Previous slide"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] sm:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-xs sm:hidden"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -232,7 +260,7 @@ export function ApplicantScenariosSlider() {
                 aria-selected={isCurrent}
                 aria-label={`Show scenario starting with ${s.applicantRole}`}
                 onClick={() => setStartIndex(idx)}
-                className={`h-2.5 rounded-full transition-all ${
+                className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 ${
                   isCurrent ? "w-7 bg-[#2563EB]" : "w-2.5 bg-[#CBD5E1] hover:bg-[#94A3B8]"
                 }`}
               />
@@ -244,7 +272,7 @@ export function ApplicantScenariosSlider() {
           type="button"
           onClick={next}
           aria-label="Next slide"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] sm:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-xs sm:hidden"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

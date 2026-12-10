@@ -159,7 +159,7 @@ export function DynamicPricingCatalog({
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-semibold text-[#64748B]">Choose Currency:</span>
             <div
-              className="inline-flex rounded-full border border-[#E2E8F0] bg-white p-1 shadow-2xs"
+              className="inline-flex rounded-full border border-[#DBEAFE] bg-white p-1 shadow-2xs"
               role="group"
               aria-label="Pricing display currency"
             >
@@ -171,13 +171,13 @@ export function DynamicPricingCatalog({
                     type="button"
                     onClick={() => setCurrency(pill.code)}
                     aria-pressed={active}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
+                    className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
                       active
                         ? "bg-[#2563EB] text-white shadow-2xs"
                         : "text-[#0F172A] hover:bg-[#F8FAFC]"
                     }`}
                   >
-                    <CountryFlag country={pill.flag} className="h-3 w-4" />
+                    <CountryFlag country={pill.flag} circular className="h-4 w-4" />
                     <span>{pill.label}</span>
                   </button>
                 );
@@ -216,28 +216,35 @@ export function DynamicPricingCatalog({
             No active VisaPrep subscriptions are currently published.
           </div>
         ) : (
-          <div className="mt-4 grid items-stretch gap-5 sm:grid-cols-3">
+          <div className="mt-5 grid items-stretch gap-5 sm:grid-cols-3 lg:gap-6">
             {subscriptions.map((plan) => {
               const isHighlighted = hasProSlug ? plan.slug === "starter-monthly" : plan.is_featured;
               return (
                 <div
                   key={plan.slug}
-                  className={`relative flex h-full flex-col rounded-[20px] border bg-white p-6 transition sm:p-7 ${
+                  className={`relative flex h-full flex-col rounded-[22px] border p-6 transition sm:p-7 ${
                     isHighlighted
-                      ? "border-[#2563EB] pt-8 shadow-[0_18px_40px_-14px_rgba(37,99,235,0.22)] ring-2 ring-[#2563EB]"
-                      : "border-[#E2E8F0] shadow-[0_10px_28px_-12px_rgba(15,23,42,0.06)] hover:border-[#2563EB]/40"
+                      ? "border-[#2563EB] bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF] pt-8 shadow-[0_24px_56px_-14px_rgba(37,99,235,0.34)] ring-2 ring-[#2563EB] lg:-translate-y-1.5"
+                      : "border-[#BFDBFE]/80 bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.1)] hover:border-[#2563EB]/60 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.18)]"
                   }`}
                 >
                   {isHighlighted && (
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#2563EB] px-3.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-4 py-1 text-[11px] font-bold text-white shadow-md">
                         <Sparkles className="h-3 w-3" />
                         Most Popular
                       </span>
                     </div>
                   )}
 
-                  <h3 className="text-lg font-extrabold text-[#0F172A]">{plan.name}</h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-extrabold text-[#0F172A]">{plan.name}</h3>
+                    {isHighlighted && (
+                      <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1D4ED8]">
+                        Best Value
+                      </span>
+                    )}
+                  </div>
                   {plan.description && (
                     <p className="mt-1 min-h-[38px] text-xs leading-5 text-[#64748B]">
                       {plan.description}
@@ -245,12 +252,12 @@ export function DynamicPricingCatalog({
                   )}
 
                   <div className="mt-4 flex flex-nowrap items-baseline gap-1.5">
-                    <span className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-[#0F172A] xl:text-[32px]">
+                    <span className="whitespace-nowrap text-3xl font-extrabold tracking-tight text-[#0F172A] xl:text-[36px]">
                       {plan.price_cents <= 0
                         ? formatDisplayPrice(0)
                         : formatDisplayPrice(plan.price_cents)}
                     </span>
-                    <span className="whitespace-nowrap text-xs font-medium text-[#64748B]">
+                    <span className="whitespace-nowrap text-xs font-semibold text-[#64748B]">
                       {formatCadence(plan.billing_interval, plan.price_cents)}
                     </span>
                   </div>
@@ -262,14 +269,16 @@ export function DynamicPricingCatalog({
                     </div>
                   )}
 
-                  <div className="mt-2 text-xs font-bold text-[#2563EB]">
+                  <div className="mt-2.5 inline-flex w-fit items-center rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
                     {plan.monthly_credits} credits &bull; {plan.max_session_minutes} min/session
                   </div>
 
                   <ul className="mt-5 flex-1 space-y-2.5 border-t border-[#E2E8F0] pt-4 text-xs leading-5 text-slate-700 sm:text-[13px]">
                     {(plan.features || []).map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+                      <li key={f} className="flex items-start gap-2.5">
+                        <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0D9488]">
+                          <Check className="h-3 w-3 stroke-[2.75]" />
+                        </span>
                         <span>{f}</span>
                       </li>
                     ))}
@@ -285,10 +294,10 @@ export function DynamicPricingCatalog({
                         ? `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}`
                         : `/register?next=${encodeURIComponent(`/dashboard/billing?plan=${plan.slug}`)}`
                     }
-                    className={`mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-4 py-2.5 text-center text-xs font-bold transition sm:text-sm ${
+                    className={`mt-6 inline-flex min-h-[46px] w-full items-center justify-center rounded-full px-4 py-2.5 text-center text-xs font-bold transition sm:text-sm ${
                       isHighlighted
-                        ? "bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8]"
-                        : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC]"
+                        ? "bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.48)] hover:from-[#1D4ED8] hover:to-[#1E40AF]"
+                        : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#2563EB] hover:bg-[#F8FBFF] hover:text-[#1D4ED8]"
                     }`}
                   >
                     {plan.price_cents <= 0 ? "Start Free" : `Get ${plan.name} →`}
