@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { AuthProvider } from "@/lib/auth-context";
+import { SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const ORG_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "VisaPrep",
+  url: SITE_URL,
+  email: SUPPORT_EMAIL,
+  description:
+    "Independent AI voice interview simulator for international visa interviews, job hiring panels, and university admissions readiness.",
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    email: SUPPORT_EMAIL,
+  },
+};
+
+const WEBSITE_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "VisaPrep",
+  url: SITE_URL,
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "VisaPrep — Practice Visa & Career Interviews with AI Confidence",
+    template: "%s | VisaPrep",
+  },
+  description:
+    "Prepare for US B1/B2, F-1, UK, Canada & Schengen visa interviews, job interviews, and academic panels through low-latency AI voice conversations.",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    siteName: "VisaPrep",
+    url: SITE_URL,
+    title: "VisaPrep — Practice Visa & Career Interviews with AI Confidence",
+    description:
+      "Country-first AI voice interview simulation with tap-based preparation profiles, multilingual coaching, and evidence-backed readiness reports.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VisaPrep — Practice Visa & Career Interviews with AI Confidence",
+    description:
+      "Rehearse realistic visa, job, and academic interviews by live voice with structured readiness feedback.",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col bg-white text-slate-900">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_SCHEMA) }}
+        />
+        <AuthProvider>{children}</AuthProvider>
+      </body>
+    </html>
+  );
+}
