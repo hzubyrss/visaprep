@@ -270,7 +270,9 @@ export function DynamicPricingCatalog({
                   )}
 
                   <div className="mt-2.5 inline-flex w-fit items-center rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
-                    {plan.monthly_credits} credits &bull; {plan.max_session_minutes} min/session
+                    {plan.price_cents <= 0 || plan.monthly_credits <= 0
+                      ? "Free account • Paid interview plans"
+                      : `${plan.monthly_credits} credits • ${plan.max_session_minutes} min/session`}
                   </div>
 
                   <ul className="mt-5 flex-1 space-y-2.5 border-t border-[#E2E8F0] pt-4 text-xs leading-5 text-slate-700 sm:text-[13px]">
@@ -288,7 +290,7 @@ export function DynamicPricingCatalog({
                     href={
                       plan.price_cents <= 0
                         ? user
-                          ? "/dashboard/start"
+                          ? "/dashboard"
                           : "/register"
                         : user
                         ? `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}`
@@ -300,7 +302,11 @@ export function DynamicPricingCatalog({
                         : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#2563EB] hover:bg-[#F8FBFF] hover:text-[#1D4ED8]"
                     }`}
                   >
-                    {plan.price_cents <= 0 ? "Start Free" : `Get ${plan.name} →`}
+                    {plan.price_cents <= 0
+                      ? user
+                        ? "My Account"
+                        : "Join Free"
+                      : `Get ${plan.name} →`}
                   </Link>
                 </div>
               );

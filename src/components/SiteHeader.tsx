@@ -7,6 +7,7 @@ import { ArrowRight, ChevronDown, Globe, Menu, ShieldCheck, X } from "lucide-rea
 import { CountryFlag } from "@/components/CountryFlag";
 import { CURRENCY_META, CurrencyDropdown } from "@/components/CurrencyDropdown";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
+import { useAuth } from "@/lib/auth-context";
 import { useCurrency } from "@/lib/currency-context";
 
 interface NavDropdownItem {
@@ -88,6 +89,7 @@ const RESOURCES_ITEMS: NavDropdownItem[] = [
 
 export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { currency, setCurrency } = useCurrency();
 
@@ -226,16 +228,16 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             <CurrencyDropdown variant="header" />
 
             <Link
-              href="/login"
+              href={user ? "/dashboard" : "/login"}
               className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-4.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50"
             >
-              Log In
+              {user ? "My Account" : "Log In"}
             </Link>
             <Link
-              href="/register"
+              href={user ? "/dashboard/start?category=visa" : "/register"}
               className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2563EB] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
             >
-              Get Started Free
+              {user ? "Interview Now" : "Get Started Free"}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -347,18 +349,18 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
               <div className="mt-2 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-3">
                 <Link
-                  href="/login"
+                  href={user ? "/dashboard" : "/login"}
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#CBD5E1] px-4 py-2 text-center text-sm font-semibold text-[#0F172A]"
                 >
-                  Log In
+                  {user ? "My Account" : "Log In"}
                 </Link>
                 <Link
-                  href="/register"
+                  href={user ? "/dashboard/start?category=visa" : "/register"}
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#2563EB] px-4 py-2 text-center text-sm font-bold text-white"
                 >
-                  Get Started Free
+                  {user ? "Interview Now" : "Get Started Free"}
                 </Link>
               </div>
             </nav>

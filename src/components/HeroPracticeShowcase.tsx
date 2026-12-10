@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/lib/auth-context";
 import {
   ArrowRight,
   Check,
@@ -62,6 +63,7 @@ const PRACTICE_SCENES: PracticeScene[] = [
 const WAVE_BARS = [7, 13, 21, 11, 25, 16, 28, 14, 23, 18, 10, 22, 15, 26, 12, 19, 9];
 
 export function HeroPracticeShowcase() {
+  const { user } = useAuth();
   const [selectedId, setSelectedId] = useState<string>("us-b1b2");
   const active = PRACTICE_SCENES.find((s) => s.id === selectedId) ?? PRACTICE_SCENES[0];
 
@@ -122,10 +124,10 @@ export function HeroPracticeShowcase() {
           {/* Primary & Secondary Hero CTAs matching mockup */}
           <div className="mt-7 flex flex-wrap items-center gap-3.5">
             <Link
-              href="/register"
+              href={user ? "/dashboard/start?category=visa" : "/register"}
               className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#2563EB] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8]"
             >
-              Start Free Practice
+              {user ? "Start Interview Now" : "Create Free Account"}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
@@ -143,7 +145,7 @@ export function HeroPracticeShowcase() {
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px] font-semibold text-[#64748B] sm:text-xs">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
-              No Credit Card Required
+              Free Account Signup
             </span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <Languages className="h-3.5 w-3.5 text-[#0D9488]" />

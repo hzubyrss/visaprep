@@ -36,7 +36,7 @@ export default function UsaVisaPage() {
         { label: "Typical Consular Time", value: "90 seconds – 3.5 minutes" },
         { label: "Form Alignment Base", value: "DS-160 / Form I-20 / DS-2019 / I-797" },
         { label: "Recommended Tone", value: "Calm, direct, 2–3 sentences per prompt" },
-        { label: "Practice Access", value: "4 Free Credits • Web & Android App" },
+        { label: "Practice Access", value: "Pro, Premium & Credit Packs • Web & Android App" },
       ]}
       subTracks={[
         {
@@ -155,8 +155,8 @@ export default function UsaVisaPage() {
           a: "Never exaggerate travel details or present inconsistent information. Answer concisely in 2 to 3 truthful sentences and share documents only if requested.",
         },
         {
-          q: "Can I try VisaPrep before subscribing?",
-          a: "Yes. Every verified Email OTP account receives 4 complimentary starter credits—plus an interactive demo page available before registration.",
+          q: "Can I preview VisaPrep before purchasing a plan?",
+          a: "Yes. You can create an Email OTP account for free, set up your consular profile, and watch or interact with the public demo (/demo) before purchasing credits.",
         },
         {
           q: "Does VisaPrep guarantee my U.S. visa will be issued?",

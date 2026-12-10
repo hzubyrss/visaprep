@@ -747,15 +747,30 @@ export default function LiveInterviewRoomPage() {
     }
   };
 
+  const [languageBadge, setLanguageBadge] = useState<string | null>(null);
+
   const handleLiveLanguageChange = (nextCode: string) => {
     const langObj = LIVE_SWITCH_LANGUAGES.find((l) => l.code === nextCode);
     const label = langObj?.label || nextCode;
     setSession((prev) => (prev ? { ...prev, language: nextCode } : prev));
+    apiFetch(`/interviews/${id}/language`, {
+      method: "POST",
+      body: JSON.stringify({ language: nextCode }),
+    }).catch(() => {});
+
+    setLanguageBadge(`Language: ${label}`);
+    setTimeout(() => setLanguageBadge(null), 4000);
+
     if (liveClientRef.current && connStatus === "connected") {
+      const resumeHint = latestAiLine
+        ? ` Continue right from our current topic ("${latestAiLine.slice(0, 120)}") with your next visa question.`
+        : " Continue directly with the next unanswered visa interview question.";
       liveClientRef.current.sendRealtimeText(
-        `Please switch the interview language now. Briefly acknowledge and continue asking all remaining interview questions naturally in ${label}.`
+        `[LANGUAGE SWITCH]: Switch the interview language to ${label} professionally now. Give a brief 1-sentence polite acknowledgment in ${label}, maintain your consular officer persona strictly, and DO NOT restart from the beginning or go off-topic.${resumeHint}`
       );
-      setStatusMessage(`Switched language to ${label}`);
+      setStatusMessage(`Switched officer language to ${label}`);
+    } else {
+      setStatusMessage(`Language set to ${label}`);
     }
   };
 
@@ -783,13 +798,24 @@ export default function LiveInterviewRoomPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+          {languageBadge && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              {languageBadge}
+            </span>
+          )}
+          <div
+            title="Switch officer language anytime mid-interview without losing your place"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-[#EFF6FF]/70 px-3 py-1 text-xs font-medium text-[#0F172A]"
+          >
             <Languages className="h-3.5 w-3.5 text-[#2563EB]" />
+            <span className="hidden text-[11px] font-semibold text-[#475569] md:inline">
+              Language:
+            </span>
             <select
               aria-label="Switch interview language"
               value={session?.language || "en"}
               onChange={(e) => handleLiveLanguageChange(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
+              className="cursor-pointer bg-transparent text-xs font-bold text-[#1D4ED8] outline-none"
             >
               {LIVE_SWITCH_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>

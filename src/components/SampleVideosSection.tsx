@@ -58,7 +58,7 @@ export function SampleVideosSection() {
   return (
     <section
       id="watch-demos"
-      className="scroll-mt-24 bg-gradient-to-b from-white via-[#F4F8FF]/70 to-white py-10 lg:py-12"
+      className="scroll-mt-24 bg-gradient-to-b from-white via-[#F4F8FF]/70 to-white py-6 lg:py-8"
     >
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center">

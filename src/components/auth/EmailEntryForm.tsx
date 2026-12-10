@@ -66,7 +66,7 @@ export function EmailEntryForm({
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">
           {isRegister
-            ? "Enter your email to receive a 6-digit verification code and start with 4 free practice credits."
+            ? "Enter your email to receive a 6-digit verification code and create your free VisaPrep account."
             : "Enter your email address to receive a one-time 6-digit login code — no password needed."}
         </p>
       </div>

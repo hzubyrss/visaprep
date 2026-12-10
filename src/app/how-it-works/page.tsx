@@ -81,12 +81,12 @@ export default function HowItWorksPage() {
           badge="Platform Workflow"
           title="How VisaPrep Prepares You for Real Spoken Interviews"
           description="Built around one universal live voice engine with strict privacy guardrails, country-first questionnaires, and transparent category-specific rubrics across web and Android."
-          primaryCta={{ label: "Start Free Practice", href: "/register" }}
+          primaryCta={{ label: "Create Free Account", href: "/register" }}
           secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
           imageSrc="/hero/practice-uk-visa.jpg"
           imageAlt="Applicant rehearsing realistic consular interview questions on laptop"
           imageBadge="3-Step Voice Workflow"
-          highlights={["4 Free Starter Credits", "Encrypted at Rest", "11 Verified Languages"]}
+          highlights={["Free Account Setup", "Encrypted at Rest", "11 Verified Languages"]}
         />
 
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">

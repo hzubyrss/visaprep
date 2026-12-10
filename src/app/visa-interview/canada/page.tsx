@@ -36,7 +36,7 @@ export default function CanadaVisaPage() {
         { label: "Primary Supporting Docs", value: "LOA (DLI), SOP / Study Plan, GIC / Funds" },
         { label: "Typical Focus Areas", value: "Career progression, tuition funds & return ties" },
         { label: "Border Checkpoint", value: "CBSA Port-of-Entry oral screening upon landing" },
-        { label: "Practice Access", value: "4 Free Credits • Web & Android App" },
+        { label: "Practice Access", value: "Pro, Premium & Credit Packs • Web & Android App" },
       ]}
       focusSectionTitle="Four Areas Tested in Canadian Study Permit, TRV & CBSA Screening"
       focusSectionSubtitle="Ensure every spoken date, college detail, and sponsor figure matches your submitted IRCC documents."

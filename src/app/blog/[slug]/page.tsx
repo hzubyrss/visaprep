@@ -228,7 +228,7 @@ export default async function BlogArticlePage({
                 Ready to Rehearse This Interview Out Loud?
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                Try spoken questions with instant rubric feedback — starts with 4 complimentary credits.
+                Practice real spoken questions out loud with structured rubric feedback across 11 languages.
               </p>
             </div>
             <Link

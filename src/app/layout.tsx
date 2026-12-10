@@ -41,11 +41,11 @@ const WEBSITE_SCHEMA = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "VisaPrep — Practice Visa Interviews with AI Confidence",
+    default: "VisaPrepAI — Practice Your Visa Interview with AI Confidence",
     template: "%s | VisaPrep",
   },
   description:
-    "Prepare for US B1/B2, F-1, UK, Canada & Schengen visa interviews, job interviews, and academic panels through low-latency AI voice conversations.",
+    "Rehearse realistic US B1/B2, F-1 Student, Work, Tourist, UK, Canada & Schengen visa interviews with an AI Consular Officer. Get instant structured feedback, follow-up drills & readiness scores.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -67,17 +67,27 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "VisaPrep",
-    url: SITE_URL,
-    title: "VisaPrep — Practice Visa & Career Interviews with AI Confidence",
+    siteName: "VisaPrepAI",
+    url: "https://visaprepai.com/",
+    title: "VisaPrepAI — AI Visa Interview Preparation",
     description:
-      "Country-first AI voice interview simulation with tap-based preparation profiles, multilingual coaching, and evidence-backed readiness reports.",
+      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+    images: [
+      {
+        url: "https://visaprepai.com/og-image-v2.webp",
+        width: 1200,
+        height: 630,
+        type: "image/webp",
+        alt: "VisaPrepAI — Practice Your Visa Interview with AI for Visa, Student, Work & Tourist Visas",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "VisaPrep — Practice Visa & Career Interviews with AI Confidence",
+    title: "VisaPrepAI — AI Visa Interview Preparation",
     description:
-      "Rehearse realistic visa, job, and academic interviews by live voice with structured readiness feedback.",
+      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+    images: ["https://visaprepai.com/og-image-v2.webp"],
   },
 };
 

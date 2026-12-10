@@ -27,7 +27,7 @@ export function DemoClient() {
           </h1>
           <p className="mt-3 text-base text-slate-600">
             Explore real subtitled Visa &amp; Job walkthroughs, test an interactive sample interview
-            before creating an account, or jump straight into full practice with 4 free credits.
+            before creating an account, or upgrade anytime for full live practice.
           </p>
         </div>
 
@@ -40,7 +40,8 @@ export function DemoClient() {
             Jump Directly Into a Full Interview Track
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Sign in instantly with a 6-digit Email verification code — complimentary starter credits included.
+            Sign in instantly with a 6-digit Email verification code — save your applicant profile and
+            upgrade whenever you&apos;re ready to run live interviews.
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">

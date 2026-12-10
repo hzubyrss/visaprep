@@ -12,7 +12,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Pricing — Simple Visa Interview Preparation Plans",
   description:
-    "Transparent VisaPrep visa interview preparation pricing synced live from our catalog: start free with 4 credits, or upgrade to Pro or Premium anytime.",
+    "Transparent VisaPrep visa interview preparation pricing synced live from our catalog: create a free account and choose Pro, Premium, or a Credit Pack.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -34,7 +34,7 @@ const PRICING_FAQ_SCHEMA = {
       name: "How do VisaPrep practice credits work?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Every new account starts with 4 complimentary practice credits after Email OTP verification. Credits are shared across Web and Android, and any session that fails to connect before voice begins is automatically refunded.",
+        text: "Creating an account via Email OTP is free. Live AI interview credits come with Pro, Premium, or one-time Credit Packs, are shared across Web and Android, and are automatically refunded if a call fails to connect before speaking begins.",
       },
     },
     {
@@ -57,7 +57,7 @@ const COMPARISON_ROWS = [
   },
   {
     feature: "AI Voice Interview Practice",
-    free: "4 Free Credits",
+    free: "Upgrade via Pro/Packs",
     pro: "Monthly Plan Credits",
     premium: "Expanded Monthly Credits",
   },
@@ -114,13 +114,14 @@ export default async function PricingPage() {
               Simple, Transparent Pricing
             </h1>
             <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#64748B]">
-              Start free with 4 practice credits using Email OTP — no card required. Upgrade to
-              monthly Pro or Premium plans when your embassy interview approaches.
+              Create your free Email OTP account, save your applicant profile, and activate a
+              monthly Pro, Premium, or pay-as-you-go credit pack when your embassy interview approaches.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#0F172A]">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 ring-1 ring-[#E2E8F0]">
-                <Check className="h-3.5 w-3.5 text-[#0D9488]" />4 Free Credits on Signup
+                <Check className="h-3.5 w-3.5 text-[#0D9488]" />
+                Free to Join via Email OTP
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 ring-1 ring-[#E2E8F0]">
                 <Smartphone className="h-3.5 w-3.5 text-[#2563EB]" />
@@ -177,7 +178,7 @@ export default async function PricingPage() {
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold uppercase tracking-wide text-[#64748B]">
                     <th className="px-6 py-3.5">Included Capability</th>
-                    <th className="px-4 py-3.5">Free Starter</th>
+                    <th className="px-4 py-3.5">Free Account</th>
                     <th className="px-4 py-3.5 text-[#2563EB]">Pro</th>
                     <th className="px-4 py-3.5">Premium</th>
                   </tr>
@@ -223,7 +224,7 @@ export default async function PricingPage() {
                   href="/register"
                   className="inline-flex items-center rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8]"
                 >
-                  Start Free (4 Credits)
+                  Create Free Account
                 </Link>
                 <Link
                   href="/demo"

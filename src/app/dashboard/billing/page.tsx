@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, CreditCard, Globe, Loader2, RefreshCw } from "lucide-react";
+import { Check, CheckCircle2, CreditCard, Globe, RefreshCw, Tag, X } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
@@ -15,6 +16,33 @@ interface LedgerEntry {
   balance_after: number;
   description: string;
   created_at: string;
+}
+
+interface AppliedPromo {
+  code: string;
+  discount_type: "percentage" | "fixed_cents";
+  discount_value: number;
+  min_amount_cents: number;
+  applicable_plan_slugs: string[];
+  description?: string | null;
+}
+
+function computePlanDiscountCents(plan: CatalogPlan, promo: AppliedPromo | null): number {
+  if (!promo || plan.price_cents <= 0) return 0;
+  if (
+    promo.applicable_plan_slugs.length > 0 &&
+    !promo.applicable_plan_slugs.includes(plan.slug)
+  ) {
+    return 0;
+  }
+  if (promo.min_amount_cents > 0 && plan.price_cents < promo.min_amount_cents) {
+    return 0;
+  }
+  if (promo.discount_type === "fixed_cents") {
+    return Math.min(plan.price_cents, Math.max(0, promo.discount_value));
+  }
+  const pct = Math.min(100, Math.max(0, promo.discount_value));
+  return Math.min(plan.price_cents, Math.round(plan.price_cents * (pct / 100)));
 }
 
 function formatPrice(cents: number, currency = "USD"): string {
@@ -32,6 +60,10 @@ export default function BillingPage() {
   const [balance, setBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [promoBusy, setPromoBusy] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,19 +116,49 @@ export default function BillingPage() {
     };
   }, [fetchCatalog]);
 
+  const handleApplyPromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = promoInput.trim().toUpperCase();
+    if (!cleaned) {
+      setPromoError("Enter a discount code first.");
+      return;
+    }
+
+    setPromoBusy(true);
+    setPromoError(null);
+    try {
+      const res = await apiFetch<{ data: AppliedPromo }>("/billing/validate-discount", {
+        method: "POST",
+        body: JSON.stringify({ code: cleaned }),
+      });
+      setAppliedPromo(res.data);
+      setPromoInput(res.data.code);
+    } catch (err) {
+      setAppliedPromo(null);
+      setPromoError(err instanceof Error ? err.message : "Invalid discount code.");
+    } finally {
+      setPromoBusy(false);
+    }
+  };
+
   const handleCheckout = async (plan: CatalogPlan) => {
     setBusySlug(plan.slug);
     setNotice(null);
     setError(null);
     try {
       const idemKey = `chk_${plan.slug}_${crypto.randomUUID()}`;
+      const planDiscount = computePlanDiscountCents(plan, appliedPromo);
       const res = await apiFetch<{
         data: { checkout_url: string | null; mode: string };
         credit_balance?: number;
       }>("/billing/checkout", {
         method: "POST",
         headers: { "Idempotency-Key": idemKey },
-        body: JSON.stringify({ plan_slug: plan.slug, idempotency_key: idemKey }),
+        body: JSON.stringify({
+          plan_slug: plan.slug,
+          idempotency_key: idemKey,
+          ...(appliedPromo && planDiscount > 0 ? { discount_code: appliedPromo.code } : {}),
+        }),
       });
 
       if (res.data?.checkout_url) {
@@ -121,7 +183,7 @@ export default function BillingPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#0F172A]">Subscriptions &amp; Credits</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Active Plan: <strong>{user?.plan?.name || "Free Practice"}</strong> &bull; Interview Credits:{" "}
+            Active Plan: <strong>{user?.plan?.name || "Free Account"}</strong> &bull; Interview Credits:{" "}
             <strong>{balance}</strong>
           </p>
         </div>
@@ -148,17 +210,14 @@ export default function BillingPage() {
       )}
 
       {loading ? (
-        <div className="mt-12 flex items-center justify-center gap-2 text-sm text-slate-500">
-          <Loader2 className="h-5 w-5 animate-spin text-[#1E3A8A]" />
-          Loading VisaPrep plans...
-        </div>
+        <WorkspaceLoader label="Loading VisaPrep plans &amp; packages..." />
       ) : (
         <section className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Globe className="h-4 w-4 text-[#1E3A8A]" />
               <h2 className="text-base font-bold text-[#0F172A]">
-                VisaPrep — Interview Subscriptions &amp; Credit Packs
+                VisaPrep &mdash; Interview Subscriptions &amp; Credit Packs
               </h2>
             </div>
             <div className="flex items-center gap-2 text-xs">
@@ -175,62 +234,156 @@ export default function BillingPage() {
               </select>
             </div>
           </div>
+
+          {/* Discount / Promo Code Bar */}
+          <form
+            onSubmit={handleApplyPromo}
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE8F8] bg-white px-4 py-3 shadow-2xs"
+          >
+            <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+                <Tag className="h-4 w-4" />
+              </span>
+              <div>
+                <div>Have a Discount Code?</div>
+                <div className="font-normal text-[#64748B]">
+                  Apply an admin or partner code before checkout.
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:flex-initial">
+              <input
+                type="text"
+                value={promoInput}
+                onChange={(e) => {
+                  setPromoInput(e.target.value.toUpperCase());
+                  if (promoError) setPromoError(null);
+                }}
+                placeholder="Enter code (e.g. VISA20)"
+                aria-label="Discount code"
+                className="min-w-[180px] rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase tracking-wide text-[#0F172A] outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              />
+              <button
+                type="submit"
+                disabled={promoBusy}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+              >
+                {promoBusy ? "Checking..." : "Apply"}
+              </button>
+              {appliedPromo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppliedPromo(null);
+                    setPromoInput("");
+                    setPromoError(null);
+                  }}
+                  title="Remove discount code"
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Clear
+                </button>
+              )}
+            </div>
+
+            {promoError && (
+              <div className="w-full rounded-xl bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
+                {promoError}
+              </div>
+            )}
+            {appliedPromo && (
+              <div className="flex w-full items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span>
+                  Code <strong>{appliedPromo.code}</strong> applied:{" "}
+                  {appliedPromo.discount_type === "percentage"
+                    ? `${appliedPromo.discount_value}% OFF`
+                    : `${formatPrice(appliedPromo.discount_value, "USD")} OFF`}
+                  {appliedPromo.description ? ` — ${appliedPromo.description}` : ""}
+                </span>
+              </div>
+            )}
+          </form>
+
           {isEstimatedCurrency && (
-            <p className="mt-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-xs text-blue-900">
+            <p className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-xs text-blue-900">
               {currency} values are display estimates only. Checkout is billed in USD.
             </p>
           )}
           <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visaPlans
               .filter((p) => p.price_cents > 0)
-              .map((plan) => (
-                <div
-                  key={plan.slug}
-                  className={`flex flex-col justify-between rounded-2xl border bg-white p-6 ${
-                    plan.is_featured
-                      ? "border-[#1E3A8A] ring-1 ring-[#1E3A8A]"
-                      : "border-slate-200"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-bold text-[#0F172A]">{plan.name}</h3>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-slate-600">
-                        {plan.billing_interval.replace("_", " ")}
-                      </span>
-                    </div>
-                    <div className="mt-3 text-3xl font-bold text-[#0F172A]">
-                      {formatDisplayPrice(plan.price_cents)}
-                    </div>
-                    {isEstimatedCurrency && (
-                      <div className="text-[11px] font-medium text-slate-500">
-                        Billed as {formatPrice(plan.price_cents, plan.currency)} USD
-                      </div>
-                    )}
-                    <div className="text-xs font-semibold text-[#1E3A8A]">
-                      +{plan.monthly_credits} credits &bull; up to {plan.max_session_minutes}{" "}
-                      min/session
-                    </div>
-                    <ul className="mt-4 space-y-2 text-xs text-slate-600">
-                      {(plan.features || []).map((f) => (
-                        <li key={f} className="flex items-start gap-2">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={busySlug !== null}
-                    onClick={() => handleCheckout(plan)}
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#172E6E] disabled:opacity-60"
+              .map((plan) => {
+                const discountCents = computePlanDiscountCents(plan, appliedPromo);
+                const finalCents = Math.max(0, plan.price_cents - discountCents);
+                const hasDiscount = discountCents > 0;
+                return (
+                  <div
+                    key={plan.slug}
+                    className={`flex flex-col justify-between rounded-2xl border bg-white p-6 ${
+                      plan.is_featured
+                        ? "border-[#2563EB] ring-1 ring-[#2563EB]"
+                        : "border-slate-200"
+                    }`}
                   >
-                    <CreditCard className="h-3.5 w-3.5" />
-                    {busySlug === plan.slug ? "Processing..." : `Activate ${plan.name}`}
-                  </button>
-                </div>
-              ))}
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-bold text-[#0F172A]">{plan.name}</h3>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-slate-600">
+                          {plan.billing_interval.replace("_", " ")}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                        <span className="text-3xl font-bold text-[#0F172A]">
+                          {finalCents === 0 ? "Free" : formatDisplayPrice(finalCents)}
+                        </span>
+                        {hasDiscount && (
+                          <span className="text-sm font-semibold text-slate-400 line-through">
+                            {formatDisplayPrice(plan.price_cents)}
+                          </span>
+                        )}
+                      </div>
+                      {hasDiscount && appliedPromo && (
+                        <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                          Promo {appliedPromo.code} saved {formatPrice(discountCents, plan.currency)}
+                        </div>
+                      )}
+                      {isEstimatedCurrency && finalCents > 0 && (
+                        <div className="mt-0.5 text-[11px] font-medium text-slate-500">
+                          Billed as {formatPrice(finalCents, plan.currency)} USD
+                        </div>
+                      )}
+                      <div className="mt-1 text-xs font-semibold text-[#2563EB]">
+                        +{plan.monthly_credits} credits &bull; up to {plan.max_session_minutes}{" "}
+                        min/session
+                      </div>
+                      <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                        {(plan.features || []).map((f) => (
+                          <li key={f} className="flex items-start gap-2">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busySlug !== null}
+                      onClick={() => handleCheckout(plan)}
+                      className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                    >
+                      <CreditCard className="h-3.5 w-3.5" />
+                      {busySlug === plan.slug
+                        ? "Processing..."
+                        : finalCents === 0 && hasDiscount
+                        ? `Redeem ${plan.name} Free`
+                        : `Activate ${plan.name}`}
+                    </button>
+                  </div>
+                );
+              })}
           </div>
         </section>
       )}

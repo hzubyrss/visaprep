@@ -159,8 +159,8 @@ const FAQS = [
     a: "Keep key facts aligned with your DS-160 and Form I-20 (U.S.), CAS letter (UK), Letter of Acceptance & Study Plan (Canada), or travel itinerary and Employer Leave NOC (Schengen). Never enter passport numbers or bank account credentials into VisaPrep.",
   },
   {
-    q: "How do I start free practice?",
-    a: "Create a free VisaPrep account using a 6-digit Email verification code (no password needed) to receive 4 complimentary practice credits synced across Web and Android.",
+    q: "How do I get started?",
+    a: "Create a free VisaPrep account using a 6-digit Email verification code (no password needed), save your preparation profile, and activate Pro, Premium, or a Credit Pack for live AI interviews synced across Web and Android.",
   },
   {
     q: "Is VisaPrep affiliated with any embassy or government agency?",
@@ -223,14 +223,14 @@ export default function VisaInterviewHubPage() {
           title="AI Visa Interview Practice Across Major Destinations"
           description="Practice natural two-way consular conversations out loud for the United States (B1/B2 & F-1), United Kingdom, Canada, and Schengen embassies—calibrated to realistic pacing and factual consistency."
           primaryCta={{
-            label: "Start Free Visa Practice",
+            label: "Create Free Account",
             href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
           }}
           secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
           imageSrc="/hero/practice-us-b1b2.jpg"
           imageAlt="Applicant preparing for global consular visa interview out loud on VisaPrep"
           imageBadge="US • UK • Canada • Schengen"
-          highlights={["4 Free Credits", "Email OTP • Web & Android", "11 Live Languages"]}
+          highlights={["Free to Join", "Email OTP • Web & Android", "11 Live Languages"]}
         />
 
         {/* AEO Quick Summary Banner */}

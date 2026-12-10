@@ -31,10 +31,34 @@ import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "VisaPrep — Practice Visa Interviews with AI Confidence",
+  title: "VisaPrepAI — AI Visa Interview Preparation",
   description:
-    "Prepare for US B1/B2, F-1 Student, UK, Canada & Schengen embassy visa interviews with realistic AI voice conversations, instant feedback, and structured readiness guidance.",
-  alternates: { canonical: "/" },
+    "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+  alternates: { canonical: "https://visaprepai.com/" },
+  openGraph: {
+    type: "website",
+    siteName: "VisaPrepAI",
+    url: "https://visaprepai.com/",
+    title: "VisaPrepAI — AI Visa Interview Preparation",
+    description:
+      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+    images: [
+      {
+        url: "https://visaprepai.com/og-image-v2.webp",
+        width: 1200,
+        height: 630,
+        type: "image/webp",
+        alt: "VisaPrepAI — Practice Your Visa Interview with AI for Visa, Student, Work & Tourist Visas",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VisaPrepAI — AI Visa Interview Preparation",
+    description:
+      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+    images: ["https://visaprepai.com/og-image-v2.webp"],
+  },
 };
 
 const TRUST_CAPABILITIES = [
@@ -59,8 +83,8 @@ const TRUST_CAPABILITIES = [
   {
     icon: Sparkles,
     accent: "bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow-[0_8px_18px_-4px_rgba(37,99,235,0.45)]",
-    title: "Free Starter Credits",
-    subtitle: "Included via Email OTP",
+    title: "Free Account Signup",
+    subtitle: "Upgrade anytime for live AI calls",
   },
 ];
 
@@ -185,7 +209,7 @@ const HOME_FAQS: HomeFaqItem[] = [
   },
   {
     q: "Do you offer a free plan?",
-    a: "Yes. Registering via Email OTP grants 4 complimentary starter credits with no credit card required so you can try short voice sessions and review your feedback summary.",
+    a: "Joining VisaPrep via Email OTP is free so you can create an account, save your visa preparation profile, and preview sample interview videos. Live AI voice interviews require a Pro or Premium subscription or a one-time Credit Pack.",
   },
   {
     q: "How can I cancel or upgrade my plan?",
@@ -208,9 +232,9 @@ const SCHEMA_SOFTWARE = {
     "AI-powered voice interview practice simulator focused on visa interview preparation (US B1/B2, F-1, UK, Canada, Schengen) with instant rubric feedback. Educational practice tool only; does not guarantee visa approval.",
   offers: {
     "@type": "Offer",
-    price: "0",
+    price: "15.00",
     priceCurrency: "USD",
-    description: "Free starter credits included upon Email OTP registration",
+    description: "Free Email OTP account registration; paid interview packs & subscriptions unlock live AI voice sessions",
   },
 };
 
@@ -284,7 +308,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 4. Visa Destination Section: 2-Column Intro + Skyline + 5 Destination Cards */}
-        <section className="bg-gradient-to-b from-white via-[#F5F9FF]/75 to-white pt-8 pb-8 lg:pt-10 lg:pb-10">
+        <section className="bg-gradient-to-b from-white via-[#F5F9FF]/75 to-white pt-6 pb-6 lg:pt-7 lg:pb-7">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-5 lg:grid-cols-12 lg:items-end lg:gap-6">
               <div className="lg:col-span-5 lg:pb-2">
@@ -358,7 +382,7 @@ export default async function VisaPrepHomePage() {
         {/* 5. Why Choose VisaPrep (Compact Centered Ice-Blue Wash Strip matching Mockup) */}
         <section
           id="features"
-          className="scroll-mt-24 bg-gradient-to-b from-white via-[#F3F8FF] to-white py-9 lg:py-11"
+          className="scroll-mt-24 bg-gradient-to-b from-white via-[#F3F8FF] to-white py-6 lg:py-8"
         >
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4">
@@ -392,14 +416,14 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 6. Applicant Scenarios Slider */}
-        <section id="stories" className="scroll-mt-24 bg-white pt-6 pb-12 lg:pt-8 lg:pb-14">
+        <section id="stories" className="scroll-mt-24 bg-white py-5 lg:py-7">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <ApplicantScenariosSlider />
           </div>
         </section>
 
         {/* 7. How It Works (Compact Rounded White Step Cards matching Mockup) */}
-        <section id="how-it-works" className="scroll-mt-24 bg-white py-10 lg:py-12">
+        <section id="how-it-works" className="scroll-mt-24 bg-white py-6 lg:py-8">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4">
               <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-r from-transparent to-[#93C5FD] sm:block" />
@@ -451,7 +475,7 @@ export default async function VisaPrepHomePage() {
         {/* 9. Pricing Spotlight Section: High-Focus Ice-Blue Band + 3/9 Split */}
         <section
           id="pricing"
-          className="scroll-mt-24 border-y border-[#DBEAFE] bg-gradient-to-b from-[#EFF6FF] via-[#E8F1FF]/85 to-[#F8FAFF] py-12 lg:py-14"
+          className="scroll-mt-24 border-y border-[#DBEAFE] bg-gradient-to-b from-[#EFF6FF] via-[#E8F1FF]/85 to-[#F8FAFF] py-8 lg:py-10"
         >
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-8">
@@ -477,8 +501,8 @@ export default async function VisaPrepHomePage() {
                 </ul>
 
                 <div className="mt-6 rounded-2xl border border-[#BFDBFE] bg-white/85 p-3.5 text-xs leading-5 text-[#475569] shadow-2xs">
-                  <strong className="text-[#0F172A]">4 Free Starter Credits</strong> included on
-                  Email OTP sign-up &mdash; no credit card required to test.
+                  <strong className="text-[#0F172A]">Free to join via Email OTP</strong> &mdash;
+                  save your visa profile first and purchase Pro, Premium, or a Credit Pack for live AI sessions.
                 </div>
 
                 <div className="mt-5">
@@ -500,7 +524,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 10. Verifiable Privacy & Support Reassurance Row */}
-        <section className="border-b border-[#E2E8F0]/70 bg-white py-7">
+        <section className="border-b border-[#E2E8F0]/70 bg-white py-6">
           <div className="mx-auto grid max-w-[1240px] gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
             {REASSURANCE_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -520,7 +544,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 11. Split 2-Column Independent-Stack Interactive FAQ Section */}
-        <section className="bg-white py-10 lg:py-12">
+        <section className="bg-white py-7 lg:py-9">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="grid items-start gap-8 lg:grid-cols-12">
               <div className="lg:col-span-4">
@@ -562,7 +586,7 @@ export default async function VisaPrepHomePage() {
         <MobilePracticeShowcase />
 
         {/* 13. Final Royal Blue Airplane CTA Banner */}
-        <section className="bg-white py-8 lg:py-10">
+        <section className="bg-white py-6 lg:py-8">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="relative overflow-hidden rounded-[24px] bg-[#2563EB] px-6 py-10 text-white shadow-[0_18px_40px_-14px_rgba(37,99,235,0.45)] sm:px-12 sm:py-12">
               <img
@@ -587,7 +611,7 @@ export default async function VisaPrepHomePage() {
                   href="/register"
                   className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#2563EB] shadow-md transition hover:bg-blue-50"
                 >
-                  Get Started Free
+                  Create Free Account
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

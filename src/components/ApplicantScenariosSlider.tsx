@@ -114,7 +114,7 @@ export function ApplicantScenariosSlider() {
       onTouchEnd={handleTouchEnd}
       aria-roledescription="carousel"
       aria-label="Sample applicant preparation scenarios"
-      className="relative overflow-hidden rounded-[28px] border border-[#DBEAFE] bg-gradient-to-br from-[#EAF2FF] via-[#E5F0FF] to-[#F3F8FF] px-5 py-10 shadow-[0_16px_42px_-16px_rgba(37,99,235,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:px-7 lg:py-12"
+      className="relative overflow-hidden rounded-[28px] border border-[#DBEAFE] bg-gradient-to-br from-[#EAF2FF] via-[#E5F0FF] to-[#F3F8FF] px-5 py-6 shadow-[0_16px_42px_-16px_rgba(37,99,235,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:px-7 lg:py-8"
     >
       {/* Subtle Photo & Wave Background Texture Matching Mockup */}
       <div

@@ -460,14 +460,14 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
                     <Sparkles className="h-3.5 w-3.5" />
-                    4 Free Credits Included
+                    Free Account Setup &bull; Pro &amp; Packs Available
                   </span>
                   <h3 className="mt-3 text-xl font-extrabold">
                     Practice This Visa Interview Out Loud Now
                   </h3>
                   <p className="mt-2 text-sm leading-6 text-blue-100">
-                    Sign in with a 6-digit Email verification code and run your first tailored voice
-                    simulation in under two minutes.
+                    Sign in with a 6-digit Email verification code, save your applicant profile, and
+                    launch tailored voice practice with a Pro plan or Credit Pack.
                   </p>
                 </div>
 
@@ -476,7 +476,7 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
                     href={props.primaryCta.href}
                     className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#2563EB] transition hover:bg-blue-50"
                   >
-                    Start Free Practice
+                    Start Practicing Now
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link

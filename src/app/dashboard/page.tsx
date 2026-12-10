@@ -46,7 +46,7 @@ export default function DashboardOverviewPage() {
         </div>
         <Link
           href="/dashboard/start"
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8]"
         >
           <Mic className="h-4 w-4" />
           Start New Interview
@@ -55,33 +55,45 @@ export default function DashboardOverviewPage() {
 
       {/* KPI Row */}
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
             <span>Credit Balance</span>
-            <CreditCard className="h-4 w-4 text-blue-600" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-2xs">
+              <CreditCard className="h-4 w-4" />
+            </span>
           </div>
-          <div className="mt-2 text-3xl font-bold text-slate-900">
+          <div className="mt-2 text-3xl font-extrabold text-[#0F172A]">
             {user?.credit_balance ?? 0}
           </div>
-          <Link href="/dashboard/billing" className="mt-2 inline-block text-xs font-semibold text-blue-600 hover:underline">
-            Manage plan & credits &rarr;
+          <Link href="/dashboard/billing" className="mt-2 inline-block text-xs font-bold text-[#2563EB] hover:underline">
+            Manage plan &amp; credits &rarr;
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="text-xs font-medium text-slate-500">Completed Practice Sessions</div>
-          <div className="mt-2 text-3xl font-bold text-slate-900">{completedCount}</div>
-          <div className="mt-2 text-xs text-slate-500">
+        <div className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
+            <span>Completed Practice Sessions</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0F766E] text-white shadow-2xs">
+              <Mic className="h-4 w-4" />
+            </span>
+          </div>
+          <div className="mt-2 text-3xl font-extrabold text-[#0F172A]">{completedCount}</div>
+          <div className="mt-2 text-xs text-[#64748B]">
             Total started: {sessions.length}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="text-xs font-medium text-slate-500">Active Subscription Tier</div>
-          <div className="mt-2 text-xl font-bold text-slate-900">
+        <div className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
+            <span>Active Subscription Tier</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white shadow-2xs">
+              <Sparkles className="h-4 w-4" />
+            </span>
+          </div>
+          <div className="mt-2 text-xl font-extrabold text-[#0F172A]">
             {user?.plan?.name || "Free Practice"}
           </div>
-          <div className="mt-2 text-xs text-slate-500">
+          <div className="mt-2 text-xs text-[#64748B]">
             Up to {user?.plan?.max_session_minutes || 10} min per interview session
           </div>
         </div>
@@ -91,7 +103,7 @@ export default function DashboardOverviewPage() {
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Link
           href="/dashboard/start?category=visa"
-          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
+          className="group overflow-hidden rounded-2xl border border-[#BFDBFE] bg-white shadow-[0_10px_28px_-14px_rgba(37,99,235,0.16)] ring-1 ring-[#DBEAFE] transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
             <img
