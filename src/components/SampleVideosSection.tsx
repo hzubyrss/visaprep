@@ -10,14 +10,14 @@ export function SampleVideosSection() {
   });
 
   return (
-    <section id="watch-demos" className="scroll-mt-24 border-t border-[#E2E8F0] bg-white py-24 lg:py-28">
+    <section id="watch-demos" className="scroll-mt-24 bg-[#F8FAFC]/50 py-24 lg:py-28">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-center gap-4">
-          <span className="hidden h-px flex-1 max-w-[140px] bg-gradient-to-r from-transparent to-[#CBD5E1] sm:block" />
+          <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-r from-transparent to-[#CBD5E1] sm:block" />
           <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[38px] sm:leading-[1.15]">
             Watch Sample Visa &amp; Job Interviews in Action
           </h2>
-          <span className="hidden h-px flex-1 max-w-[140px] bg-gradient-to-l from-transparent to-[#CBD5E1] sm:block" />
+          <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-l from-transparent to-[#CBD5E1] sm:block" />
         </div>
 
         <div className="mt-12 grid gap-7 lg:grid-cols-2">
@@ -39,7 +39,7 @@ export function SampleVideosSection() {
                 <button
                   type="button"
                   onClick={() => setPlaying((p) => ({ ...p, visa: true }))}
-                  aria-label="Play US B1/B2 Visa Interview Simulation"
+                  aria-label="Play US B1/B2 Visa Simulation"
                   className="group relative block h-full w-full text-left"
                 >
                   <img
@@ -50,8 +50,16 @@ export function SampleVideosSection() {
                     height={720}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/75 via-[#0F172A]/10 to-transparent" />
-                  <span className="absolute top-4 right-4 rounded-full bg-[#0F172A]/80 px-3 py-1 font-mono text-xs font-bold text-white backdrop-blur">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/70 via-[#0F172A]/10 to-transparent" />
+                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0F172A]/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                    <img
+                      src="/avatars/marcus.jpg"
+                      alt="Marcus Vance"
+                      className="h-4 w-4 rounded-full object-cover object-top"
+                    />
+                    <span>Marcus Vance &bull; US B1/B2</span>
+                  </div>
+                  <span className="absolute top-3.5 right-3.5 rounded-full bg-[#0F172A]/80 px-3 py-1 font-mono text-xs font-bold text-white backdrop-blur">
                     0:43
                   </span>
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -72,7 +80,7 @@ export function SampleVideosSection() {
             </div>
           </div>
 
-          {/* Card 2: Job Hiring & Technical Interview Sample */}
+          {/* Card 2: Job Hiring & STAR Interview Sample */}
           <div className="overflow-hidden rounded-[22px] border border-[#E2E8F0] bg-white shadow-[0_14px_36px_-10px_rgba(15,23,42,0.1)]">
             <div className="relative aspect-video bg-[#0F172A]">
               {playing.job ? (
@@ -101,8 +109,16 @@ export function SampleVideosSection() {
                     height={720}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/75 via-[#0F172A]/10 to-transparent" />
-                  <span className="absolute top-4 right-4 rounded-full bg-[#0F172A]/80 px-3 py-1 font-mono text-xs font-bold text-white backdrop-blur">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/70 via-[#0F172A]/10 to-transparent" />
+                  <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0F172A]/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                    <img
+                      src="/avatars/maya.jpg"
+                      alt="Maya Chen"
+                      className="h-4 w-4 rounded-full object-cover object-top"
+                    />
+                    <span>Maya Chen &bull; Technical Panel</span>
+                  </div>
+                  <span className="absolute top-3.5 right-3.5 rounded-full bg-[#0F172A]/80 px-3 py-1 font-mono text-xs font-bold text-white backdrop-blur">
                     0:48
                   </span>
                   <div className="absolute inset-0 flex items-center justify-center">

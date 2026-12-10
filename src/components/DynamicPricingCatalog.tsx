@@ -244,8 +244,8 @@ export function DynamicPricingCatalog({
                     </p>
                   )}
 
-                  <div className="mt-4 flex flex-wrap items-baseline gap-1">
-                    <span className="whitespace-nowrap text-3xl font-extrabold tracking-tight text-[#0F172A] xl:text-[34px]">
+                  <div className="mt-4 flex flex-nowrap items-baseline gap-1.5">
+                    <span className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-[#0F172A] xl:text-[32px]">
                       {plan.price_cents <= 0
                         ? formatDisplayPrice(0)
                         : formatDisplayPrice(plan.price_cents)}

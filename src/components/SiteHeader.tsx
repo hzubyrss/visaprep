@@ -121,7 +121,11 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const activeCurrencyObj = CURRENCY_OPTIONS.find((c) => c.code === currency) ?? CURRENCY_OPTIONS[0];
 
   return (
-    <div className={overlayHero ? "sticky top-0 z-40 -mb-[76px]" : "sticky top-0 z-40"}>
+    <div
+      className={`${
+        overlayHero ? "sticky top-0 z-40 -mb-[68px]" : "sticky top-0 z-40"
+      } border-b border-[#DBEAFE]/75 bg-white/90 backdrop-blur-md`}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
@@ -129,17 +133,17 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
         Skip to main content
       </a>
 
-      <header className="mx-auto max-w-[1240px] px-4 pt-3 sm:px-6 lg:px-8">
-        <div className="flex min-h-[60px] items-center justify-between gap-2 rounded-full border border-[#DBEAFE] bg-white/95 px-3.5 py-1.5 shadow-[0_10px_30px_-12px_rgba(37,99,235,0.16)] backdrop-blur-md sm:px-5">
-          <VisaPrepLogo />
+      <header className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <div className="flex h-[67px] items-center justify-between gap-3">
+          <VisaPrepLogo showSubtitle={false} />
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-0.5 xl:gap-1 lg:flex" aria-label="Primary navigation">
+          {/* Desktop Navigation matching Mockup */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
             <Link
               href="/"
-              className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition ${
+              className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
                 isHome
-                  ? "bg-slate-100 text-[#0F172A]"
+                  ? "bg-[#E0EDFF] text-[#1D4ED8]"
                   : "text-slate-600 hover:bg-slate-100/80 hover:text-[#0F172A]"
               }`}
             >
@@ -149,19 +153,14 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             <div className="group relative">
               <Link
                 href="/visa-interview"
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-bold transition ${
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
                   isVisaActive
-                    ? "bg-[#2563EB] text-white shadow-sm"
-                    : "border border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] hover:border-[#93C5FD] hover:bg-[#DBEAFE]/70"
+                    ? "bg-[#E0EDFF] text-[#1D4ED8]"
+                    : "text-slate-700 hover:bg-slate-100/80 hover:text-[#0F172A]"
                 }`}
               >
-                <ShieldCheck className="h-4 w-4 shrink-0" />
                 <span>Visa Preparation</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-150 group-hover:rotate-180 ${
-                    isVisaActive ? "text-blue-100" : "text-[#2563EB]"
-                  }`}
-                />
+                <ChevronDown className="h-3.5 w-3.5 text-slate-400 transition-transform duration-150 group-hover:rotate-180 group-hover:text-[#2563EB]" />
               </Link>
               <div className="pointer-events-none invisible absolute left-0 top-full z-50 w-80 pt-2.5 opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100">
                 <div className="rounded-2xl border border-[#DBEAFE] bg-white p-2 shadow-xl ring-1 ring-slate-900/5">
@@ -184,9 +183,9 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
             <Link
               href="/pricing"
-              className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition ${
+              className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
                 isPricing
-                  ? "bg-[#EFF6FF] text-[#2563EB]"
+                  ? "bg-[#E0EDFF] text-[#1D4ED8]"
                   : "text-slate-600 hover:bg-slate-100/80 hover:text-[#0F172A]"
               }`}
             >
@@ -195,7 +194,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
             <Link
               href="/#stories"
-              className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100/80 hover:text-[#0F172A]"
+              className="whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100/80 hover:text-[#0F172A]"
             >
               Success Stories
             </Link>
@@ -203,9 +202,9 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             <div className="group relative">
               <Link
                 href="/faqs"
-                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition ${
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
                   isResourceActive
-                    ? "bg-[#EFF6FF] text-[#2563EB]"
+                    ? "bg-[#E0EDFF] text-[#1D4ED8]"
                     : "text-slate-600 hover:bg-slate-100/80 hover:text-[#0F172A]"
                 }`}
               >
@@ -229,9 +228,9 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             </div>
           </nav>
 
-          {/* Desktop Currency & Auth CTAs */}
-          <div className="hidden items-center gap-2 lg:flex">
-            <div className="relative inline-flex h-10 items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#BFDBFE]">
+          {/* Desktop Currency Pill & Auth Pill Buttons */}
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <div className="relative inline-flex h-10 items-center rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#BFDBFE]">
               <CountryFlag country={activeCurrencyObj.flag} className="mr-1.5 h-3.5 w-5" />
               <label htmlFor="header-currency-select" className="sr-only">
                 Display Currency
@@ -253,13 +252,13 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
             <Link
               href="/login"
-              className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-100"
+              className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-4.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50"
             >
               Log In
             </Link>
             <Link
               href="/register"
-              className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2563EB] px-4.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2563EB] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
             >
               Get Started Free
               <ArrowRight className="h-3.5 w-3.5" />
@@ -272,7 +271,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DBEAFE] text-[#0F172A] transition hover:bg-[#EFF6FF] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#0F172A] transition hover:bg-[#EFF6FF] lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -280,7 +279,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="mt-2 rounded-3xl border border-[#DBEAFE] bg-white p-4 shadow-xl lg:hidden">
+          <div className="mb-3 rounded-2xl border border-[#DBEAFE] bg-white p-4 shadow-xl lg:hidden">
             <nav className="flex flex-col gap-1.5" aria-label="Mobile navigation">
               <Link
                 href="/"

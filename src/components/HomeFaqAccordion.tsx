@@ -18,17 +18,17 @@ export function HomeFaqAccordion({ items }: { items: HomeFaqItem[] }) {
         return (
           <div
             key={item.q}
-            className={`rounded-2xl border transition ${
+            className={`rounded-xl border transition ${
               isOpen
-                ? "border-[#93C5FD] bg-white shadow-xs"
-                : "border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#BFDBFE]"
+                ? "border-[#93C5FD] bg-white shadow-2xs"
+                : "border-[#DBEAFE] bg-[#F4F8FF]/90 hover:border-[#93C5FD]"
             }`}
           >
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpenIndex(isOpen ? null : idx)}
-              className="flex min-h-[60px] w-full items-center justify-between gap-3 px-5 py-4 text-left"
+              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-5 py-3.5 text-left"
             >
               <span className="text-sm font-bold leading-5 text-[#0F172A]">{item.q}</span>
               <ChevronDown

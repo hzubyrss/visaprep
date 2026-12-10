@@ -6,6 +6,8 @@ import { CountryFlag } from "@/components/CountryFlag";
 
 interface ApplicantScenario {
   id: string;
+  initials: string;
+  avatarBg: string;
   applicantRole: string;
   applicantCityCountry: string;
   applicantFlag: "pk" | "in";
@@ -17,63 +19,75 @@ interface ApplicantScenario {
 const SCENARIOS: ApplicantScenario[] = [
   {
     id: "pk-b1b2-business",
-    applicantRole: "Business Applicant",
+    initials: "PK",
+    avatarBg: "bg-[#EFF6FF] text-[#1D4ED8]",
+    applicantRole: "Business Visitor",
     applicantCityCountry: "Lahore, Pakistan",
     applicantFlag: "pk",
     targetVisa: "US B1/B2 Visa (Sample)",
     targetBadgeTone: "bg-[#EFF6FF] text-[#1D4ED8]",
     quoteSample:
-      "Practiced answering trip purpose and employer sponsorship in two direct sentences matching my DS-160 schedule.",
+      "Practiced answering trip purpose and employer leave in two clear sentences matching DS-160.",
   },
   {
     id: "in-f1-graduate",
-    applicantRole: "MS Student Applicant",
+    initials: "IN",
+    avatarBg: "bg-[#F0FDFA] text-[#0D9488]",
+    applicantRole: "MS Applicant",
     applicantCityCountry: "Delhi, India",
     applicantFlag: "in",
     targetVisa: "Canada Study Permit (Sample)",
     targetBadgeTone: "bg-[#F0FDFA] text-[#0D9488]",
     quoteSample:
-      "Organized Year 1 tuition proof, university fit logic, and post-study career ties into calm spoken phrasing.",
+      "Organized tuition funding proof, university fit logic, and return career ties into crisp replies.",
   },
   {
     id: "in-b1b2-family",
+    initials: "IN",
+    avatarBg: "bg-[#EFF6FF] text-[#1D4ED8]",
     applicantRole: "Operations Lead",
     applicantCityCountry: "Mumbai, India",
     applicantFlag: "in",
     targetVisa: "US Visitor Visa (Sample)",
     targetBadgeTone: "bg-[#EFF6FF] text-[#1D4ED8]",
     quoteSample:
-      "Replaced rambling itinerary background with crisp return dates, hotel plans, and ongoing business ties home.",
+      "Replaced long background stories with exact 14-day travel dates and active home commitments.",
   },
   {
     id: "pk-f1-undergrad",
-    applicantRole: "Engineering Applicant",
+    initials: "PK",
+    avatarBg: "bg-[#F0FDFA] text-[#0D9488]",
+    applicantRole: "Student Applicant",
     applicantCityCountry: "Islamabad, Pakistan",
     applicantFlag: "pk",
     targetVisa: "US F-1 Visa (Sample)",
     targetBadgeTone: "bg-[#F0FDFA] text-[#0D9488]",
     quoteSample:
-      "Reviewed Form I-20 living cost breakdown and scholarship details under timed follow-up questioning.",
+      "Rehearsed Form I-20 living costs and scholarship details calmly under follow-up probing.",
   },
   {
     id: "in-uk-credibility",
+    initials: "IN",
+    avatarBg: "bg-[#EFF6FF] text-[#1D4ED8]",
     applicantRole: "MSc Applicant",
     applicantCityCountry: "Bengaluru, India",
     applicantFlag: "in",
     targetVisa: "UK Student Route (Sample)",
     targetBadgeTone: "bg-[#EFF6FF] text-[#1D4ED8]",
     quoteSample:
-      "Rehearsed core UKVI module questions, campus city details, and CAS fee explanation clearly out loud.",
+      "Practiced UKVI degree module recall, campus city details, and CAS tuition fee explanations.",
   },
   {
     id: "pk-schengen-typec",
+    initials: "PK",
+    avatarBg: "bg-[#F0FDFA] text-[#0D9488]",
     applicantRole: "Trade Visitor",
     applicantCityCountry: "Karachi, Pakistan",
     applicantFlag: "pk",
     targetVisa: "Schengen Type C (Sample)",
     targetBadgeTone: "bg-[#F0FDFA] text-[#0D9488]",
     quoteSample:
-      "Practiced exact Schengen main-destination city order and approved employer Leave NOC dates.",
+      "Verified main-destination hotel nights and approved employer leave letter before interview.",
   },
 ];
 
@@ -113,60 +127,70 @@ export function ApplicantScenariosSlider() {
       onTouchEnd={handleTouchEnd}
       aria-roledescription="carousel"
       aria-label="Sample applicant preparation scenarios"
-      className="relative rounded-[28px] border border-[#DBEAFE] bg-gradient-to-br from-[#F0F7FF] via-[#EFF6FF] to-[#F8FAFC] px-6 py-16 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:px-8 lg:px-10 lg:py-16"
+      className="relative rounded-[28px] border border-[#DBEAFE] bg-gradient-to-br from-[#F0F7FF] via-[#E9F2FF] to-[#F8FAFC] px-6 py-14 shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:px-8 lg:py-16"
     >
-      {/* Mockup Composition: Left Intro Col (~25%) + Right 3-Card Carousel (~75%) */}
-      <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-6">
+      <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-5">
         <div className="lg:col-span-3">
           <Quote className="h-9 w-9 text-[#2563EB]/35" aria-hidden="true" />
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[28px] sm:leading-[1.2]">
-            Sample Scenarios from Applicants
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[26px] sm:leading-[1.2]">
+            Sample Prep Scenarios
           </h2>
-          <p className="mt-2.5 text-sm leading-6 text-[#64748B]">
-            See how applicants from Pakistan &amp; India prepare structured answers before interview
-            day. (Illustrative examples only; flags show applicant origin.)
+          <p className="mt-2 text-xs leading-5 text-[#64748B] sm:text-sm sm:leading-6">
+            How applicants from Pakistan &amp; India practice clear answers. (Illustrative workflows;
+            flags indicate origin.)
           </p>
         </div>
 
-        {/* Right Slider Track with Left/Right Circular Arrows */}
-        <div className="relative flex items-center gap-3 lg:col-span-9">
+        <div className="relative flex items-center gap-2.5 lg:col-span-9">
           <button
             type="button"
             onClick={prev}
             aria-label="Previous scenarios"
-            className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-sm transition hover:border-[#2563EB] hover:bg-[#EFF6FF] sm:inline-flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-sm transition hover:border-[#2563EB] hover:bg-[#EFF6FF] sm:inline-flex"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <div className="grid flex-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid flex-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {visibleCards.map((item, idx) => (
               <article
                 key={item.id}
-                className={`flex min-h-[250px] flex-col justify-between rounded-[20px] border border-[#E2E8F0] bg-white p-6 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.08)] ${
+                className={`flex min-h-[218px] flex-col justify-between rounded-[20px] border border-white bg-white p-5 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.08)] ${
                   idx === 2 ? "hidden xl:flex" : ""
                 } ${idx === 1 ? "hidden md:flex" : ""}`}
               >
                 <div>
-                  {/* Applicant Country Flag & Role Header (Explicit Origin vs Target) */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <CountryFlag country={item.applicantFlag} className="h-4 w-6 shrink-0 rounded-[3px]" />
-                      <div>
-                        <div className="text-sm font-bold text-[#0F172A]">{item.applicantRole}</div>
-                        <div className="text-xs text-[#64748B]">{item.applicantCityCountry}</div>
+                  {/* Applicant Avatar Initial + Role + Origin Flag */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${item.avatarBg}`}
+                      >
+                        {item.initials}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-bold text-[#0F172A] sm:text-sm">
+                          {item.applicantRole}
+                        </div>
+                        <div className="truncate text-[11px] text-[#64748B]">
+                          {item.applicantCityCountry}
+                        </div>
                       </div>
                     </div>
+                    <CountryFlag
+                      country={item.applicantFlag}
+                      className="h-4 w-6 shrink-0 rounded-[3px]"
+                    />
                   </div>
 
-                  <p className="mt-4 text-sm leading-6 text-[#0F172A]">
+                  <p className="mt-3.5 text-xs leading-5 text-[#0F172A] sm:text-[13px] sm:leading-6">
                     &ldquo;{item.quoteSample}&rdquo;
                   </p>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-slate-100">
+                <div className="mt-4">
                   <span
-                    className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${item.targetBadgeTone}`}
+                    className={`block rounded-full px-3 py-1 text-center text-[11px] font-bold ${item.targetBadgeTone}`}
                   >
                     {item.targetVisa}
                   </span>
@@ -179,9 +203,9 @@ export function ApplicantScenariosSlider() {
             type="button"
             onClick={next}
             aria-label="Next scenarios"
-            className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-sm transition hover:border-[#2563EB] hover:bg-[#EFF6FF] sm:inline-flex"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#2563EB] shadow-sm transition hover:border-[#2563EB] hover:bg-[#EFF6FF] sm:inline-flex"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>

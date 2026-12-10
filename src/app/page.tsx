@@ -232,7 +232,7 @@ export default async function VisaPrepHomePage() {
   const visaPlans = await getLiveVisaPlans();
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-[#0F172A]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_SOFTWARE) }}
@@ -264,9 +264,9 @@ export default async function VisaPrepHomePage() {
                   AI Visa Interview Preparation
                 </div>
 
-                <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl lg:text-[50px] lg:leading-[1.12]">
+                <h1 className="mt-5 text-[34px] font-extrabold leading-[1.14] tracking-tight text-[#0F172A] sm:text-[42px] xl:text-[48px]">
                   Practice Real Visa Interviews with AI &mdash;{" "}
-                  <span className="text-[#2563EB]">Be Ready,</span> Build Confidence
+                  <span className="whitespace-nowrap text-[#2563EB]">Be Ready,</span> Build Confidence
                 </h1>
 
                 <p className="mt-5 max-w-xl text-base leading-[1.68] text-[#64748B] sm:text-lg">
@@ -423,8 +423,8 @@ export default async function VisaPrepHomePage() {
           </div>
         </section>
 
-        {/* 5. Why Choose VisaPrepAI (Clean Centered Columns Matching Mockup) */}
-        <section id="features" className="scroll-mt-24 border-t border-[#E2E8F0] bg-white py-24 lg:py-28">
+        {/* 5. Why Choose VisaPrepAI (Compact Light-Blue Horizontal Cards matching Mockup) */}
+        <section id="features" className="scroll-mt-24 bg-white py-20 lg:py-24">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4">
               <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-r from-transparent to-[#CBD5E1] sm:block" />
@@ -434,22 +434,22 @@ export default async function VisaPrepHomePage() {
               <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-l from-transparent to-[#CBD5E1] sm:block" />
             </div>
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {WHY_CHOOSE_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="flex items-start gap-4 rounded-2xl border border-[#DBEAFE] bg-[#F8FBFF] p-6"
+                    className="flex items-start gap-3.5 rounded-2xl border border-[#DBEAFE] bg-gradient-to-b from-[#F8FBFF] to-[#F0F7FF]/60 p-5"
                   >
                     <span
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-2xs ring-1 ring-[#E2E8F0] ${item.accent}`}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-2xs ring-1 ring-[#DBEAFE] ${item.accent}`}
                     >
-                      <Icon className="h-6 w-6" />
+                      <Icon className="h-5 w-5" />
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-[#0F172A]">{item.title}</h3>
-                      <p className="mt-1.5 text-sm leading-6 text-[#64748B]">{item.desc}</p>
+                      <h3 className="text-sm font-bold text-[#0F172A]">{item.title}</h3>
+                      <p className="mt-1 text-xs leading-5 text-[#64748B]">{item.desc}</p>
                     </div>
                   </div>
                 );
@@ -466,7 +466,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 7. How It Works */}
-        <section id="how-it-works" className="scroll-mt-24 border-t border-[#E2E8F0] bg-white py-24 lg:py-28">
+        <section id="how-it-works" className="scroll-mt-24 bg-white py-20 lg:py-24">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4">
               <span className="hidden h-px max-w-[160px] flex-1 bg-gradient-to-r from-transparent to-[#CBD5E1] sm:block" />
@@ -515,12 +515,12 @@ export default async function VisaPrepHomePage() {
         {/* 8. Exact Heading: Watch Sample Visa & Job Interviews in Action */}
         <SampleVideosSection />
 
-        {/* 9. Pricing Split Layout: Left Intro & Bullets | Right Currency Switcher & 3 Cards */}
-        <section id="pricing" className="scroll-mt-24 border-t border-[#E2E8F0] bg-[#F8FAFC]/70 py-24 lg:py-28">
+        {/* 9. Pricing Split Layout: Left Intro & Bullets (3 cols) | Right Currency Switcher & 3 Cards (9 cols) */}
+        <section id="pricing" className="scroll-mt-24 bg-gradient-to-b from-white via-[#F4F8FF]/70 to-white py-24 lg:py-28">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
-              <div className="lg:col-span-4 lg:pt-12">
-                <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[36px] sm:leading-[1.15]">
+              <div className="lg:col-span-3 lg:pt-12">
+                <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[34px] sm:leading-[1.15]">
                   Simple &amp; Affordable Plans for Everyone
                 </h2>
                 <ul className="mt-6 space-y-3 text-sm font-medium text-[#0F172A]">
@@ -548,7 +548,7 @@ export default async function VisaPrepHomePage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-8">
+              <div className="lg:col-span-9">
                 <DynamicPricingCatalog initialPlans={visaPlans} showPacks={false} compactHeader />
               </div>
             </div>
@@ -556,7 +556,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 10. Verifiable Privacy & Support Reassurance Row */}
-        <section className="border-t border-[#E2E8F0] bg-white py-10">
+        <section className="bg-white py-10">
           <div className="mx-auto grid max-w-[1240px] gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
             {REASSURANCE_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -576,7 +576,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 11. Split 2-Column Interactive FAQ Section */}
-        <section className="border-t border-[#E2E8F0] bg-white py-24 lg:py-28">
+        <section className="bg-white py-20 lg:py-24">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="grid items-start gap-10 lg:grid-cols-12">
               <div className="lg:col-span-4">
