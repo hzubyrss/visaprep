@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
-  Zap,
 } from "lucide-react";
 import { ApplicantScenariosSlider } from "@/components/ApplicantScenariosSlider";
 import { CountryFlag } from "@/components/CountryFlag";
@@ -247,84 +246,17 @@ export default async function VisaPrepHomePage() {
 
       <main id="main-content" className="flex-1">
         {/* 2. Hero Section */}
-        <section
-          className="relative overflow-hidden bg-[#EFF6FF] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-34 lg:pb-28"
-          style={{
-            backgroundImage: "url('/marketing/decor/hero_soft_blue_waves.svg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        >
-          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] lg:gap-10">
-              {/* Hero Left Copy (~48%) */}
-              <div className="min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-white px-4 py-1.5 text-xs font-bold text-[#1D4ED8] shadow-2xs">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB]" />
-                  AI Visa Interview Preparation
-                </div>
-
-                <h1 className="mt-5 text-[34px] font-extrabold leading-[1.14] tracking-tight text-[#0F172A] sm:text-[42px] xl:text-[48px]">
-                  Practice Real Visa Interviews with AI &mdash;{" "}
-                  <span className="whitespace-nowrap text-[#2563EB]">Be Ready,</span> Build Confidence
-                </h1>
-
-                <p className="mt-5 max-w-xl text-base leading-[1.68] text-[#64748B] sm:text-lg">
-                  Prepare for your visa interview with an AI interviewer, realistic follow-up
-                  questions, smart feedback, and structured tips.
-                </p>
-
-                {/* Quick Supported Visa Track Chips */}
-                <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-[#0F172A]">
-                  {["B1/B2 (US)", "Student (F-1)", "Work (H-1B)", "Visit & more"].map((tag) => (
-                    <span key={tag} className="inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="h-4 w-4 text-[#0D9488]" />
-                      <span>{tag}</span>
-                    </span>
-                  ))}
-                </div>
-
-                {/* Primary & Secondary Hero CTAs */}
-                <div className="mt-7 flex flex-wrap items-center gap-3.5">
-                  <Link
-                    href="/register"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#2563EB] px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
-                  >
-                    Start Free Practice
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href="#how-it-works"
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-6 py-3.5 text-sm font-bold text-[#0F172A] transition hover:bg-[#F8FAFC]"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-[#2563EB] text-[#2563EB]" />
-                    See How It Works
-                  </Link>
-                </div>
-
-                {/* Verifiable Sub-Bar Notes */}
-                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#64748B]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
-                    No Credit Card Required
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Languages className="h-3.5 w-3.5 text-[#0D9488]" />
-                    Practice in 11 Languages
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Zap className="h-3.5 w-3.5 text-[#2563EB]" />
-                    Simulated Practice Tool
-                  </span>
-                </div>
-              </div>
-
-              {/* Hero Right Simulated Interface Card (~52%) */}
-              <div className="min-w-0">
-                <HeroPracticeShowcase />
-              </div>
-            </div>
-          </div>
+        <section className="relative overflow-x-clip bg-gradient-to-br from-white via-[#F3F8FF] to-[#DCEBFF] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-34 lg:pb-28">
+          {/* Smooth Soft Blue Ambient Orbs Matching Mockup */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-16 h-[480px] w-[480px] rounded-full bg-[#BFDBFE]/45 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 bottom-0 h-[360px] w-[360px] rounded-full bg-[#DBEAFE]/55 blur-3xl"
+          />
+          <HeroPracticeShowcase />
         </section>
 
         {/* 3. Unified Elevated Metric & Capability Strip Overlapping Hero Bottom */}
