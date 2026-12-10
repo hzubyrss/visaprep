@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
+import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "UK Visa Interview Preparation — Student Route & Standard Visitor",
@@ -67,49 +69,47 @@ const SCHEMA = {
   })),
 };
 
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Visa Practice", item: `${SITE_URL}/visa-interview` },
+    { "@type": "ListItem", position: 3, name: "UK Visa", item: `${SITE_URL}/visa-interview/uk` },
+  ],
+};
+
 export default function UkVisaPage() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
       <script
         type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
+      />
+      <script
+        type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
       />
       <SiteHeader />
-      <main className="mx-auto max-w-5xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
-        <nav className="text-xs text-slate-500">
-          <Link href="/visa-interview" className="hover:underline">
-            Visa Practice
-          </Link>{" "}
-          / <span className="text-slate-900">United Kingdom Visa</span>
-        </nav>
+      <main id="main-content" className="flex-1">
+        <PageHeroBanner
+          breadcrumbs={[
+            { label: "Home", href: "/" },
+            { label: "Visa Practice", href: "/visa-interview" },
+            { label: "United Kingdom Visa" },
+          ]}
+          badge="UKVI Credibility & Visitor Prep"
+          title="UK Visa Interview Preparation"
+          description="Rehearse UK Student Route credibility checks and Standard Visitor interviews out loud. Explain your university choice, CAS details, funding breakdown, and return ties calmly before speaking with a caseworker."
+          primaryCta={{ label: "Start UK Visa Practice", href: "/dashboard/start?category=visa" }}
+          secondaryCta={{ label: "Try 4 Free Credits", href: "/register" }}
+          imageSrc="/hero/practice-uk-visa.jpg"
+          imageAlt="Applicant in navy blazer preparing UK Student Route credibility visa interview"
+          imageBadge="Student Route & Visitor Prep"
+          highlights={["CAS & Modules", "Maintenance Funds", "Genuine Intent"]}
+        />
 
-        <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
-          🇬🇧 UKVI Credibility &amp; Visitor Interview Prep
-        </div>
-
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[#0F172A]">
-          UK Visa Interview Preparation
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-          Rehearse UK Student Route credibility checks and Standard Visitor interviews out loud.
-          Explain your university choice, CAS details, funding breakdown, and return ties calmly and
-          truthfully before speaking with an officer.
-        </p>
-
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            href="/dashboard/start?category=visa"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
-          >
-            Start UK Visa Practice <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] px-6 py-3 text-sm font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC]"
-          >
-            Try 4 Free Credits
-          </Link>
-        </div>
+        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
 
         <section className="mt-12 grid gap-4 sm:grid-cols-2">
           {FOCUS_AREAS.map((area) => (
@@ -153,7 +153,24 @@ export default function UkVisaPage() {
           ))}
         </section>
 
-        <div className="mt-10 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-5 text-amber-900">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 p-6">
+          <div>
+            <div className="text-sm font-bold text-[#0F172A]">
+              Read our UK Student Route Credibility Guide
+            </div>
+            <p className="mt-1 text-xs text-slate-600">
+              Checklist of course knowledge, CAS accuracy, and maintenance fund explanations.
+            </p>
+          </div>
+          <Link
+            href="/blog/uk-student-route-credibility-interview-guide"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
+          >
+            Read UKVI Guide <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-8 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-5 text-amber-900">
           <ShieldAlert className="h-5 w-5 shrink-0" />
           <p>
             <strong>Official Guidance Notice:</strong> Always verify current UK Student Route and
@@ -169,6 +186,7 @@ export default function UkVisaPage() {
             . VisaPrep is an independent AI educational practice simulator and is not affiliated
             with UKVI or the British government.
           </p>
+        </div>
         </div>
       </main>
       <SiteFooter />

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { ShieldCheck } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { clearPendingReferral, loadPendingReferral } from "@/lib/referral";
+import { SITE_DOMAIN } from "@/lib/site";
+import { VisaPrepLogo } from "@/components/VisaPrepLogo";
 import { AuthRedirectGuard, resolveSafeNextPath } from "./AuthRedirectGuard";
 import { EmailEntryForm, type OtpChannel } from "./EmailEntryForm";
 import { OtpVerificationForm } from "./OtpVerificationForm";
@@ -319,17 +320,9 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
     <AuthRedirectGuard redirectTo={redirectTarget}>
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 py-12">
         <div className="w-full max-w-md rounded-3xl border border-[#E2E8F0] bg-white p-8 shadow-sm">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E3A8A] text-white shadow-xs">
-              <ShieldCheck className="h-4.5 w-4.5" />
-            </span>
-            <div className="leading-tight">
-              <span className="block text-base font-bold tracking-tight text-[#0F172A]">
-                VisaPrep
-              </span>
-              <span className="block text-[10px] font-semibold text-[#0F766E]">visaprepai.com</span>
-            </div>
-          </Link>
+          <div className="mb-1">
+            <VisaPrepLogo subtitle={SITE_DOMAIN} />
+          </div>
 
           {step === "entry" ? (
             <EmailEntryForm

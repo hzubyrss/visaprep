@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
+import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SITE_URL } from "@/lib/site";
@@ -90,40 +91,25 @@ export default function SchengenVisaPage() {
       />
       <SiteHeader />
 
-      <main id="main-content" className="mx-auto max-w-5xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
-        <nav className="text-xs text-slate-500">
-          <Link href="/visa-interview" className="hover:underline">
-            Visa Practice
-          </Link>{" "}
-          / <span className="text-slate-900">Schengen &amp; Australia</span>
-        </nav>
+      <main id="main-content" className="flex-1">
+        <PageHeroBanner
+          breadcrumbs={[
+            { label: "Home", href: "/" },
+            { label: "Visa Practice", href: "/visa-interview" },
+            { label: "Schengen & Australia" },
+          ]}
+          badge="Schengen Type C & International Short-Stay"
+          title="Schengen & Australia Visa Interview Preparation"
+          description="Rehearse clear spoken explanations for Schengen Type C short-stay business or tourism trips and Australian genuine-stay checks—aligning itinerary, sponsorship, and return ties."
+          primaryCta={{ label: "Start Visa Practice", href: "/dashboard/start?category=visa" }}
+          secondaryCta={{ label: "Try 4 Free Credits", href: "/register" }}
+          imageSrc="/hero/practice-us-b1b2.jpg"
+          imageAlt="Traveler rehearsing Schengen Type C and international short-stay visa questions"
+          imageBadge="Embassy Verification Ready"
+          highlights={["Type C Itinerary", "Employer Sponsorship", "Genuine Temporary Stay"]}
+        />
 
-        <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
-          🇪🇺 Schengen Type C &amp; International Short-Stay Prep
-        </div>
-
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[#0F172A]">
-          Schengen &amp; Australia Visa Interview Preparation
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-          Rehearse clear spoken explanations for Schengen Type C short-stay business or tourism
-          trips and Australian genuine-stay checks—aligning itinerary, sponsorship, and return ties.
-        </p>
-
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            href="/dashboard/start?category=visa"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
-          >
-            Start Visa Practice <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] px-6 py-3 text-sm font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC]"
-          >
-            Try 4 Free Credits
-          </Link>
-        </div>
+        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
 
         <section className="mt-12 grid gap-4 sm:grid-cols-2">
           {FOCUS_AREAS.map((area) => (
@@ -181,6 +167,7 @@ export default function SchengenVisaPage() {
             </a>{" "}
             and your destination embassy checklist for current document requirements.
           </p>
+        </div>
         </div>
       </main>
 

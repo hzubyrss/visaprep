@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileCheck2, ShieldAlert } from "lucide-react";
+import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Canada Visa Interview Preparation — Study Permit & Visitor Visa (TRV)",
@@ -67,49 +69,47 @@ const SCHEMA = {
   })),
 };
 
+const BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Visa Practice", item: `${SITE_URL}/visa-interview` },
+    { "@type": "ListItem", position: 3, name: "Canada Visa", item: `${SITE_URL}/visa-interview/canada` },
+  ],
+};
+
 export default function CanadaVisaPage() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
       <script
         type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
+      />
+      <script
+        type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA) }}
       />
       <SiteHeader />
-      <main className="mx-auto max-w-5xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
-        <nav className="text-xs text-slate-500">
-          <Link href="/visa-interview" className="hover:underline">
-            Visa Practice
-          </Link>{" "}
-          / <span className="text-slate-900">Canada Visa</span>
-        </nav>
+      <main id="main-content" className="flex-1">
+        <PageHeroBanner
+          breadcrumbs={[
+            { label: "Home", href: "/" },
+            { label: "Visa Practice", href: "/visa-interview" },
+            { label: "Canada Visa" },
+          ]}
+          badge="IRCC Study Permit, TRV & Arrival Prep"
+          title="Canada Visa & Study Permit Interview Prep"
+          description="Practice articulating your Canadian Study Permit purpose, TRV travel itinerary, funding documents, and home-country ties clearly—ideal for IRCC verification calls and CBSA Port-of-Entry questioning."
+          primaryCta={{ label: "Start Canada Visa Practice", href: "/dashboard/start?category=visa" }}
+          secondaryCta={{ label: "Try 4 Free Credits", href: "/register" }}
+          imageSrc="/hero/practice-canada-visa.jpg"
+          imageAlt="Applicant preparing Canada Study Permit and Visitor TRV visa questions out loud"
+          imageBadge="Study Permit & Border Prep"
+          highlights={["DLI & LOA Fit", "GIC & Proof of Funds", "CBSA Arrival Ready"]}
+        />
 
-        <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
-          🇨🇦 IRCC Study Permit, TRV &amp; Arrival Prep
-        </div>
-
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-[#0F172A]">
-          Canada Visa &amp; Study Permit Interview Prep
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-          Practice articulating your Canadian Study Permit purpose, TRV travel itinerary, funding
-          documents, and home-country ties clearly—ideal for IRCC verification interviews and
-          Port-of-Entry arrival questioning.
-        </p>
-
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            href="/dashboard/start?category=visa"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
-          >
-            Start Canada Visa Practice <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] px-6 py-3 text-sm font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC]"
-          >
-            Try 4 Free Credits
-          </Link>
-        </div>
+        <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
 
         <section className="mt-12 grid gap-4 sm:grid-cols-2">
           {FOCUS_AREAS.map((area) => (
@@ -153,7 +153,24 @@ export default function CanadaVisaPage() {
           ))}
         </section>
 
-        <div className="mt-10 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-5 text-amber-900">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 p-6">
+          <div>
+            <div className="text-sm font-bold text-[#0F172A]">
+              Read our Canada Study Permit &amp; TRV Readiness Checklist
+            </div>
+            <p className="mt-1 text-xs text-slate-600">
+              Covers LOA alignment, sponsor funding proofs, and CBSA border arrival questions.
+            </p>
+          </div>
+          <Link
+            href="/blog/canada-study-permit-trv-interview-preparation"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
+          >
+            Read Canada Guide <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-8 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-5 text-amber-900">
           <ShieldAlert className="h-5 w-5 shrink-0" />
           <p>
             <strong>Official Guidance Notice:</strong> Always consult{" "}
@@ -168,6 +185,7 @@ export default function CanadaVisaPage() {
             for official Study Permit and Visitor Visa eligibility rules. VisaPrep is an independent
             AI interview preparation simulator.
           </p>
+        </div>
         </div>
       </main>
       <SiteFooter />

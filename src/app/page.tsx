@@ -20,11 +20,15 @@ import {
   Zap,
 } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
+import { DynamicPricingCatalog } from "@/components/DynamicPricingCatalog";
 import { HeroPracticeShowcase } from "@/components/HeroPracticeShowcase";
 import { InteractiveInterviewDemo } from "@/components/InteractiveInterviewDemo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { getLiveVisaPlans } from "@/lib/plans";
 import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "VisaPrep — Practice Visa & Career Interviews with AI Confidence",
@@ -187,7 +191,9 @@ const SCHEMA_FAQ = {
   })),
 };
 
-export default function VisaPrepHomePage() {
+export default async function VisaPrepHomePage() {
+  const visaPlans = await getLiveVisaPlans();
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
       <script
@@ -653,40 +659,40 @@ export default function VisaPrepHomePage() {
           </div>
         </section>
 
-        {/* 9. Pricing Overview CTA & 10. Concise FAQs */}
-        <section className="bg-white py-20">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-3xl border border-[#1E3A8A]/20 bg-[#F8FAFC] p-8 text-center sm:p-10">
-              <h2 className="text-2xl font-bold text-[#0F172A] sm:text-3xl">
+        {/* 9. Live Admin-Synced Pricing & 10. Concise FAQs */}
+        <section id="pricing" className="bg-white py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+                Transparent Admin-Synced Pricing
+              </div>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
                 Flexible Credits &amp; Monthly Interview Plans
               </h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">
-                Begin with 4 free starter credits. Upgrade to monthly unlimited practice tiers or
-                pick up a one-time credit pack whenever your interview date approaches.
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                Begin with 4 free starter credits, choose a monthly plan aligned to your practice
+                goals, or compare one-time credit packs anytime.
               </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link
-                  href="/pricing"
-                  className="rounded-xl bg-[#1E3A8A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#172E6E]"
-                >
-                  Compare Plans &amp; Credits
-                </Link>
-                <Link
-                  href="/register"
-                  className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-[#0F172A] hover:bg-slate-50"
-                >
-                  Create Free Account
-                </Link>
-              </div>
             </div>
 
-            <div className="mt-16">
+            <DynamicPricingCatalog initialPlans={visaPlans} showPacks={false} />
+
+            <div className="mt-8 text-center">
+              <Link
+                href="/pricing"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-6 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC]"
+              >
+                Compare All Plans &amp; One-Time Credit Packs &rarr;
+              </Link>
+            </div>
+
+            <div className="mx-auto mt-16 max-w-5xl">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-2xl font-bold text-[#0F172A]">
-                  <MessageSquare className="h-5 w-5 text-[#1E3A8A]" />
+                  <MessageSquare className="h-5 w-5 text-[#2563EB]" />
                   Frequently Asked Questions
                 </h2>
-                <Link href="/faqs" className="text-sm font-semibold text-[#1E3A8A] hover:underline">
+                <Link href="/faqs" className="text-sm font-semibold text-[#2563EB] hover:underline">
                   All FAQs &rarr;
                 </Link>
               </div>
