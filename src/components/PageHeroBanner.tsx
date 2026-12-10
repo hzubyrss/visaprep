@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { HeroBackgroundBackdrop } from "@/components/HeroBackgroundBackdrop";
 
 interface PageHeroBannerProps {
   breadcrumbs?: { label: string; href?: string }[];
@@ -27,23 +28,8 @@ export function PageHeroBanner({
   highlights,
 }: PageHeroBannerProps) {
   return (
-    <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC] pt-8 pb-14 sm:pt-12 sm:pb-20">
-      {/* Layered Architectural Mesh + Atmospheric Gradient Backdrop */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: `
-            radial-gradient(ellipse 70% 60% at 85% 10%, rgba(37, 99, 235, 0.14), transparent 65%),
-            radial-gradient(ellipse 55% 55% at 10% 90%, rgba(13, 148, 136, 0.11), transparent 65%),
-            linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px)
-          `,
-          backgroundSize: "100% 100%, 100% 100%, 36px 36px, 36px 36px",
-          maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 65%, rgba(0,0,0,0.35) 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 65%, rgba(0,0,0,0.35) 100%)",
-        }}
-      />
+    <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-white pt-8 pb-14 sm:pt-12 sm:pb-20">
+      <HeroBackgroundBackdrop />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {breadcrumbs && breadcrumbs.length > 0 && (

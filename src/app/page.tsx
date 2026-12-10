@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
 import { DynamicPricingCatalog } from "@/components/DynamicPricingCatalog";
+import { HeroBackgroundBackdrop } from "@/components/HeroBackgroundBackdrop";
 import { HeroPracticeShowcase } from "@/components/HeroPracticeShowcase";
 import { InteractiveInterviewDemo } from "@/components/InteractiveInterviewDemo";
 import { PlatformPreviewGallery } from "@/components/PlatformPreviewGallery";
@@ -259,23 +260,8 @@ export default async function VisaPrepHomePage() {
 
       <main id="main-content" className="flex-1">
         {/* 2. Strong Hero Section Focused on Visa Interview Practice */}
-        <section className="relative overflow-hidden bg-[#F8FAFC] pt-10 pb-14 sm:pt-14 sm:pb-16">
-          {/* Architectural SaaS Mesh + Dual Atmospheric Glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              backgroundImage: `
-                radial-gradient(ellipse 68% 58% at 88% 8%, rgba(37, 99, 235, 0.14), transparent 64%),
-                radial-gradient(ellipse 52% 50% at 8% 82%, rgba(13, 148, 136, 0.10), transparent 64%),
-                linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px)
-              `,
-              backgroundSize: "100% 100%, 100% 100%, 36px 36px, 36px 36px",
-              maskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)",
-              WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)",
-            }}
-          />
+        <section className="relative overflow-hidden bg-white pt-10 pb-14 sm:pt-14 sm:pb-16">
+          <HeroBackgroundBackdrop />
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
             <div className="lg:col-span-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#1D4ED8] shadow-2xs">
