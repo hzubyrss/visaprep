@@ -40,11 +40,20 @@ const WEBSITE_SCHEMA = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "VisaPrep — Practice Visa & Career Interviews with AI Confidence",
+    default: "VisaPrep — Practice Visa Interviews with AI Confidence",
     template: "%s | VisaPrep",
   },
   description:
     "Prepare for US B1/B2, F-1, UK, Canada & Schengen visa interviews, job interviews, and academic panels through low-latency AI voice conversations.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.webp", type: "image/webp" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-touch-icon.png",
+  },
   robots: {
     index: true,
     follow: true,
