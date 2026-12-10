@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ExternalLink,
   KeyRound,
+  Languages,
   Mic,
   MicOff,
   PhoneOff,
@@ -98,6 +99,20 @@ function pickNaturalHumanVoice(lang: string): SpeechSynthesisVoice | null {
 
   return pool[0] || null;
 }
+
+const LIVE_SWITCH_LANGUAGES = [
+  { code: "en", label: "English" },
+  { code: "ur", label: "Urdu" },
+  { code: "hi", label: "Hindi" },
+  { code: "ar", label: "Arabic" },
+  { code: "pa", label: "Punjabi" },
+  { code: "bn", label: "Bengali" },
+  { code: "es", label: "Spanish" },
+  { code: "fr", label: "French" },
+  { code: "de", label: "German" },
+  { code: "tr", label: "Turkish" },
+  { code: "pt-BR", label: "Portuguese" },
+];
 
 export default function LiveInterviewRoomPage() {
   const { id } = useParams<{ id: string }>();
@@ -441,7 +456,10 @@ export default function LiveInterviewRoomPage() {
           connection: ConnectionPayload;
         }>(`/interviews/${id}/connect`, {
           method: "POST",
-          body: JSON.stringify({ resume_handle: resumeHandle || null }),
+          body: JSON.stringify({
+            resume_handle: resumeHandle || null,
+            local_hour: new Date().getHours(),
+          }),
         });
 
         setSession(res.session);
@@ -729,6 +747,18 @@ export default function LiveInterviewRoomPage() {
     }
   };
 
+  const handleLiveLanguageChange = (nextCode: string) => {
+    const langObj = LIVE_SWITCH_LANGUAGES.find((l) => l.code === nextCode);
+    const label = langObj?.label || nextCode;
+    setSession((prev) => (prev ? { ...prev, language: nextCode } : prev));
+    if (liveClientRef.current && connStatus === "connected") {
+      liveClientRef.current.sendRealtimeText(
+        `Please switch the interview language now. Briefly acknowledge and continue asking all remaining interview questions naturally in ${label}.`
+      );
+      setStatusMessage(`Switched language to ${label}`);
+    }
+  };
+
   const totalLimitSec = (session?.target_duration_minutes || 10) * 60;
   const remainingSec = Math.max(0, totalLimitSec - elapsedSeconds);
   const formatClock = (s: number) =>
@@ -752,7 +782,23 @@ export default function LiveInterviewRoomPage() {
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+            <Languages className="h-3.5 w-3.5 text-[#2563EB]" />
+            <select
+              aria-label="Switch interview language"
+              value={session?.language || "en"}
+              onChange={(e) => handleLiveLanguageChange(e.target.value)}
+              className="bg-transparent text-xs font-semibold text-slate-800 outline-none"
+            >
+              {LIVE_SWITCH_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
             <Wifi
               className={`h-3.5 w-3.5 ${

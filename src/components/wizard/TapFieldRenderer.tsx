@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Plus, Search, X } from "lucide-react";
+import { IsoCountryFlag } from "@/components/CountryFlag";
 
 export interface WizardHomeCountry {
   iso_code: string;
@@ -129,13 +130,13 @@ function SearchableSingleCountry({
               key={c.iso_code}
               type="button"
               onClick={() => onSelect(c.name)}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
                 active
                   ? "border-[#1E3A8A] bg-[#1E3A8A] text-white"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
               }`}
             >
-              <span>{c.flag}</span>
+              <IsoCountryFlag code={c.iso_code} className="h-3.5 w-5" />
               <span>{c.name}</span>
             </button>
           );
@@ -208,13 +209,13 @@ function MultiCountryPicker({
               key={c.iso_code}
               type="button"
               onClick={() => toggle(c.name)}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
                 selected
                   ? "border-[#1E3A8A] bg-[#1E3A8A]/10 font-semibold text-[#1E3A8A]"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
               }`}
             >
-              <span>{c.flag}</span>
+              <IsoCountryFlag code={c.iso_code} className="h-3.5 w-5" />
               <span>{c.name}</span>
             </button>
           );

@@ -87,69 +87,105 @@ export default function DashboardOverviewPage() {
         </div>
       </div>
 
-      {/* Quick Launch Cards */}
+      {/* Quick Launch Cards with Real Track Previews */}
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         <Link
           href="/dashboard/start?category=visa"
-          className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-[#1E3A8A]"
+          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E3A8A]/10 text-[#1E3A8A]">
-            <Globe className="h-5 w-5" />
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+            <img
+              src="/hero/practice-us-b1b2.jpg"
+              alt="Visa Interviews track preview"
+              className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+            />
+            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#2563EB] shadow-2xs">
+              <Globe className="h-3 w-3" /> Popular Track
+            </span>
           </div>
-          <h2 className="mt-4 text-base font-bold text-[#0F172A]">Visa Interviews</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            6-step country setup &amp; tap profile across US, UK &amp; Canada.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A8A]">
-            Launch Visa Wizard <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+          <div className="p-5">
+            <h2 className="text-base font-bold text-[#0F172A]">Visa Interviews</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-600">
+              6-step country setup &amp; tap profile across US, UK, Canada &amp; Schengen.
+            </p>
+            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+              Launch Visa Wizard <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            </div>
           </div>
         </Link>
 
         <Link
           href="/dashboard/start?category=job"
-          className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-[#1E3A8A]"
+          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-900">
-            <Briefcase className="h-5 w-5" />
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+            <img
+              src="/hero/practice-job-interview.jpg"
+              alt="Job Interviews track preview"
+              className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+            />
+            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#0F172A] shadow-2xs">
+              <Briefcase className="h-3 w-3" /> 10 Career Fields
+            </span>
           </div>
-          <h2 className="mt-4 text-base font-bold text-[#0F172A]">Job Interviews</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            10 career fields — Software, Nursing, Finance, Sales &amp; more.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A8A]">
-            Browse Roles <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+          <div className="p-5">
+            <h2 className="text-base font-bold text-[#0F172A]">Job Interviews</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-600">
+              Software, Nursing, Finance, Sales &amp; behavioral STAR panels.
+            </p>
+            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+              Browse Roles <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            </div>
           </div>
         </Link>
 
         <Link
           href="/dashboard/start?category=academic"
-          className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-[#0F766E]"
+          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#0D9488] hover:shadow-md"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F766E]/10 text-[#0F766E]">
-            <Sparkles className="h-5 w-5" />
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+            <img
+              src="/hero/practice-f1-student.jpg"
+              alt="Academic Panels track preview"
+              className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+            />
+            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#0D9488] shadow-2xs">
+              <Sparkles className="h-3 w-3" /> University Prep
+            </span>
           </div>
-          <h2 className="mt-4 text-base font-bold text-[#0F172A]">Academic Panels</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Admissions, scholarships &amp; university credibility prep.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E]">
-            Start Academic <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+          <div className="p-5">
+            <h2 className="text-base font-bold text-[#0F172A]">Academic Panels</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-600">
+              Admissions, scholarships &amp; university credibility readiness.
+            </p>
+            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0D9488]">
+              Start Academic <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            </div>
           </div>
         </Link>
 
         <Link
           href="/dashboard/custom"
-          className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-[#1E3A8A]"
+          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
-            <Sparkles className="h-5 w-5" />
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+            <img
+              src="/hero/practice-uk-visa.jpg"
+              alt="Custom Interview Builder track preview"
+              className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+            />
+            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-indigo-700 shadow-2xs">
+              <Sparkles className="h-3 w-3" /> Custom Brief
+            </span>
           </div>
-          <h2 className="mt-4 text-base font-bold text-[#0F172A]">Custom Builder</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Paste any job description or custom scenario brief on demand.
-          </p>
-          <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A8A]">
-            Open Custom Builder <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+          <div className="p-5">
+            <h2 className="text-base font-bold text-[#0F172A]">Custom Builder</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-600">
+              Paste any role description or bespoke interview scenario.
+            </p>
+            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+              Open Custom Builder <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            </div>
           </div>
         </Link>
       </div>

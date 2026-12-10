@@ -33,8 +33,6 @@ export function getInterviewerPersona(voiceName?: string, categorySlug?: string)
   const roleTitle =
     categorySlug === "visa"
       ? "Simulated Consular Interviewer"
-      : categorySlug === "english"
-      ? "AI English Speaking Tutor"
       : categorySlug === "custom"
       ? "Panel Interviewer"
       : "Hiring Manager";

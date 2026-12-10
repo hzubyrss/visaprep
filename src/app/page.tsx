@@ -21,6 +21,7 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { DynamicPricingCatalog } from "@/components/DynamicPricingCatalog";
 import { HeroPracticeShowcase } from "@/components/HeroPracticeShowcase";
 import { InteractiveInterviewDemo } from "@/components/InteractiveInterviewDemo";
+import { PlatformPreviewGallery } from "@/components/PlatformPreviewGallery";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVisaPlans } from "@/lib/plans";
@@ -63,10 +64,45 @@ const FEATURE_CARDS = [
 ];
 
 const HERO_TRUST_METRICS = [
-  { label: "Visa Destinations", value: "6+ Regions", note: "US, UK, Canada, Schengen & more" },
-  { label: "Voice Languages", value: "11 Languages", note: "English, Urdu, Hindi, Arabic & more" },
-  { label: "Free Starter", value: "4 Credits", note: "Included free on Email OTP signup" },
-  { label: "Readiness Rubric", value: "Instant", note: "Consistency, clarity & answer tips" },
+  {
+    icon: Globe,
+    accent: "bg-blue-50 text-[#2563EB]",
+    label: "Visa Destinations",
+    value: "6+ Regions",
+    note: "US, UK, Canada, Schengen & more",
+  },
+  {
+    icon: Languages,
+    accent: "bg-teal-50 text-[#0D9488]",
+    label: "Voice Languages",
+    value: "11 Languages",
+    note: "English, Urdu, Hindi, Arabic & more",
+  },
+  {
+    icon: Sparkles,
+    accent: "bg-indigo-50 text-indigo-600",
+    label: "Free Starter",
+    value: "4 Credits",
+    note: "Included free on Email OTP signup",
+  },
+  {
+    icon: BarChart3,
+    accent: "bg-emerald-50 text-emerald-700",
+    label: "Readiness Rubric",
+    value: "Instant",
+    note: "Consistency, clarity & answer tips",
+  },
+];
+
+const LANGUAGE_CHIPS = [
+  { label: "English", flag: "us" as const },
+  { label: "Urdu (اردو)", flag: "pk" as const },
+  { label: "Hindi", flag: "in" as const },
+  { label: "Arabic", flag: "sa" as const },
+  { label: "Punjabi", flag: "pk" as const },
+  { label: "Bengali", flag: "bd" as const },
+  { label: "Spanish", flag: "es" as const },
+  { label: "French", flag: "fr" as const },
 ];
 
 const DESTINATIONS = [
@@ -341,20 +377,35 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* Verified Platform Snapshot Bar */}
-        <section className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-6">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
-            {HERO_TRUST_METRICS.map((item) => (
-              <div key={item.label} className="text-center sm:text-left">
-                <div className="text-xl font-extrabold text-[#0F172A] sm:text-2xl">{item.value}</div>
-                <div className="mt-0.5 text-xs font-bold text-[#2563EB]">{item.label}</div>
-                <div className="mt-0.5 text-xs text-[#64748B]">{item.note}</div>
-              </div>
-            ))}
+        <section className="border-t border-[#E2E8F0] bg-white py-8">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 sm:px-6 lg:grid-cols-4 lg:gap-6 lg:px-8">
+            {HERO_TRUST_METRICS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="flex items-start gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xs"
+                >
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.accent}`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-lg font-extrabold text-[#0F172A] sm:text-xl">
+                      {item.value}
+                    </div>
+                    <div className="text-xs font-bold text-[#2563EB]">{item.label}</div>
+                    <div className="mt-0.5 text-[11px] leading-4 text-[#64748B]">{item.note}</div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
 
         {/* 4. Visa Categories / Countries Section */}
-        <section className="bg-white py-20">
+        <section className="border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
@@ -416,7 +467,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 5. How It Works (3 Simple Steps) */}
-        <section className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-20">
+        <section className="border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
@@ -449,14 +500,14 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 6. Demo / Sample Practice Section */}
-        <section id="watch-demos" className="bg-white py-20">
+        <section id="watch-demos" className="border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <InteractiveInterviewDemo showVideos />
           </div>
         </section>
 
         {/* 7. Multi-Language Practice & Readiness Report Preview */}
-        <section className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-20">
+        <section className="border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-2">
               <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 shadow-2xs">
@@ -469,20 +520,18 @@ export default async function VisaPrepHomePage() {
                 </h2>
                 <p className="mt-2.5 text-sm leading-6 text-[#64748B]">
                   Organize your factual story in English, Urdu, Hindi, Arabic, Punjabi, Bengali,
-                  Spanish, or French—then practice crisp English delivery for realistic consular
-                  pacing.
+                  Spanish, or French—and even switch languages mid-session whenever you want clarity.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {["English", "Urdu (اردو)", "Hindi", "Arabic", "Punjabi", "Bengali", "Spanish", "French"].map(
-                    (lang) => (
-                      <span
-                        key={lang}
-                        className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-xs font-semibold text-[#0F172A]"
-                      >
-                        {lang}
-                      </span>
-                    ),
-                  )}
+                  {LANGUAGE_CHIPS.map((lang) => (
+                    <span
+                      key={lang.label}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs"
+                    >
+                      <CountryFlag country={lang.flag} className="h-3.5 w-5" />
+                      <span>{lang.label}</span>
+                    </span>
+                  ))}
                 </div>
                 <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
                   <strong>Transparency Note:</strong> Most U.S. &amp; UK consular interviews are
@@ -528,58 +577,15 @@ export default async function VisaPrepHomePage() {
               </div>
             </div>
 
-            {/* Clean Real Product Screenshots Strip */}
-            <div className="mt-10 grid gap-6 lg:grid-cols-3">
-              <figure className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs">
-                <img
-                  src="/media/screenshots/visaprep-setup.webp"
-                  alt="VisaPrep guided country and visa setup wizard"
-                  loading="lazy"
-                  className="aspect-[16/10] w-full border-b border-slate-100 object-cover object-top"
-                />
-                <figcaption className="p-4">
-                  <div className="text-sm font-bold text-[#0F172A]">1. Guided Setup Wizard</div>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    Select home country, destination embassy, visa track, and language quickly.
-                  </p>
-                </figcaption>
-              </figure>
-              <figure className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs">
-                <img
-                  src="/media/screenshots/visaprep-interview-room.webp"
-                  alt="VisaPrep live AI voice interview room"
-                  loading="lazy"
-                  className="aspect-[16/10] w-full border-b border-slate-100 object-cover object-top"
-                />
-                <figcaption className="p-4">
-                  <div className="text-sm font-bold text-[#0F172A]">2. Live Voice Interview Room</div>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    Speak directly with realistic AI visa interviewers and monitor your mic clearly.
-                  </p>
-                </figcaption>
-              </figure>
-              <figure className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs">
-                <img
-                  src="/media/screenshots/visaprep-report.webp"
-                  alt="VisaPrep structured readiness feedback report"
-                  loading="lazy"
-                  className="aspect-[16/10] w-full border-b border-slate-100 object-cover object-top"
-                />
-                <figcaption className="p-4">
-                  <div className="text-sm font-bold text-[#0F172A]">3. Detailed Readiness Report</div>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    Review structured scores, risk flags, and one-click weak-question drills.
-                  </p>
-                </figcaption>
-              </figure>
-            </div>
+            {/* Clean Click-to-Expand Product Screenshots Strip */}
+            <PlatformPreviewGallery />
           </div>
         </section>
 
         {/* 8. Trust & Supported Countries Section + Android App */}
-        <section className="bg-white py-16">
+        <section className="border-t border-[#E2E8F0] bg-white py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-7 text-center sm:p-10">
+            <div className="py-4 text-center">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
                 <Mic className="h-3.5 w-3.5" />
                 Top Study, Visitor &amp; Work Destinations
@@ -627,7 +633,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 9. Pricing Preview */}
-        <section id="pricing" className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-20">
+        <section id="pricing" className="border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <div className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
@@ -658,7 +664,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 10. FAQ + Secondary Practice Tracks */}
-        <section className="bg-white py-20">
+        <section className="border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-2xl font-bold text-[#0F172A]">
@@ -674,7 +680,7 @@ export default async function VisaPrepHomePage() {
               {FAQS.map((f) => (
                 <div
                   key={f.q}
-                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6"
+                  className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs"
                 >
                   <h3 className="text-sm font-bold text-[#0F172A]">{f.q}</h3>
                   <p className="mt-2 text-xs leading-5 text-[#64748B]">{f.a}</p>

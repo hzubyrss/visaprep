@@ -116,6 +116,10 @@ const SCENARIOS = {
 export function InteractiveInterviewDemo({ showVideos = true }: { showVideos?: boolean }) {
   const [scenarioKey, setScenarioKey] = useState<"visa" | "job">("visa");
   const [selectedOptId, setSelectedOptId] = useState<"vague" | "strong" | null>(null);
+  const [playingVideo, setPlayingVideo] = useState<{ visa: boolean; job: boolean }>({
+    visa: false,
+    job: false,
+  });
   const [playingSrc, setPlayingSrc] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [spokenAnswer, setSpokenAnswer] = useState<string | null>(null);
@@ -289,23 +293,57 @@ export function InteractiveInterviewDemo({ showVideos = true }: { showVideos?: b
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs">
-              <div className="aspect-video bg-slate-950">
-                <video
-                  controls
-                  preload="metadata"
-                  playsInline
-                  poster="/media/demos/poster-visa-b1b2.webp"
-                  className="h-full w-full object-cover"
-                >
-                  <source src="/media/demos/visaprep-usa-b1b2-demo.mp4" type="video/mp4" />
-                  <track
-                    kind="captions"
-                    src="/media/demos/visaprep-usa-b1b2-demo.vtt"
-                    srcLang="en"
-                    label="English captions"
-                    default
-                  />
-                </video>
+              <div className="relative aspect-video bg-slate-950">
+                {playingVideo.visa ? (
+                  <video
+                    controls
+                    autoPlay
+                    playsInline
+                    className="h-full w-full object-cover"
+                  >
+                    <source src="/media/demos/visaprep-usa-b1b2-demo.mp4" type="video/mp4" />
+                    <track
+                      kind="captions"
+                      src="/media/demos/visaprep-usa-b1b2-demo.vtt"
+                      srcLang="en"
+                      label="English captions"
+                      default
+                    />
+                  </video>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPlayingVideo((prev) => ({ ...prev, visa: true }))}
+                    aria-label="Play US B1/B2 Consular Visa demo video"
+                    className="group relative block h-full w-full text-left"
+                  >
+                    <img
+                      src="/hero/practice-us-b1b2.jpg"
+                      alt="US B1/B2 Consular Interview video preview"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/80 via-[#0F172A]/20 to-transparent" />
+                    <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0F172A]/80 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                      <img
+                        src="/avatars/marcus.jpg"
+                        alt="Marcus Vance"
+                        className="h-4 w-4 rounded-full object-cover object-top"
+                      />
+                      <span>Marcus Vance &bull; US B1/B2 Track</span>
+                    </div>
+                    <div className="absolute top-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-mono font-semibold text-white">
+                      0:43
+                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-xl ring-4 ring-white/30 transition group-hover:scale-110 group-hover:bg-[#1D4ED8]">
+                        <Play className="ml-1 h-7 w-7 fill-current" />
+                      </span>
+                    </div>
+                    <div className="absolute right-4 bottom-3 left-4 text-xs font-semibold text-white/95">
+                      Watch Sample: US B1/B2 Purpose, Funding &amp; Home Ties
+                    </div>
+                  </button>
+                )}
               </div>
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -327,28 +365,62 @@ export function InteractiveInterviewDemo({ showVideos = true }: { showVideos?: b
             </div>
 
             <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs">
-              <div className="aspect-video bg-slate-950">
-                <video
-                  controls
-                  preload="metadata"
-                  playsInline
-                  poster="/media/demos/poster-job-interview.webp"
-                  className="h-full w-full object-cover"
-                >
-                  <source src="/media/demos/visaprep-job-interview-demo.mp4" type="video/mp4" />
-                  <track
-                    kind="captions"
-                    src="/media/demos/visaprep-job-interview-demo.vtt"
-                    srcLang="en"
-                    label="English captions"
-                    default
-                  />
-                </video>
+              <div className="relative aspect-video bg-slate-950">
+                {playingVideo.job ? (
+                  <video
+                    controls
+                    autoPlay
+                    playsInline
+                    className="h-full w-full object-cover"
+                  >
+                    <source src="/media/demos/visaprep-job-interview-demo.mp4" type="video/mp4" />
+                    <track
+                      kind="captions"
+                      src="/media/demos/visaprep-job-interview-demo.vtt"
+                      srcLang="en"
+                      label="English captions"
+                      default
+                    />
+                  </video>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPlayingVideo((prev) => ({ ...prev, job: true }))}
+                    aria-label="Play STAR Interview walkthrough video"
+                    className="group relative block h-full w-full text-left"
+                  >
+                    <img
+                      src="/hero/practice-job-interview.jpg"
+                      alt="Structured STAR & Academic readiness interview video preview"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/80 via-[#0F172A]/20 to-transparent" />
+                    <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0F172A]/80 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                      <img
+                        src="/avatars/maya.jpg"
+                        alt="Maya Chen"
+                        className="h-4 w-4 rounded-full object-cover object-top"
+                      />
+                      <span>Maya Chen &bull; Technical Panel</span>
+                    </div>
+                    <div className="absolute top-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-mono font-semibold text-white">
+                      0:48
+                    </div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#0D9488] text-white shadow-xl ring-4 ring-white/30 transition group-hover:scale-110 group-hover:bg-[#0F766E]">
+                        <Play className="ml-1 h-7 w-7 fill-current" />
+                      </span>
+                    </div>
+                    <div className="absolute right-4 bottom-3 left-4 text-xs font-semibold text-white/95">
+                      Watch Sample: Structured Interview &amp; 91/100 Scoring Rubric
+                    </div>
+                  </button>
+                )}
               </div>
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
-                    Professional Job Interview
+                    Structured Interview Coaching
                   </span>
                   <span className="text-[11px] font-medium text-slate-500">
                     Fictional Sample Candidate &bull; CC Captions

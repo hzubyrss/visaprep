@@ -20,6 +20,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { IsoCountryFlag } from "@/components/CountryFlag";
 import {
   getOfficerByVoiceId,
   OfficerSelectorModal,
@@ -94,6 +95,8 @@ interface Questionnaire {
   };
 }
 
+const ALLOWED_CATEGORY_SLUGS = new Set(["visa", "job", "academic", "custom"]);
+
 const VISA_STEPS = [
   { id: 1, label: "Home Country" },
   { id: 2, label: "Destination" },
@@ -125,7 +128,10 @@ function StartInterviewWizardInner() {
   const [languageDisclaimer, setLanguageDisclaimer] = useState<string | null>(null);
   const [questionnaire, setQuestionnaire] = useState<Questionnaire | null>(null);
 
-  const [selectedCategory, setSelectedCategory] = useState<string>(params.get("category") || "visa");
+  const rawCatParam = params.get("category") || "visa";
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    ALLOWED_CATEGORY_SLUGS.has(rawCatParam) ? rawCatParam : "visa"
+  );
   const [visaStep, setVisaStep] = useState<number>(1);
   const [homeSearch, setHomeSearch] = useState("");
   const [homeCountryIso, setHomeCountryIso] = useState("PK");
@@ -164,7 +170,9 @@ function StartInterviewWizardInner() {
       apiFetch<{ data: InterviewMode[] }>("/interview-modes"),
     ])
       .then(([catRes, homeRes, countryRes, fieldRes, modeRes]) => {
-        setCategories(catRes.data || []);
+        setCategories(
+          (catRes.data || []).filter((cat) => ALLOWED_CATEGORY_SLUGS.has(cat.slug))
+        );
         const homes = homeRes.data || [];
         setHomeCountries(homes);
         if (homes.length > 0 && !homes.some((h) => h.iso_code === "PK")) {
@@ -762,13 +770,13 @@ function StartInterviewWizardInner() {
                             setHomeCountryIso(hc.iso_code);
                             setHomeCountryName(hc.name);
                           }}
-                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
                             active
                               ? "border-[#1E3A8A] bg-[#1E3A8A] text-white"
                               : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                           }`}
                         >
-                          <span>{hc.flag}</span>
+                          <IsoCountryFlag code={hc.iso_code} className="h-3.5 w-5" />
                           <span>{hc.name}</span>
                         </button>
                       );
@@ -800,9 +808,9 @@ function StartInterviewWizardInner() {
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-2xl">{c.flag || "🌐"}</span>
+                            <IsoCountryFlag code={c.iso_code} className="h-6 w-9" />
                             <span className="text-xs font-semibold text-slate-500">
-                              {c.visa_types.length} tracks
+                              {c.visa_types.length} {c.visa_types.length === 1 ? "track" : "tracks"}
                             </span>
                           </div>
                           <div className="mt-2 font-bold text-[#0F172A]">{c.name}</div>
