@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Globe } from "lucide-react";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
-import { SITE_DOMAIN } from "@/lib/site";
+import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
+import { SITE_DOMAIN, SUPPORT_EMAIL } from "@/lib/site";
 
 export function SiteFooter() {
+  const { currency, setCurrency } = useCurrency();
+
   const scrollToTop = () => {
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -13,76 +16,119 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="mt-auto border-t border-[#E2E8F0] bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div>
-            <VisaPrepLogo size="sm" />
-            <p className="mt-3 text-sm leading-6 text-[#64748B]">
-              Dedicated AI voice simulator for international visa interviews, career hiring panels,
-              and university admissions readiness at {SITE_DOMAIN}.
+    <footer className="relative mt-auto overflow-hidden bg-[#071D45] text-slate-200">
+      {/* Subtle World Map Dots Texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-center bg-no-repeat opacity-[0.14]"
+        style={{
+          backgroundImage: "url('/marketing/decor/footer_world_dots.svg')",
+          backgroundSize: "cover",
+        }}
+      />
+
+      <div className="relative mx-auto max-w-[1240px] px-4 pt-20 pb-10 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+          {/* Brand Summary */}
+          <div className="lg:col-span-4">
+            <VisaPrepLogo size="sm" inverted />
+            <p className="mt-4 max-w-sm text-sm leading-7 text-slate-300">
+              AI-powered voice interview preparation for international visa applicants, students,
+              and professionals across {SITE_DOMAIN}. Build clarity before interview day.
+            </p>
+            <p className="mt-4 text-xs font-medium text-slate-400">
+              Support:{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-sky-300 hover:underline">
+                {SUPPORT_EMAIL}
+              </a>
             </p>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">
-              Visa Practice
+          {/* Visa Preparation Column */}
+          <div className="lg:col-span-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              Visa Preparation
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#64748B]">
-              <li><Link href="/visa-interview" className="hover:text-[#2563EB]">All Destination Visas</Link></li>
-              <li><Link href="/visa-interview/usa/b1-b2" className="hover:text-[#2563EB]">US B1/B2 Visitor Visa</Link></li>
-              <li><Link href="/visa-interview/usa/f1" className="hover:text-[#2563EB]">US F-1 Student Visa</Link></li>
-              <li><Link href="/visa-interview/uk" className="hover:text-[#2563EB]">UK Visa Preparation</Link></li>
-              <li><Link href="/visa-interview/canada" className="hover:text-[#2563EB]">Canada Visa Preparation</Link></li>
-              <li><Link href="/visa-interview/schengen" className="hover:text-[#2563EB]">Schengen &amp; Australia Prep</Link></li>
+            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+              <li><Link href="/visa-interview/usa/b1-b2" className="hover:text-white">US Visa (B1/B2)</Link></li>
+              <li><Link href="/visa-interview/usa/f1" className="hover:text-white">US F-1 Student</Link></li>
+              <li><Link href="/visa-interview/canada" className="hover:text-white">Canada Visa</Link></li>
+              <li><Link href="/visa-interview/uk" className="hover:text-white">UK Visa</Link></li>
+              <li><Link href="/visa-interview/schengen" className="hover:text-white">Australia &amp; Schengen</Link></li>
+              <li><Link href="/visa-interview" className="hover:text-white">All Visa Guides</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">
-              Career &amp; Academic
+          {/* Resources Column */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              Resources &amp; Practice
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#64748B]">
-              <li><Link href="/job-interview" className="hover:text-[#2563EB]">Job Interview Tracks</Link></li>
-              <li><Link href="/academic-interview" className="hover:text-[#2563EB]">Academic &amp; University</Link></li>
-              <li><Link href="/other-interviews" className="hover:text-[#2563EB]">Custom AI Interview Studio</Link></li>
-              <li><Link href="/blog" className="hover:text-[#2563EB]">VisaPrep Blog</Link></li>
-              <li><Link href="/guides" className="hover:text-[#2563EB]">Preparation Guides</Link></li>
+            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+              <li><Link href="/how-it-works" className="hover:text-white">How It Works</Link></li>
+              <li><Link href="/demo" className="hover:text-white">Interactive Demo</Link></li>
+              <li><Link href="/guides" className="hover:text-white">Preparation Guides</Link></li>
+              <li><Link href="/blog" className="hover:text-white">Visa &amp; Career Blog</Link></li>
+              <li><Link href="/job-interview" className="hover:text-white">Job Interview Tracks</Link></li>
+              <li><Link href="/academic-interview" className="hover:text-white">Academic Panels</Link></li>
+              <li><Link href="/other-interviews" className="hover:text-white">Custom Interview Studio</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F172A]">
-              Platform &amp; Legal
+          {/* Legal & Access Column */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+              Company &amp; Support
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#64748B]">
-              <li><Link href="/pricing" className="hover:text-[#2563EB]">Pricing &amp; Credits</Link></li>
-              <li><Link href="/downloads" className="hover:text-[#2563EB]">Android App (APK)</Link></li>
-              <li><Link href="/faqs" className="hover:text-[#2563EB]">FAQs</Link></li>
-              <li><Link href="/contact" className="hover:text-[#2563EB]">Contact</Link></li>
-              <li><Link href="/legal/privacy" className="hover:text-[#2563EB]">Privacy Policy</Link></li>
-              <li><Link href="/legal/terms" className="hover:text-[#2563EB]">Terms of Service</Link></li>
+            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+              <li><Link href="/pricing" className="hover:text-white">Pricing &amp; Plans</Link></li>
+              <li><Link href="/faqs" className="hover:text-white">Frequently Asked Questions</Link></li>
+              <li><Link href="/contact" className="hover:text-white">Contact Support</Link></li>
+              <li><Link href="/downloads" className="hover:text-white">Android App (APK)</Link></li>
+              <li><Link href="/legal/privacy" className="hover:text-white">Privacy Policy</Link></li>
+              <li><Link href="/legal/terms" className="hover:text-white">Terms &amp; Cancellation</Link></li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[#E2E8F0] pt-6 text-xs leading-5 text-[#64748B]">
-          <p>
-            <strong>Educational Simulation Disclaimer:</strong> VisaPrep is an independent AI
-            interview preparation platform. It is not affiliated with any government embassy or
-            consulate, does not provide legal immigration advice, and never predicts or guarantees
-            visa approval or hiring outcomes.
+        {/* Bottom Divider, Disclaimer & Currency Selector */}
+        <div className="mt-12 border-t border-white/15 pt-7">
+          <p className="text-xs leading-6 text-slate-300">
+            <strong className="text-white">Independent Practice Disclaimer:</strong> VisaPrepAI is
+            an independent interview-practice service, not affiliated with any government or
+            embassy. Visa decisions are made solely by the relevant authorities.
           </p>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p>&copy; {new Date().getFullYear()} VisaPrep ({SITE_DOMAIN}). All rights reserved.</p>
-            <div className="flex items-center gap-4">
-              <span className="hidden text-[#64748B] sm:inline">
-                AI Visa, Career &amp; Academic Interview Preparation
-              </span>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-4">
+              <span>&copy; {new Date().getFullYear()} VisaPrep ({SITE_DOMAIN}). All rights reserved.</span>
+              <Link href="/legal/privacy" className="hover:text-white">Privacy</Link>
+              <Link href="/legal/terms" className="hover:text-white">Terms</Link>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
+                <Globe className="h-3.5 w-3.5 text-sky-300" />
+                <label htmlFor="footer-currency-select" className="sr-only">
+                  Currency selector
+                </label>
+                <select
+                  id="footer-currency-select"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+                  aria-label="Footer currency selector"
+                  className="cursor-pointer bg-transparent text-xs font-bold text-white focus:outline-none"
+                >
+                  <option value="USD" className="text-slate-900">USD ($)</option>
+                  <option value="PKR" className="text-slate-900">PKR (₨ est.)</option>
+                  <option value="INR" className="text-slate-900">INR (₹ est.)</option>
+                </select>
+              </div>
+
               <button
                 type="button"
                 onClick={scrollToTop}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB]/40 hover:text-[#2563EB]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
               >
                 Go to Top
                 <ArrowUp className="h-3.5 w-3.5" />

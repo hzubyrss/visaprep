@@ -5,6 +5,7 @@ interface VisaPrepLogoProps {
   subtitle?: string;
   showSubtitle?: boolean;
   size?: "sm" | "md";
+  inverted?: boolean;
 }
 
 export function VisaPrepLogo({
@@ -12,6 +13,7 @@ export function VisaPrepLogo({
   subtitle = "AI Visa Interview Practice",
   showSubtitle = true,
   size = "md",
+  inverted = false,
 }: VisaPrepLogoProps) {
   const iconBox = size === "sm" ? "h-8 w-8" : "h-10 w-10";
   const titleClass = size === "sm" ? "text-base" : "text-[19px]";
@@ -56,11 +58,19 @@ export function VisaPrepLogo({
         </svg>
       </span>
       <span className="leading-tight">
-        <span className={`block ${titleClass} font-extrabold tracking-tight text-[#0F172A]`}>
-          Visa<span className="text-[#2563EB]">Prep</span>
+        <span
+          className={`block ${titleClass} font-extrabold tracking-tight ${
+            inverted ? "text-white" : "text-[#0F172A]"
+          }`}
+        >
+          Visa<span className={inverted ? "text-[#38BDF8]" : "text-[#2563EB]"}>Prep</span>
         </span>
         {showSubtitle && (
-          <span className="block text-[10.5px] font-semibold tracking-wide text-[#0D9488]">
+          <span
+            className={`block text-[10.5px] font-semibold tracking-wide ${
+              inverted ? "text-teal-300" : "text-[#0D9488]"
+            }`}
+          >
             {subtitle}
           </span>
         )}

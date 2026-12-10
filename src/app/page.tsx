@@ -5,28 +5,29 @@ import {
   BarChart3,
   CheckCircle2,
   ClipboardCheck,
-  Download,
   Globe,
-  HelpCircle,
+  Headphones,
   Languages,
   Lock,
   Mic,
   Play,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Zap,
 } from "lucide-react";
+import { ApplicantScenariosSlider } from "@/components/ApplicantScenariosSlider";
 import { CountryFlag } from "@/components/CountryFlag";
 import { DynamicPricingCatalog } from "@/components/DynamicPricingCatalog";
-import { HeroBackgroundBackdrop } from "@/components/HeroBackgroundBackdrop";
 import { HeroPracticeShowcase } from "@/components/HeroPracticeShowcase";
-import { InteractiveInterviewDemo } from "@/components/InteractiveInterviewDemo";
-import { PlatformPreviewGallery } from "@/components/PlatformPreviewGallery";
+import { HomeFaqAccordion, type HomeFaqItem } from "@/components/HomeFaqAccordion";
+import { MobilePracticeShowcase } from "@/components/MobilePracticeShowcase";
+import { SampleVideosSection } from "@/components/SampleVideosSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVisaPlans } from "@/lib/plans";
-import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -37,177 +38,163 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const FEATURE_CARDS = [
-  {
-    icon: Zap,
-    title: "Realistic AI Interviews",
-    detail: "Consular & embassy follow-up questions paced just like the real window.",
-    accent: "text-[#2563EB] bg-[#EFF6FF]",
-  },
-  {
-    icon: ClipboardCheck,
-    title: "Instant Feedback",
-    detail: "Improve clarity, timing, and factual consistency with clear rubric notes.",
-    accent: "text-[#0D9488] bg-[#F0FDFA]",
-  },
+const TRUST_CAPABILITIES = [
   {
     icon: ShieldCheck,
-    title: "Common Visa Questions",
-    detail: "Country and visa-specific question scenarios for B1/B2, F-1, UK, Canada & Schengen.",
-    accent: "text-[#1D4ED8] bg-[#EFF6FF]",
-  },
-  {
-    icon: Smartphone,
-    title: "Practice Anywhere",
-    detail: "Practice on desktop web or Android mobile with automatic account sync.",
-    accent: "text-[#2563EB] bg-[#F8FAFC]",
-  },
-];
-
-const HERO_TRUST_METRICS = [
-  {
-    icon: Globe,
-    accent: "bg-blue-50 text-[#2563EB]",
-    label: "Visa Destinations",
-    value: "6+ Regions",
-    note: "US, UK, Canada, Schengen & more",
-  },
-  {
-    icon: Languages,
-    accent: "bg-teal-50 text-[#0D9488]",
-    label: "Voice Languages",
-    value: "11 Languages",
-    note: "English, Urdu, Hindi, Arabic & more",
-  },
-  {
-    icon: Sparkles,
-    accent: "bg-indigo-50 text-indigo-600",
-    label: "Free Starter",
-    value: "4 Credits",
-    note: "Included free on Email OTP signup",
+    accent: "bg-[#EFF6FF] text-[#2563EB]",
+    title: "Visa-Focused Practice",
+    subtitle: "US, Canada, UK & Schengen",
   },
   {
     icon: BarChart3,
-    accent: "bg-emerald-50 text-emerald-700",
-    label: "Readiness Rubric",
-    value: "Instant",
-    note: "Consistency, clarity & answer tips",
+    accent: "bg-[#F0FDFA] text-[#0D9488]",
+    title: "Instant Feedback",
+    subtitle: "Consistency, Clarity & Ties",
+  },
+  {
+    icon: Languages,
+    accent: "bg-[#EFF6FF] text-[#1D4ED8]",
+    title: "11 Voice Languages",
+    subtitle: "English, Urdu, Hindi & more",
+  },
+  {
+    icon: Sparkles,
+    accent: "bg-[#F0FDFA] text-[#0D9488]",
+    title: "Free Starter Credits",
+    subtitle: "Included via Email OTP",
   },
 ];
 
-const LANGUAGE_CHIPS = [
-  { label: "English", flag: "us" as const },
-  { label: "Urdu (اردو)", flag: "pk" as const },
-  { label: "Hindi", flag: "in" as const },
-  { label: "Arabic", flag: "sa" as const },
-  { label: "Punjabi", flag: "pk" as const },
-  { label: "Bengali", flag: "bd" as const },
-  { label: "Spanish", flag: "es" as const },
-  { label: "French", flag: "fr" as const },
-];
-
-const DESTINATIONS = [
+const DESTINATION_CARDS = [
   {
     flagCode: "us" as const,
-    country: "United States",
-    format: "Consular Oral Interview",
-    visas: [
-      "US B1/B2 Visitor & Business Visa",
-      "F-1 Academic Student Visa",
-      "J-1 Exchange Visitor Visa",
-      "H-1B & L-1 Employment Interviews",
-    ],
+    name: "US Visa",
+    sub: "(B1/B2, F-1, H-1B)",
     href: "/visa-interview/usa",
-    badge: "Most Popular",
-  },
-  {
-    flagCode: "uk" as const,
-    country: "United Kingdom",
-    format: "UKVI Credibility Review",
-    visas: [
-      "Student Route Credibility Interview",
-      "Standard Visitor Visa Prep",
-      "CAS & Maintenance Funds Check",
-    ],
-    href: "/visa-interview/uk",
-    badge: "Active",
   },
   {
     flagCode: "canada" as const,
-    country: "Canada",
-    format: "IRCC Eligibility Prep",
-    visas: [
-      "Study Permit Statement Defense",
-      "Visitor Visa (TRV) Purpose",
-      "Port-of-Entry Question Practice",
-    ],
+    name: "Canada Visa",
+    sub: "(Visit, Study, Work)",
     href: "/visa-interview/canada",
-    badge: "Active",
   },
   {
-    flagCode: "eu" as const,
-    country: "Schengen & Australia",
-    format: "Embassy & Genuine Stay",
-    visas: [
-      "Schengen Type C Short-Stay Prep",
-      "Australia Subclass 500 & 600",
-      "Travel Itinerary & Return Ties",
-    ],
+    flagCode: "uk" as const,
+    name: "UK Visa",
+    sub: "(Visit, Study, Work)",
+    href: "/visa-interview/uk",
+  },
+  {
+    flagCode: "au" as const,
+    name: "Australia Visa",
+    sub: "(Visit, Study, 500/600)",
     href: "/visa-interview/schengen",
-    badge: "Multi-Region",
+  },
+];
+
+const WHY_CHOOSE_ITEMS = [
+  {
+    icon: Mic,
+    accent: "bg-[#EFF6FF] text-[#2563EB]",
+    title: "Real Interview Experience",
+    desc: "Practice spoken follow-up questions with an AI interviewer paced for real embassy counters.",
+  },
+  {
+    icon: ClipboardCheck,
+    accent: "bg-[#F0FDFA] text-[#0D9488]",
+    title: "Instant & Honest Feedback",
+    desc: "Receive clear dimension notes on directness, travel purpose, funding clarity, and home ties.",
+  },
+  {
+    icon: Globe,
+    accent: "bg-[#EFF6FF] text-[#1D4ED8]",
+    title: "All Major Visa Tracks",
+    desc: "US B1/B2, F-1, Canada Study Permit & TRV, UK Student Route, Australia, and Schengen guides.",
+  },
+  {
+    icon: Smartphone,
+    accent: "bg-[#F0FDFA] text-[#0D9488]",
+    title: "Easy & Flexible Access",
+    desc: "Rehearse smoothly from any modern desktop browser, mobile web, or our signed Android APK.",
   },
 ];
 
 const HOW_IT_WORKS_STEPS = [
   {
     num: "1",
-    title: "Choose Your Visa Track",
-    desc: "Pick your home country, destination embassy (US B1/B2, F-1, UK, Canada, or Schengen), and practice language in seconds.",
+    icon: Globe,
+    title: "Choose Your Visa",
+    desc: "Select your home country, destination embassy, visa track, and preferred language in under a minute.",
   },
   {
     num: "2",
-    title: "Practice Live by Voice",
-    desc: "Speak naturally with an AI consular interviewer that asks realistic, tailored follow-up questions.",
+    icon: Play,
+    title: "Practice with AI",
+    desc: "Speak naturally with an interactive AI interviewer that asks realistic, tailored follow-up questions.",
   },
   {
     num: "3",
-    title: "Review Readiness & Improve",
-    desc: "Get instant rubric feedback on factual consistency, clarity, and return ties—plus suggested upgrades.",
+    icon: BarChart3,
+    title: "Get Feedback & Improve",
+    desc: "Review factual consistency highlights, suggested phrasing upgrades, and repeat weak prompts.",
   },
 ];
 
-const REPORT_METRICS = [
-  { name: "Factual Consistency", score: 92, note: "Matches travel dates, funding & employment profile" },
-  { name: "Clarity & Directness", score: 88, note: "Concise 2–3 sentence consular answers" },
-  { name: "Completeness", score: 85, note: "Addresses purpose, sponsor & home-country ties" },
-  { name: "Confidence & Pacing", score: 90, note: "Clear delivery under realistic timing" },
+const REASSURANCE_ITEMS = [
+  {
+    icon: Lock,
+    title: "Encrypted Profile Privacy",
+    desc: "We never ask for or store passport numbers or bank credentials.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Independent Practice Tool",
+    desc: "Transparent preparation guidance with zero exaggerated guarantees.",
+  },
+  {
+    icon: Headphones,
+    title: "Direct Email Support",
+    desc: `Reach real product support at ${SUPPORT_EMAIL}.`,
+  },
+  {
+    icon: RefreshCw,
+    title: "Auto Credit Protection",
+    desc: "Failed voice connections before speaking starts are refunded automatically.",
+  },
 ];
 
-const SUPPORTED_DESTINATIONS_STRIP = [
-  { code: "us" as const, name: "United States", href: "/visa-interview/usa" },
-  { code: "uk" as const, name: "United Kingdom", href: "/visa-interview/uk" },
-  { code: "canada" as const, name: "Canada", href: "/visa-interview/canada" },
-  { code: "au" as const, name: "Australia", href: "/visa-interview" },
-  { code: "de" as const, name: "Germany", href: "/visa-interview/schengen" },
-  { code: "eu" as const, name: "Schengen Area", href: "/visa-interview/schengen" },
-];
-
-const FAQS = [
+const HOME_FAQS: HomeFaqItem[] = [
   {
-    q: "Is VisaPrep affiliated with the U.S. Embassy or any government?",
-    a: `No. VisaPrep is an independent educational AI practice platform at ${SITE_DOMAIN}. We do not provide immigration legal advice and never guarantee official visa decisions.`,
+    q: "Is VisaPrep affiliated with the U.S. Embassy, IRCC, UKVI, or any government?",
+    a: `No. VisaPrep (${SITE_DOMAIN}) is an independent educational AI interview-practice platform. It is not affiliated with any government embassy or consulate, and final visa decisions rest solely with official authorities.`,
   },
   {
-    q: "Which visa interviews can I practice on VisaPrep?",
-    a: "You can rehearse US B1/B2 Visitor, US F-1 Student, UK Student Route & Standard Visitor, Canada Study Permit & TRV, Schengen Type C, and Australia Subclass 500/600 interviews.",
+    q: "Which visa types are supported?",
+    a: "You can rehearse US B1/B2 Visitor, US F-1 Academic Student, H-1B/J-1 Work, UK Student Route & Standard Visitor, Canada Study Permit & TRV, Schengen Type C, and Australia Subclass 500/600 tracks.",
   },
   {
-    q: "Can I practice in Urdu, Hindi, Arabic, or English?",
-    a: "Yes. You can practice concepts in 11 live languages including English, Urdu, Hindi, Arabic, Punjabi, Bengali, Spanish, and French—or rehearse directly in English for official consular readiness.",
+    q: "How does the AI mock visa interview work?",
+    a: "You complete a short tap-based preparation profile (country, trip dates, sponsor, and employment ties), check your microphone, and speak aloud with an adaptive AI interviewer that asks realistic follow-ups and scores your clarity.",
   },
   {
-    q: "How do I sign in and keep credits across Web and Android?",
-    a: `Sign in passwordlessly with Email OTP on ${SITE_DOMAIN} or the VisaPrep Android app—your starter credits, saved profiles, and readiness reports sync automatically.`,
+    q: "Can I practice in Urdu, Hindi, or English?",
+    a: "Yes. VisaPrep supports 11 practice languages including English, Urdu, Hindi, Arabic, Punjabi, Bengali, Spanish, and French so you can organize your facts comfortably—while noting that most U.S. and UK interviews take place in English.",
+  },
+  {
+    q: "Is my personal data safe and private?",
+    a: "Yes. Preparation profiles and interview transcripts are encrypted at rest, strictly isolated per account, never published publicly, and VisaPrep explicitly never asks for passport numbers or bank account credentials.",
+  },
+  {
+    q: "What is included in the free plan?",
+    a: "Signing up with your email verification code (Email OTP) grants 4 complimentary starter credits with zero credit card required, letting you test short voice simulations and inspect sample transcripts and rubric feedback.",
+  },
+  {
+    q: "How can I cancel a plan or get help with credits?",
+    a: "Monthly Pro and Premium subscriptions can be managed or cancelled anytime from your dashboard billing page. Any session that fails to connect before conversation starts triggers an automatic credit refund.",
+  },
+  {
+    q: "Can I use VisaPrep on my mobile phone?",
+    a: "Yes. VisaPrep is responsive across mobile browsers (Chrome, Safari, Edge) and offers a signed Android APK (/downloads). Credits and reports sync automatically across devices through your Email OTP login.",
   },
 ];
 
@@ -231,7 +218,7 @@ const SCHEMA_SOFTWARE = {
 const SCHEMA_FAQ = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: FAQS.map((item) => ({
+  mainEntity: HOME_FAQS.map((item) => ({
     "@type": "Question",
     name: item.q,
     acceptedAnswer: {
@@ -255,134 +242,109 @@ export default async function VisaPrepHomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(SCHEMA_FAQ) }}
       />
 
-      {/* 1. Sticky Pill Header Focused on Visa Preparation */}
+      {/* 1. Sticky Pill Navigation */}
       <SiteHeader overlayHero />
 
       <main id="main-content" className="flex-1">
-        {/* 2. Strong Hero Section Focused on Visa Interview Practice */}
-        <section className="relative overflow-hidden bg-white pt-24 pb-14 sm:pt-28 sm:pb-16">
-          <HeroBackgroundBackdrop />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-            <div className="lg:col-span-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-[#1D4ED8] shadow-2xs">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#0D9488]" />
-                <span>AI Visa Interview Simulator</span>
-              </div>
+        {/* 2. Hero Section */}
+        <section
+          className="relative overflow-hidden bg-[#EFF6FF] pt-28 pb-20 sm:pt-32 sm:pb-24 lg:pt-36 lg:pb-28"
+          style={{
+            backgroundImage: "url('/marketing/decor/hero_soft_blue_waves.svg')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
+          <div className="relative mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] lg:gap-10">
+              {/* Hero Left Copy (~48%) */}
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-white px-4 py-1.5 text-xs font-bold text-[#1D4ED8] shadow-2xs">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB]" />
+                  AI Visa Interview Preparation
+                </div>
 
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl lg:text-[3.15rem] lg:leading-[1.08]">
-                Practice Visa Interviews with{" "}
-                <span className="relative inline-block">
-                  <span className="bg-gradient-to-r from-[#2563EB] to-[#0D9488] bg-clip-text text-transparent">
-                    AI Confidence
-                  </span>
-                  <svg
-                    viewBox="0 0 280 14"
-                    fill="none"
-                    className="pointer-events-none absolute -bottom-1.5 left-0 w-full text-[#0D9488]"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3 10.5C68 3.2 190 2.5 277 8.8"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-              </h1>
+                <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl lg:text-[52px] lg:leading-[1.12]">
+                  Practice Real Visa Interviews with AI &mdash;{" "}
+                  <span className="text-[#2563EB]">Be Ready,</span> Build Confidence
+                </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-7 text-[#64748B] sm:text-[17px]">
-                Prepare for US B1/B2, F-1 Student, UK, Canada, and Schengen embassy interviews with
-                realistic AI voice conversations, instant feedback, and multi-language readiness
-                coaching.
-              </p>
+                <p className="mt-5 max-w-xl text-base leading-[1.7] text-[#64748B] sm:text-lg">
+                  Prepare for your consular or embassy interview with realistic voice questions,
+                  structured funding checks, and instant rubric feedback—before interview day.
+                </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-6px_rgba(37,99,235,0.42)] transition hover:-translate-y-0.5 hover:bg-[#1D4ED8]"
-                >
-                  Start Free Practice
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="#watch-demos"
-                  className="inline-flex items-center gap-2.5 rounded-xl border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-semibold text-[#0F172A] shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:bg-[#F8FAFC]"
-                >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
-                    <Play className="ml-0.5 h-3 w-3 fill-current" />
-                  </span>
-                  Watch Demo
-                </a>
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-slate-700">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#0D9488]" />4 Free Practice Credits
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5">
-                  <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
-                  No Credit Card Required
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5">
-                  <Smartphone className="h-3.5 w-3.5 text-[#0D9488]" />
-                  Web &amp; Android Sync
-                </span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <HeroPracticeShowcase />
-            </div>
-          </div>
-
-          {/* 3. Key Benefits / Feature Cards */}
-          <div id="features" className="mx-auto mt-14 max-w-7xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURE_CARDS.map((f) => {
-                const Icon = f.icon;
-                return (
-                  <div
-                    key={f.title}
-                    className="group flex items-start gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-[#2563EB]/35 hover:shadow-md"
-                  >
-                    <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-black/5 ${f.accent}`}
-                    >
-                      <Icon className="h-5 w-5" />
+                {/* Quick Supported Visa Track Chips */}
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2.5 text-sm font-semibold text-[#0F172A]">
+                  {["B1/B2 (US)", "Student (F-1)", "Work (H-1B)", "Canada & UK"].map((tag) => (
+                    <span key={tag} className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="h-4 w-4 text-[#0D9488]" />
+                      <span>{tag}</span>
                     </span>
-                    <div>
-                      <div className="text-sm font-bold text-[#0F172A]">{f.title}</div>
-                      <p className="mt-1 text-xs leading-5 text-[#64748B]">{f.detail}</p>
-                    </div>
-                  </div>
-                );
-              })}
+                  ))}
+                </div>
+
+                {/* Primary & Secondary Hero CTAs */}
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                  <Link
+                    href="/register"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#2563EB] px-7 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                  >
+                    Start Free Practice
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="#how-it-works"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-6 py-3.5 text-sm font-bold text-[#0F172A] transition hover:bg-[#F8FAFC]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-[#2563EB] text-[#2563EB]" />
+                    See How It Works
+                  </Link>
+                </div>
+
+                {/* Verifiable Sub-Bar Notes */}
+                <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#64748B]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
+                    No Credit Card Required
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Languages className="h-3.5 w-3.5 text-[#0D9488]" />
+                    11 Practice Languages
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Zap className="h-3.5 w-3.5 text-[#2563EB]" />
+                    Simulated Training Tool
+                  </span>
+                </div>
+              </div>
+
+              {/* Hero Right Simulated Interface Card (~52%) */}
+              <div>
+                <HeroPracticeShowcase />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Verified Platform Snapshot Bar */}
-        <section className="border-t border-[#E2E8F0] bg-white py-8">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 sm:px-6 lg:grid-cols-4 lg:gap-6 lg:px-8">
-            {HERO_TRUST_METRICS.map((item) => {
+        {/* 3. Verified Platform Capability Strip */}
+        <section className="border-y border-[#E2E8F0] bg-white py-10">
+          <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-5 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-7 lg:px-8">
+            {TRUST_CAPABILITIES.map((item) => {
               const Icon = item.icon;
               return (
                 <div
-                  key={item.label}
-                  className="flex items-start gap-3.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xs"
+                  key={item.title}
+                  className="flex items-center gap-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]/70 p-4"
                 >
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.accent}`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${item.accent}`}
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <div className="min-w-0">
-                    <div className="text-lg font-extrabold text-[#0F172A] sm:text-xl">
-                      {item.value}
-                    </div>
-                    <div className="text-xs font-bold text-[#2563EB]">{item.label}</div>
-                    <div className="mt-0.5 text-[11px] leading-4 text-[#64748B]">{item.note}</div>
+                  <div>
+                    <div className="text-sm font-extrabold text-[#0F172A]">{item.title}</div>
+                    <div className="mt-0.5 text-xs font-medium text-[#64748B]">{item.subtitle}</div>
                   </div>
                 </div>
               );
@@ -390,334 +352,281 @@ export default async function VisaPrepHomePage() {
           </div>
         </section>
 
-        {/* 4. Visa Categories / Countries Section */}
-        <section className="border-t border-[#E2E8F0] bg-white py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                  <Globe className="h-3.5 w-3.5" />
-                  Visa Interview Categories
-                </div>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A]">
-                  Prepare for Major Embassies &amp; Consulates
-                </h2>
-                <p className="mt-2 text-sm text-[#64748B]">
-                  Choose your destination country and visa track to rehearse authentic questions,
-                  financial clarity, and home-country ties.
-                </p>
-              </div>
+        {/* 4. Visa Destination Panorama + 5 Country Track Cards */}
+        <section className="bg-white py-24 lg:py-28">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3.5 py-1 text-xs font-bold text-[#1D4ED8]">
+                Visa Interview Preparation for Your Goals
+              </span>
+              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[40px] sm:leading-[1.15]">
+                Get Ready for the Visa Interview That Matters to You
+              </h2>
+              <p className="mt-4 text-base leading-7 text-[#64748B]">
+                Choose your destination country and practice realistic consular &amp; embassy
+                questions with structured feedback.
+              </p>
+            </div>
+
+            {/* Wide Bespoke USA + Canada Skyline Art with Generous Top & Bottom Space */}
+            <div className="mx-auto my-10 max-w-5xl overflow-hidden rounded-3xl border border-[#EFF6FF] bg-white lg:my-12">
+              <img
+                src="/marketing/usa_canada_skyline.webp"
+                alt="United States and Canada skyline destinations overview for visa interview practice"
+                width={1400}
+                height={440}
+                loading="lazy"
+                className="w-full object-cover"
+              />
+            </div>
+
+            {/* 5 Destination Action Cards */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
+              {DESTINATION_CARDS.map((dest) => (
+                <Link
+                  key={dest.name}
+                  href={dest.href}
+                  className="group flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:shadow-md"
+                >
+                  <div className="flex items-center gap-3">
+                    <CountryFlag country={dest.flagCode} className="h-5 w-7 shrink-0 rounded-sm" />
+                    <div>
+                      <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB]">
+                        {dest.name}
+                      </div>
+                      <div className="text-xs text-[#64748B]">{dest.sub}</div>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#2563EB]" />
+                </Link>
+              ))}
+
               <Link
                 href="/visa-interview"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
+                className="group flex min-h-[76px] items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:bg-white hover:shadow-md"
               >
-                All visa tracks <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {DESTINATIONS.map((d) => (
-                <div
-                  key={d.country}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:shadow-md"
-                >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
+                    <Globe className="h-4 w-4" />
+                  </span>
                   <div>
-                    <div className="flex items-center justify-between">
-                      <CountryFlag country={d.flagCode} className="h-6 w-8 rounded shadow-2xs" />
-                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
-                        {d.badge}
-                      </span>
+                    <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB]">
+                      Other Visas
                     </div>
-                    <h3 className="mt-4 text-lg font-bold text-[#0F172A]">{d.country}</h3>
-                    <div className="text-xs font-semibold text-[#0D9488]">{d.format}</div>
-                    <ul className="mt-4 space-y-2 text-xs text-[#64748B]">
-                      {d.visas.map((v) => (
-                        <li key={v} className="flex items-start gap-2">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
-                          <span>{v}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="text-xs text-[#64748B]">(Schengen &amp; more)</div>
                   </div>
-
-                  <Link
-                    href={d.href}
-                    className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
-                  >
-                    Practice {d.country} <ArrowRight className="h-4 w-4" />
-                  </Link>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 5. How It Works (3 Simple Steps) */}
-        <section className="border-t border-[#E2E8F0] bg-white py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-2xl text-center">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                Simple &amp; Fast Onboarding
-              </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#0F172A]">
-                Get Ready in 3 Simple Steps
-              </h2>
-              <p className="mt-2 text-sm text-[#64748B]">
-                No long forms or complex configuration — launch your personalized mock interview in
-                under a minute.
-              </p>
-            </div>
-
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {HOW_IT_WORKS_STEPS.map((step) => (
-                <div
-                  key={step.num}
-                  className="rounded-2xl border border-[#E2E8F0] bg-white p-7 shadow-2xs"
-                >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF6FF] text-sm font-extrabold text-[#2563EB]">
-                    {step.num}
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold text-[#0F172A]">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#64748B]">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 6. Demo / Sample Practice Section */}
-        <section className="border-t border-[#E2E8F0] bg-white py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <InteractiveInterviewDemo showVideos />
-          </div>
-        </section>
-
-        {/* 7. Multi-Language Practice & Readiness Report Preview */}
-        <section className="border-t border-[#E2E8F0] bg-white py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-8 lg:grid-cols-2">
-              <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 shadow-2xs">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#F0FDFA] px-3 py-1 text-xs font-semibold text-[#0D9488]">
-                  <Languages className="h-3.5 w-3.5" />
-                  11 Verified Practice Languages
-                </div>
-                <h2 className="mt-4 text-2xl font-bold text-[#0F172A]">
-                  Practice in Your Preferred Language
-                </h2>
-                <p className="mt-2.5 text-sm leading-6 text-[#64748B]">
-                  Organize your factual story in English, Urdu, Hindi, Arabic, Punjabi, Bengali,
-                  Spanish, or French—and even switch languages mid-session whenever you want clarity.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {LANGUAGE_CHIPS.map((lang) => (
-                    <span
-                      key={lang.label}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] shadow-2xs"
-                    >
-                      <CountryFlag country={lang.flag} className="h-3.5 w-5" />
-                      <span>{lang.label}</span>
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
-                  <strong>Transparency Note:</strong> Most U.S. &amp; UK consular interviews are
-                  conducted in English unless an approved interpreter is present. Practice in English
-                  before test day for realistic preparation.
-                </p>
-              </div>
-
-              <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 shadow-2xs">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#2563EB]">
-                  <BarChart3 className="h-3.5 w-3.5" />
-                  Sample VisaPrep Feedback Rubric
-                </div>
-                <h2 className="mt-4 text-2xl font-bold text-[#0F172A]">
-                  Get a Structured Readiness Report
-                </h2>
-                <p className="mt-2 text-sm text-[#64748B]">
-                  After every interview, review clear dimension scores, risk flags, and model response
-                  suggestions tailored to your answers.
-                </p>
-
-                <div className="mt-6 space-y-4">
-                  {REPORT_METRICS.map((m) => (
-                    <div key={m.name}>
-                      <div className="flex items-center justify-between text-xs font-semibold">
-                        <span className="text-[#0F172A]">{m.name}</span>
-                        <span className="text-[#2563EB]">{m.score}/100</span>
-                      </div>
-                      <div className="mt-1.5 h-2 rounded-full bg-slate-100">
-                        <div
-                          className="h-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#0D9488]"
-                          style={{ width: `${m.score}%` }}
-                        />
-                      </div>
-                      <div className="mt-1 text-[11px] text-[#64748B]">{m.note}</div>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-4 text-[11px] text-[#64748B]">
-                  Illustrative rubric example shown above; actual scores are computed from your live
-                  spoken responses.
-                </p>
-              </div>
-            </div>
-
-            {/* Clean Click-to-Expand Product Screenshots Strip */}
-            <PlatformPreviewGallery />
-          </div>
-        </section>
-
-        {/* 8. Trust & Supported Countries Section + Android App */}
-        <section className="border-t border-[#E2E8F0] bg-white py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="py-4 text-center">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                <Mic className="h-3.5 w-3.5" />
-                Top Study, Visitor &amp; Work Destinations
-              </div>
-              <h2 className="mt-2 text-2xl font-bold text-[#0F172A] sm:text-3xl">
-                Built for Real Consular &amp; Embassy Conversations
-              </h2>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                {SUPPORTED_DESTINATIONS_STRIP.map((dest) => (
-                  <Link
-                    key={dest.name}
-                    href={dest.href}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB]/40 hover:text-[#2563EB]"
-                  >
-                    <CountryFlag country={dest.code} className="h-3.5 w-5 rounded-[2px]" />
-                    <span>{dest.name}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#0F172A] p-7 text-white sm:flex-row sm:items-center sm:p-9">
-              <div className="max-w-xl">
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-teal-300">
-                  <Smartphone className="h-3.5 w-3.5" />
-                  Android App Available
-                </div>
-                <h3 className="mt-2.5 text-2xl font-bold">
-                  Practice Hands-Free on VisaPrep Mobile
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-300">
-                  Sign in with Email OTP to sync your web credits, saved visa profiles, and readiness
-                  reports on Android.
-                </p>
-              </div>
-              <Link
-                href="/downloads"
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0D9488] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0F766E]"
-              >
-                <Download className="h-4 w-4" />
-                Get Android APK
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#2563EB]" />
               </Link>
             </div>
           </div>
         </section>
 
-        {/* 9. Pricing Preview */}
-        <section id="pricing" className="scroll-mt-24 border-t border-[#E2E8F0] bg-white py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* 5. Why Choose VisaPrepAI */}
+        <section id="features" className="scroll-mt-24 border-t border-[#E2E8F0] bg-[#F8FAFC]/60 py-24 lg:py-28">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                Transparent Plans
-              </div>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
-                Simple Visa Interview Packages
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[38px] sm:leading-[1.16]">
+                Why Choose VisaPrep for Embassy &amp; Travel Tracks
               </h2>
-              <p className="mt-2.5 text-sm leading-6 text-[#64748B]">
-                Begin with 4 free starter credits, or pick Pro or Premium when you want more mock
-                sessions before your embassy appointment.
+              <p className="mt-4 text-base leading-7 text-[#64748B]">
+                Calm, structured spoken preparation built around real consular questions—never vague
+                or generic templates.
               </p>
             </div>
 
-            <div className="mt-8">
-              <DynamicPricingCatalog initialPlans={visaPlans} showPacks={false} />
+            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
+              {WHY_CHOOSE_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex flex-col items-start rounded-[20px] border border-[#E2E8F0] bg-white p-7 shadow-2xs"
+                  >
+                    <span
+                      className={`flex h-14 w-14 items-center justify-center rounded-2xl ${item.accent}`}
+                    >
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    <h3 className="mt-5 text-lg font-bold text-[#0F172A]">{item.title}</h3>
+                    <p className="mt-2.5 text-sm leading-6 text-[#64748B]">{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Applicant Scenarios Slider (Verified Non-Fabricated Walkthroughs) */}
+        <section id="stories" className="scroll-mt-24 bg-white py-20 lg:py-24">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <ApplicantScenariosSlider />
+          </div>
+        </section>
+
+        {/* 7. How It Works */}
+        <section id="how-it-works" className="scroll-mt-24 border-t border-[#E2E8F0] bg-white py-24 lg:py-28">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[40px]">
+                How It Works
+              </h2>
+              <p className="mt-3 text-base text-[#64748B]">
+                Get interview-ready in 3 simple steps.
+              </p>
             </div>
 
-            <div className="mt-8 text-center">
+            <div className="mt-12 grid items-stretch gap-6 md:grid-cols-3 lg:gap-8">
+              {HOW_IT_WORKS_STEPS.map((step, index) => {
+                const Icon = step.icon;
+                return (
+                  <div key={step.num} className="relative flex items-stretch">
+                    <div className="flex w-full flex-col rounded-[20px] border border-[#E2E8F0] bg-white p-7 shadow-[0_8px_24px_rgba(15,23,42,0.04)]">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-sm font-extrabold text-white">
+                          {step.num}
+                        </span>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+                          <Icon className="h-5 w-5" />
+                        </span>
+                      </div>
+                      <h3 className="mt-5 text-lg font-bold text-[#0F172A]">{step.title}</h3>
+                      <p className="mt-2.5 text-sm leading-6 text-[#64748B]">{step.desc}</p>
+                    </div>
+
+                    {index < HOW_IT_WORKS_STEPS.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="hidden items-center justify-center px-1 text-[#2563EB]/60 md:flex lg:-mr-5 lg:ml-1"
+                      >
+                        <ArrowRight className="h-6 w-6 shrink-0" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 8. Exact Heading: Watch Sample Visa & Job Interviews in Action */}
+        <SampleVideosSection />
+
+        {/* 9. Pricing: Real Configured Plans + Synced USD/PKR/INR Currency Selector */}
+        <section id="pricing" className="scroll-mt-24 border-t border-[#E2E8F0] bg-[#F8FAFC]/60 py-24 lg:py-28">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[40px] sm:leading-[1.15]">
+                Simple &amp; Transparent Plans for Everyone
+              </h2>
+              <ul className="mt-5 grid gap-2.5 text-sm font-medium text-[#0F172A] sm:grid-cols-2">
+                {[
+                  "Built for applicants in Pakistan, India & globally",
+                  "Flexible Free, Monthly Pro & Premium tiers",
+                  "Clear credit & minute limits per session",
+                  "Cancel recurring subscriptions anytime",
+                ].map((bullet) => (
+                  <li key={bullet} className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0D9488]" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-10">
+              <DynamicPricingCatalog initialPlans={visaPlans} showPacks={false} compactHeader />
+            </div>
+
+            <div className="mt-10 text-center">
               <Link
                 href="/pricing"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-6 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-6 py-2.5 text-sm font-bold text-[#0F172A] transition hover:bg-slate-50"
               >
-                Compare Plans &amp; Features <ArrowRight className="h-4 w-4" />
+                Compare All Plans &amp; Credit Packs
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
         </section>
 
-        {/* 10. FAQ + Secondary Practice Tracks */}
-        <section className="border-t border-[#E2E8F0] bg-white py-20">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-2xl font-bold text-[#0F172A]">
-                <HelpCircle className="h-5 w-5 text-[#2563EB]" />
-                Frequently Asked Questions
-              </h2>
-              <Link href="/faqs" className="text-sm font-semibold text-[#2563EB] hover:underline">
-                View all FAQs &rarr;
+        {/* 10. Verifiable Privacy & Support Reassurance Row */}
+        <section className="border-t border-[#E2E8F0] bg-white py-12">
+          <div className="mx-auto grid max-w-[1240px] gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+            {REASSURANCE_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="flex items-start gap-3.5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-bold text-[#0F172A]">{item.title}</div>
+                    <div className="mt-1 text-xs leading-5 text-[#64748B]">{item.desc}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 11. Larger 2-Column Interactive FAQ Section (>= 110px Desktop Padding) */}
+        <section className="border-t border-[#E2E8F0] bg-white py-20 lg:py-28">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[38px]">
+                  Frequently Asked Questions
+                </h2>
+                <p className="mt-2.5 text-base text-[#64748B]">
+                  Got questions? Explore answers on interviews, languages, pricing, and privacy.
+                </p>
+              </div>
+              <Link
+                href="/faqs"
+                className="text-sm font-bold text-[#2563EB] hover:underline"
+              >
+                View full FAQ directory &rarr;
               </Link>
             </div>
 
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {FAQS.map((f) => (
-                <div
-                  key={f.q}
-                  className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs"
-                >
-                  <h3 className="text-sm font-bold text-[#0F172A]">{f.q}</h3>
-                  <p className="mt-2 text-xs leading-5 text-[#64748B]">{f.a}</p>
+            <div className="mt-10">
+              <HomeFaqAccordion items={HOME_FAQS} />
+            </div>
+          </div>
+        </section>
+
+        {/* 12. Practice on Mobile Showcase */}
+        <MobilePracticeShowcase />
+
+        {/* 13. Final Royal Blue Airplane CTA Banner */}
+        <section className="bg-white py-14 lg:py-16">
+          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+            <div className="relative overflow-hidden rounded-[24px] bg-[#2563EB] px-6 py-10 text-white shadow-[0_18px_40px_-14px_rgba(37,99,235,0.45)] sm:px-12 sm:py-12">
+              <img
+                src="/marketing/cta_airplane_sky.webp"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left opacity-90"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#2563EB]/25 via-[#2563EB]/85 to-[#1D4ED8]" />
+
+              <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+                <div className="max-w-xl lg:ml-auto lg:mr-8">
+                  <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    Start Practicing Your Visa Interviews Today
+                  </h2>
+                  <p className="mt-2.5 text-sm leading-6 text-blue-100 sm:text-base">
+                    Build confidence, refine your answers, and prepare calmly for interview day.
+                  </p>
                 </div>
-              ))}
-            </div>
-
-            {/* Subtle Secondary Practice Option Row */}
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-white px-6 py-4 text-xs">
-              <div className="flex items-center gap-2 text-[#64748B]">
-                <Sparkles className="h-4 w-4 text-[#2563EB]" />
-                <span>
-                  Also preparing for a job or university admission panel alongside your visa?
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 font-semibold text-[#2563EB]">
-                <Link href="/job-interview" className="hover:underline">
-                  Job Interviews
-                </Link>
-                <span className="text-slate-300">&bull;</span>
-                <Link href="/academic-interview" className="hover:underline">
-                  Academic Panels
-                </Link>
-                <span className="text-slate-300">&bull;</span>
-                <Link href="/other-interviews" className="hover:underline">
-                  Custom Practice
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-10 rounded-3xl bg-[#2563EB] px-7 py-9 text-center text-white shadow-sm">
-              <h2 className="text-2xl font-extrabold">
-                Start Practicing Your Visa Interview Today
-              </h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-blue-100">
-                Sign in in seconds with a 6-digit Email verification code and claim 4 free
-                practice credits.
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#2563EB] transition hover:bg-blue-50"
+                  className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#2563EB] shadow-md transition hover:bg-blue-50"
                 >
-                  Start Free Now
+                  Get Started Free
                   <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/pricing"
-                  className="inline-flex items-center rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-                >
-                  Compare Plans
                 </Link>
               </div>
             </div>
@@ -725,7 +634,7 @@ export default async function VisaPrepHomePage() {
         </section>
       </main>
 
-      {/* 11. Footer */}
+      {/* 14. Full-Width Dark Navy Footer */}
       <SiteFooter />
     </div>
   );

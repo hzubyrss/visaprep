@@ -3,8 +3,14 @@
 :root {
   --vp-primary: #2563eb;
   --vp-primary-dark: #1d4ed8;
+  --vp-sky: #0ea5e9;
   --vp-navy: #0f172a;
+  --vp-footer-navy: #071d45;
   --vp-teal: #0d9488;
+  --vp-canvas: #f8fafc;
+  --vp-ice: #eff6ff;
+  --vp-border: #e2e8f0;
+  --vp-muted: #64748b;
   --background: #ffffff;
   --foreground: #0f172a;
 }
