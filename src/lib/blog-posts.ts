@@ -19,6 +19,8 @@ export interface BlogPost {
   category: "US Visas" | "UK & Canada Visas" | "Career Interviews" | "Academic";
   title: string;
   description: string;
+  featuredImage: string;
+  featuredImageAlt: string;
   publishedAt: string;
   updatedAt: string;
   readingMinutes: number;
@@ -30,6 +32,18 @@ export interface BlogPost {
   faqs: BlogFaq[];
 }
 
+export function formatBlogDate(isoDate: string): string {
+  const parts = isoDate.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(dt);
+}
+
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "us-b1-b2-visa-interview-questions-and-sample-answers",
@@ -37,6 +51,9 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "US B1/B2 Visitor Visa Interview Questions & How to Answer Concisely",
     description:
       "Prepare for U.S. B1/B2 tourist and business visa interviews with structured 2-to-3 sentence answers covering travel purpose, itinerary, funding clarity, and home ties.",
+    featuredImage: "/images/blog/us-b1-b2-visa-interview-prep.webp",
+    featuredImageAlt:
+      "Applicant practicing concise spoken answers for a U.S. B1/B2 visitor visa interview on a laptop in a quiet study space",
     publishedAt: "2026-12-08",
     updatedAt: "2026-12-10",
     readingMinutes: 6,
@@ -108,6 +125,9 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "US F-1 Student Visa Interview Guide: I-20, University Fit & Return Plans",
     description:
       "Learn how to articulate why you chose your U.S. university, how your tuition on Form I-20 is funded, and how your degree connects to career opportunities at home.",
+    featuredImage: "/images/blog/us-f1-student-visa-interview.webp",
+    featuredImageAlt:
+      "University applicant reviewing Form I-20 details and rehearsing spoken F-1 student visa answers out loud",
     publishedAt: "2026-12-08",
     updatedAt: "2026-12-10",
     readingMinutes: 6,
@@ -165,9 +185,12 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "UK Student Route Credibility Interview Guide: What UKVI Checks",
     description:
       "Understand what UK Visas and Immigration (UKVI) evaluates during Student Route credibility interviews—including CAS verification, course knowledge, and maintenance funds.",
+    featuredImage: "/images/blog/uk-student-route-credibility.webp",
+    featuredImageAlt:
+      "Prospective UK university student practicing spoken UKVI credibility interview responses over a video-style microphone setup",
     publishedAt: "2026-12-09",
     updatedAt: "2026-12-10",
-    readingMinutes: 5,
+    readingMinutes: 6,
     ctaLabel: "Practice UK Visa Credibility Track",
     ctaHref: "/visa-interview/uk",
     officialSource: {
@@ -191,11 +214,24 @@ export const BLOG_POSTS: BlogPost[] = [
           "Verify exact tuition balance already paid and remaining fees shown on your CAS.",
           "Explain any study gaps or field changes honestly and logically.",
         ],
+        examplePair: {
+          vague:
+            "I want to study MSc Management in London because UK degrees are respected worldwide and I heard the campus is good.",
+          strong:
+            "I am enrolling in the one-year MSc Supply Chain Management at Leeds after three years in logistics operations. I chose this program for its Quantitative Operations and Global Procurement modules, and my first-year £19,500 tuition deposit is partially paid with family savings held in our designated account.",
+          whyItWorks:
+            "Connects prior work history to named modules on the degree syllabus while stating concrete CAS tuition figures clearly.",
+        },
       },
       {
         heading: "UK Standard Visitor Interviews & Return Ties",
         paragraphs: [
-          "For Standard Visitor applicants asked clarifying questions, focus on travel dates, exact UK itinerary, where you will stay, who funds flights and daily living costs, and employment/family commitments bringing you home.",
+          "For Standard Visitor applicants asked clarifying questions, focus on travel dates, exact UK itinerary, where you will stay, who funds flights and daily living costs, and employment or family commitments bringing you home.",
+          "State total trip expenditure in relation to your regular monthly income rather than offering vague assurances about family support.",
+        ],
+        bullets: [
+          "Carry hotel reservations or host invitation details consistent with your online form.",
+          "Give direct return-to-work or academic term resumption dates at your home institution.",
         ],
       },
     ],
@@ -203,6 +239,10 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         q: "Are UK Student Route interviews always live in person?",
         a: "Many UKVI credibility interviews take place over remote video or audio call via an official appointment center or caseworker workflow, making clear spoken mic practice especially valuable.",
+      },
+      {
+        q: "What if an interviewer asks me why I picked the UK over Canada or the U.S.?",
+        a: "Focus concisely on practical academic differences—such as one-year taught master's duration, specific accredited syllabus modules, or alignment with your prior degree—without reciting marketing slogans.",
       },
     ],
   },
@@ -212,9 +252,12 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Canada Study Permit & Visitor Visa (TRV) Interview Readiness Checklist",
     description:
       "Prepare for IRCC clarification interviews and CBSA Port-of-Entry border questions with aligned study plans, Letter of Acceptance details, and proof-of-funds clarity.",
+    featuredImage: "/images/blog/canada-study-permit-trv-interview.webp",
+    featuredImageAlt:
+      "Applicant rehearsing Canada Study Permit and CBSA Port-of-Entry spoken interview questions cleanly from a calm study desk",
     publishedAt: "2026-12-09",
     updatedAt: "2026-12-10",
-    readingMinutes: 5,
+    readingMinutes: 6,
     ctaLabel: "Practice Canada Visa Interview",
     ctaHref: "/visa-interview/canada",
     officialSource: {
@@ -231,11 +274,29 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "IRCC Eligibility Interviews & Border Arrival Screening",
         paragraphs: [
           "Although many Canadian Study Permit and Temporary Resident Visa (TRV) applications are assessed on written documentation, IRCC officers may schedule an interview when study progression or ties require clarification—and every traveler speaks live with CBSA officers at the Canadian Port of Entry.",
-          "Practicing your explanation aloud ensures your dates, DLI institution name, accommodation address, and return plans stay crisp without hesitation.",
+          "Practicing your explanation aloud ensures your dates, Designated Learning Institution (DLI) name, accommodation address, and return plans stay crisp without hesitation.",
         ],
         bullets: [
           "Be ready to summarize your program at your Designated Learning Institution (DLI) in two sentences.",
-          "Know first-year tuition paid, living expense funding, and return airfare/home employment details.",
+          "Know first-year tuition paid, living expense funding, and return airfare or home employment details.",
+        ],
+        examplePair: {
+          vague:
+            "I am landing in Toronto to study college for two years and my cousin has a house near campus.",
+          strong:
+            "I am beginning a two-year Post-Graduate Diploma in Data Analytics at Humber Polytechnic this September. My first-year tuition receipt is paid, I hold GIC living funds alongside family bank support, and I have confirmed student housing three kilometers from campus.",
+          whyItWorks:
+            "Presents the exact DLI name, program length, verified tuition/living funds, and accommodation logistics expected at CBSA inspection.",
+        },
+      },
+      {
+        heading: "Connecting Academic Progression to Career Outcomes Home",
+        paragraphs: [
+          "When study plans follow an unrelated undergraduate degree or several years of employment, explain the logical bridge clearly in spoken English so it aligns with your written Study Plan.",
+        ],
+        bullets: [
+          "Explain how the diploma or master's fills a concrete technical skill gap required by employers in your home country.",
+          "Keep post-study plans consistent with realistic industry roles rather than broad statements.",
         ],
       },
     ],
@@ -243,6 +304,10 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         q: "Does VisaPrep help with Canadian border arrival questions too?",
         a: "Yes. Our Canada practice scenarios cover both Study Permit / TRV eligibility discussions and concise Port-of-Entry arrival screening prompts.",
+      },
+      {
+        q: "Should my spoken summary match my submitted Statement of Purpose (SOP)?",
+        a: "Yes. Keep dates, sponsor names, tuition figures, and career goals fully aligned with your written IRCC submission so nothing sounds contradictory.",
       },
     ],
   },
@@ -252,6 +317,9 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "How to Structure Clear STAR Method Answers Without Sounding Scripted",
     description:
       "Master behavioral and technical follow-up questions across Software Engineering, Nursing, Finance, and Marketing using focused Situation-Task-Action-Result storytelling.",
+    featuredImage: "/images/blog/star-method-job-interview.webp",
+    featuredImageAlt:
+      "Working professional practicing structured STAR method job interview answers in front of a laptop camera",
     publishedAt: "2026-12-07",
     updatedAt: "2026-12-10",
     readingMinutes: 6,
@@ -278,11 +346,27 @@ export const BLOG_POSTS: BlogPost[] = [
             "Quantifies the initial bottleneck, clarifies personal technical ownership, and closes with verifiable metrics.",
         },
       },
+      {
+        heading: "Preparing for Trade-Off & Cross-Functional Follow-Ups",
+        paragraphs: [
+          "Expect hiring managers to dig deeper once your STAR summary ends—especially around alternative options you rejected, stakeholder pushback, or mistakes you corrected afterward.",
+          "Keep a crisp one-sentence reflection ready on what you would measure or simplify earlier next time.",
+        ],
+        bullets: [
+          "Anchor technical answers around concrete latency, accuracy, compliance, or cost metrics.",
+          "For Nursing and Healthcare roles, emphasize patient safety protocols and interdisciplinary escalation.",
+          "For Finance and Marketing panels, cite reconciliation accuracy, margin impact, or attribution clarity.",
+        ],
+      },
     ],
     faqs: [
       {
         q: "Can I practice using a real job posting I want to apply for?",
         a: "Yes. VisaPrep includes a Custom Interview Builder where you paste your target role title, seniority, and job description to practice tailored behavioral and technical voice questions.",
+      },
+      {
+        q: "How many STAR stories should I prepare before an interview loop?",
+        a: "Prepare four to five versatile core stories covering problem solving, cross-team conflict, a missed deadline or error, and measurable delivery so you can adapt naturally to varied behavioral prompts.",
       },
     ],
   },
@@ -292,9 +376,12 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Preparing for University Admissions & Scholarship Panel Interviews",
     description:
       "Communicate academic motivation, research curiosity, community leadership, and long-term impact clearly in undergraduate, graduate, and fellowship panels.",
+    featuredImage: "/images/blog/university-admissions-scholarship-panel.webp",
+    featuredImageAlt:
+      "Graduate applicant practicing university admissions and scholarship panel answers aloud in a quiet library setting",
     publishedAt: "2026-12-09",
     updatedAt: "2026-12-10",
-    readingMinutes: 5,
+    readingMinutes: 6,
     ctaLabel: "Practice Academic & Panel Tracks",
     ctaHref: "/academic-interview",
     keyTakeaways: [
@@ -312,12 +399,34 @@ export const BLOG_POSTS: BlogPost[] = [
           "Avoid vague statements like 'I want to help society'—describe the specific problem domain and skillset you plan to build.",
           "Practice pausing briefly to structure answers into 2–3 clear points under conversational pressure.",
         ],
+        examplePair: {
+          vague:
+            "I want a Chevening-style leadership scholarship because I love sustainability and want to make a positive difference.",
+          strong:
+            "Over two years auditing municipal water pumping energy at our utility, I saw aging sensors waste 18% peak electricity. I am applying for the MSc Energy Systems track to master smart-grid telemetry modeling and scale low-cost diagnostics across provincial water boards at home.",
+          whyItWorks:
+            "Combines hands-on problem evidence with a concrete technical skillset from the target degree and clear local impact.",
+        },
+      },
+      {
+        heading: "Handling Unexpected Academic Ethics & Analytical Prompts",
+        paragraphs: [
+          "Many graduate and scholarship interviews pose hypothetical dilemmas—for example, how you balance conflicting research findings or limited civic budgets. Acknowledge trade-offs plainly before stating your reasoned view.",
+        ],
+        bullets: [
+          "Ask a brief clarifying question if a panel scenario intentionally omits constraints.",
+          "Keep two thoughtful questions ready about research seminars, fieldwork cohorts, or interdisciplinary labs.",
+        ],
       },
     ],
     faqs: [
       {
         q: "What academic scenarios can I simulate on VisaPrep?",
         a: "You can rehearse university admissions interviews, scholarship panels, F-1/Student Route credibility interviews, and graduate thesis methodology Q&A.",
+      },
+      {
+        q: "Does academic practice cover both graduate and undergraduate admissions?",
+        a: "Yes. You can configure degree level, target university track, and interviewer questioning style inside the Academic & Custom setup.",
       },
     ],
   },

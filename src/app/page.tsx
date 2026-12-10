@@ -337,7 +337,7 @@ export default async function VisaPrepHomePage() {
           </div>
 
           {/* 3. Key Benefits / Feature Cards */}
-          <div id="features" className="mx-auto mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div id="features" className="mx-auto mt-14 max-w-7xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {FEATURE_CARDS.map((f) => {
                 const Icon = f.icon;
@@ -486,7 +486,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 6. Demo / Sample Practice Section */}
-        <section id="watch-demos" className="border-t border-[#E2E8F0] bg-white py-20">
+        <section className="border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <InteractiveInterviewDemo showVideos />
           </div>
@@ -619,7 +619,7 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 9. Pricing Preview */}
-        <section id="pricing" className="border-t border-[#E2E8F0] bg-white py-20">
+        <section id="pricing" className="scroll-mt-24 border-t border-[#E2E8F0] bg-white py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <div className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">

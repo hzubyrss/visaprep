@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, ExternalLink, ShieldAlert } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { BLOG_POSTS, getBlogPost } from "@/lib/blog-posts";
+import { BLOG_POSTS, formatBlogDate, getBlogPost } from "@/lib/blog-posts";
 import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -31,6 +31,14 @@ export async function generateMetadata({
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
       url: `${SITE_URL}/blog/${post.slug}`,
+      images: [
+        {
+          url: `${SITE_URL}${post.featuredImage}`,
+          width: 1280,
+          height: 720,
+          alt: post.featuredImageAlt,
+        },
+      ],
     },
   };
 }
@@ -51,6 +59,7 @@ export default async function BlogArticlePage({
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
+    image: [`${SITE_URL}${post.featuredImage}`],
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     author: {
@@ -130,7 +139,7 @@ export default async function BlogArticlePage({
             </span>
             <span className="text-slate-400">&bull;</span>
             <span className="text-slate-500">
-              Updated <time dateTime={post.updatedAt}>{post.updatedAt}</time>
+              Updated <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt)}</time>
             </span>
           </div>
 
@@ -138,6 +147,16 @@ export default async function BlogArticlePage({
             {post.title}
           </h1>
           <p className="mt-3 text-base leading-7 text-slate-600">{post.description}</p>
+
+          <figure className="mt-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+            <img
+              src={post.featuredImage}
+              alt={post.featuredImageAlt}
+              width={1280}
+              height={720}
+              className="aspect-video w-full object-cover"
+            />
+          </figure>
         </header>
 
         <section className="mt-8 rounded-2xl border border-[#DBEAFE] bg-[#F8FAFC] p-6">

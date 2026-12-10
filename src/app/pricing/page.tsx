@@ -5,6 +5,7 @@ import { DynamicPricingCatalog } from "@/components/DynamicPricingCatalog";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVisaPlans } from "@/lib/plans";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -13,6 +14,38 @@ export const metadata: Metadata = {
   description:
     "Transparent VisaPrep visa interview preparation pricing synced live from our catalog: start free with 4 credits, or upgrade to Pro or Premium anytime.",
   alternates: { canonical: "/pricing" },
+};
+
+const PRICING_BREADCRUMB_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+    { "@type": "ListItem", position: 2, name: "Pricing", item: `${SITE_URL}/pricing` },
+  ],
+};
+
+const PRICING_FAQ_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How do VisaPrep practice credits work?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Every new account starts with 4 complimentary practice credits after Email OTP verification. Credits are shared across Web and Android, and any session that fails to connect before voice begins is automatically refunded.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Can I cancel a monthly Pro or Premium subscription anytime?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. You can manage or cancel recurring renewals directly from your dashboard billing page or opt for one-time top-up credit packs.",
+      },
+    },
+  ],
 };
 
 const COMPARISON_ROWS = [
@@ -59,6 +92,14 @@ export default async function PricingPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(PRICING_BREADCRUMB_SCHEMA) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(PRICING_FAQ_SCHEMA) }}
+      />
       <SiteHeader />
 
       <main id="main-content" className="flex-1">
@@ -107,7 +148,31 @@ export default async function PricingPage() {
                 Every plan includes realistic AI voice interviews, guided profile setup, and structured readiness feedback.
               </p>
             </div>
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Comparison Cards (prevents horizontal clipping on 390px) */}
+            <div className="divide-y divide-[#E2E8F0] sm:hidden">
+              {COMPARISON_ROWS.map((row) => (
+                <div key={row.feature} className="space-y-2.5 px-5 py-4">
+                  <div className="text-sm font-semibold text-[#0F172A]">{row.feature}</div>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="rounded-xl bg-[#F8FAFC] p-2.5">
+                      <div className="text-[10px] font-bold uppercase text-[#64748B]">Free</div>
+                      <div className="mt-0.5 font-medium text-slate-700">{row.free}</div>
+                    </div>
+                    <div className="rounded-xl bg-[#EFF6FF] p-2.5">
+                      <div className="text-[10px] font-bold uppercase text-[#2563EB]">Pro</div>
+                      <div className="mt-0.5 font-semibold text-[#1D4ED8]">{row.pro}</div>
+                    </div>
+                    <div className="rounded-xl bg-[#F8FAFC] p-2.5">
+                      <div className="text-[10px] font-bold uppercase text-[#0F172A]">Premium</div>
+                      <div className="mt-0.5 font-semibold text-[#0F172A]">{row.premium}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop & Tablet Comparison Table */}
+            <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold uppercase tracking-wide text-[#64748B]">

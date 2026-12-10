@@ -243,36 +243,6 @@ export function InteractiveInterviewDemo({ showVideos = true }: { showVideos?: b
 
   return (
     <div className="space-y-16">
-      {/* Choose -> Practice -> Improve 3-Step Strip */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          {
-            step: "01",
-            title: "Choose",
-            desc: "Select Visa (US B1/B2, F-1, UK, Canada), Job Interview, or Academic Panel with tap setup.",
-            tone: "border-[#1E3A8A]/20 bg-blue-50/40 text-[#1E3A8A]",
-          },
-          {
-            step: "02",
-            title: "Practice",
-            desc: "Converse naturally by voice with Marcus, Maya, Daniel, or Elena at realistic pacing.",
-            tone: "border-[#0F766E]/20 bg-teal-50/40 text-[#0F766E]",
-          },
-          {
-            step: "03",
-            title: "Improve",
-            desc: "Review rubric scores, suggested improvements, and repeat weak questions as often as needed.",
-            tone: "border-slate-200 bg-[#F8FAFC] text-[#0F172A]",
-          },
-        ].map((s) => (
-          <div key={s.step} className={`rounded-2xl border p-5 ${s.tone}`}>
-            <div className="text-xs font-extrabold uppercase tracking-wider">Step {s.step}</div>
-            <div className="mt-1 text-lg font-bold text-[#0F172A]">{s.title}</div>
-            <p className="mt-1 text-xs leading-5 text-slate-600">{s.desc}</p>
-          </div>
-        ))}
-      </div>
-
       {/* Recorded Simulation Walkthrough Videos */}
       {showVideos && (
         <section id="watch-demos" className="scroll-mt-24">

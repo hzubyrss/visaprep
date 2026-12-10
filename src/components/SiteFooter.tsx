@@ -45,7 +45,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2.5 text-sm text-[#64748B]">
               <li><Link href="/job-interview" className="hover:text-[#2563EB]">Job Interview Tracks</Link></li>
               <li><Link href="/academic-interview" className="hover:text-[#2563EB]">Academic &amp; University</Link></li>
-              <li><Link href="/other-interviews" className="hover:text-[#2563EB]">General &amp; Custom Panels</Link></li>
+              <li><Link href="/other-interviews" className="hover:text-[#2563EB]">Custom AI Interview Studio</Link></li>
               <li><Link href="/blog" className="hover:text-[#2563EB]">VisaPrep Blog</Link></li>
               <li><Link href="/guides" className="hover:text-[#2563EB]">Preparation Guides</Link></li>
             </ul>

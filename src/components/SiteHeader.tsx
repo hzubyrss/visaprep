@@ -62,9 +62,19 @@ const RESOURCES_ITEMS: NavDropdownItem[] = [
     desc: "Practical consular tips, funding & F-1 guides",
   },
   {
+    href: "/guides",
+    label: "Preparation Guides",
+    desc: "Step-by-step checklists for visa, job & panel interviews",
+  },
+  {
     href: "/faqs",
     label: "FAQs",
     desc: "Answers on credits, privacy & Email OTP sign-in",
+  },
+  {
+    href: "/contact",
+    label: "Contact & Support",
+    desc: "Get help with credits, accounts & partnerships",
   },
   {
     href: "/downloads",
@@ -91,7 +101,9 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const isPricing = pathname === "/pricing";
   const isResourceActive =
     pathname === "/how-it-works" ||
+    pathname === "/guides" ||
     pathname === "/faqs" ||
+    pathname === "/contact" ||
     pathname === "/demo" ||
     pathname === "/downloads" ||
     pathname === "/blog" ||

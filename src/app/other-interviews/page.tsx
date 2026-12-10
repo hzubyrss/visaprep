@@ -7,24 +7,24 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "General & Custom AI Voice Interview Panels",
+  title: "Custom AI Interview Studio — Tailored Role & Scenario Practice",
   description:
-    "Practice general communication evaluations, relocation screenings, media/stakeholder briefings, executive presentations, or build your own custom interview panel on VisaPrep.",
+    "Create custom voice interview simulations from any job description, scholarship brief, executive presentation, or relocation panel on VisaPrep.",
   alternates: { canonical: "/other-interviews" },
 };
 
-const GENERAL_PANELS = [
+const CUSTOM_PANELS = [
   {
-    title: "General Communication & Confidence Practice",
-    desc: "Open-ended voice interviews evaluating structured speaking, clarity under follow-ups, and calm pacing.",
-    href: "/dashboard/start?category=general",
-    cta: "Launch General Practice",
-  },
-  {
-    title: "Custom Scenario & Prompt Builder",
-    desc: "Define any panel role, audience seniority, topic rubric, or pasted brief and practice immediately.",
+    title: "Custom Scenario & Job Brief Builder",
+    desc: "Paste any target role title, interviewer persona, seniority level, or interview brief and start a realistic adaptive voice simulation.",
     href: "/dashboard/custom",
     cta: "Open Custom Builder",
+  },
+  {
+    title: "Relocation, Executive & Stakeholder Panels",
+    desc: "Configure tailored rubrics for board updates, grant committees, client discovery calls, or relocation screenings with full transcript review.",
+    href: "/dashboard/custom",
+    cta: "Configure Panel Track",
   },
 ];
 
@@ -71,12 +71,12 @@ const BREADCRUMB_SCHEMA = {
   "@type": "BreadcrumbList",
   itemListElement: [
     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "General & Custom Panels",
-      item: `${SITE_URL}/other-interviews`,
-    },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Custom AI Interview Studio",
+        item: `${SITE_URL}/other-interviews`,
+      },
   ],
 };
 
@@ -105,21 +105,21 @@ export default function OtherInterviewsPage() {
 
       <main id="main-content" className="flex-1">
         <PageHeroBanner
-          breadcrumbs={[{ label: "Home", href: "/" }, { label: "General & Custom Panels" }]}
-          badge="General & Bespoke Voice Panels"
-          title="General & Custom AI Voice Interviews"
-          description="Beyond embassy visas and structured career tracks, VisaPrep supports general speaking assessments, relocation briefings, client discovery rehearsals, and fully customized interview scenarios."
+          breadcrumbs={[{ label: "Home", href: "/" }, { label: "Custom Studio" }]}
+          badge="Bespoke Voice Scenarios"
+          title="Custom AI Interview Studio"
+          description="Beyond dedicated visa, career, and university tracks, VisaPrep lets you paste any role brief, interviewer persona, or scenario outline to practice adaptive voice interviews on demand."
           primaryCta={{ label: "Open Custom Builder", href: "/dashboard/custom" }}
-          secondaryCta={{ label: "General Speaking Track", href: "/dashboard/start?category=general" }}
+          secondaryCta={{ label: "Browse Visa Tracks", href: "/visa-interview" }}
           imageSrc="/hero/practice-canada-visa.jpg"
-          imageAlt="Applicant preparing custom communication scenario out loud on laptop"
+          imageAlt="Applicant preparing custom interview scenario out loud on laptop"
           imageBadge="Custom Scenario Mode"
-          highlights={["Any Topic or Brief", "Configurable Persona", "11 Verified Languages"]}
+          highlights={["Any Brief or Role", "Configurable Persona", "11 Verified Languages"]}
         />
 
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2">
-            {GENERAL_PANELS.map((p) => (
+            {CUSTOM_PANELS.map((p) => (
               <div
                 key={p.title}
                 className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] p-7 transition hover:border-[#2563EB]/35 hover:shadow-sm"

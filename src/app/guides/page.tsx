@@ -71,27 +71,45 @@ export default function GuidesPage() {
             {BLOG_POSTS.map((post) => (
               <article
                 key={post.slug}
-                className="flex flex-col justify-between rounded-3xl border border-[#E2E8F0] bg-white p-6 transition hover:border-[#2563EB]/35 hover:shadow-md"
+                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white transition hover:border-[#2563EB]/35 hover:shadow-md"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="rounded-full bg-[#EFF6FF] px-2.5 py-1 font-semibold text-[#1E3A8A]">
-                      {post.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-slate-500">
-                      <Clock className="h-3.5 w-3.5" />
-                      {post.readingMinutes} min read
-                    </span>
+                  <Link href={`/blog/${post.slug}`} className="block overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                    <img
+                      src={post.featuredImage}
+                      alt={post.featuredImageAlt}
+                      width={1280}
+                      height={720}
+                      loading="lazy"
+                      className="aspect-video w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                    />
+                  </Link>
+                  <div className="p-6 pb-0">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-1 font-semibold text-[#1E3A8A]">
+                        {post.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-slate-500">
+                        <Clock className="h-3.5 w-3.5" />
+                        {post.readingMinutes} min read
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-lg font-bold text-[#0F172A]">
+                      <Link href={`/blog/${post.slug}`} className="hover:text-[#2563EB]">
+                        {post.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{post.description}</p>
                   </div>
-                  <h3 className="mt-3 text-lg font-bold text-[#0F172A]">{post.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{post.description}</p>
                 </div>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#2563EB] hover:underline"
-                >
-                  Read full guide <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="px-6 pt-4 pb-6">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-[#2563EB] hover:underline"
+                  >
+                    Read full guide <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </article>
             ))}
           </div>

@@ -101,12 +101,12 @@ export function DemoClient() {
             </Link>
 
             <Link
-              href={linkFor("/dashboard/start?category=general")}
+              href={linkFor("/dashboard/custom")}
               className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
             >
               <span className="inline-flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-slate-700" />
-                General Interviews
+                Custom Studio
               </span>
               <ArrowRight className="h-4 w-4 text-slate-400" />
             </Link>

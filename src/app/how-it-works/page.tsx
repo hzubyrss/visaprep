@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { PageHeroBanner } from "@/components/PageHeroBanner";
+import { PlatformPreviewGallery } from "@/components/PlatformPreviewGallery";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SITE_URL } from "@/lib/site";
@@ -18,22 +19,16 @@ const STEPS = [
     num: "01",
     title: "Select Your Track & Complete Your Profile",
     desc: "Choose Visa Interview Preparation (US B1/B2, US F-1, UK, Canada, Schengen) or Job Interview Preparation across 10 career fields — or paste any custom job description. Complete a concise preparation questionnaire encrypted at rest.",
-    img: "/media/screenshots/visaprep-setup.webp",
-    alt: "VisaPrep 6-step interview setup wizard screen",
   },
   {
     num: "02",
     title: "Converse Naturally with Adaptive AI Voice",
     desc: "Test your microphone and speakers, pick difficulty and duration, and speak naturally over low-latency bidirectional audio. The AI listens, cross-checks your profile, handles natural interruption, and asks relevant follow-ups.",
-    img: "/media/screenshots/visaprep-interview-room.webp",
-    alt: "VisaPrep live AI voice interview room",
   },
   {
     num: "03",
     title: "Review Evidence-Backed Readiness Reports",
     desc: "Receive a structured report tailored to your category rubric: dimension breakdown scores, strengths, weak-answer flags citing your spoken reply, upgraded example phrasing, and one-click retry drills.",
-    img: "/media/screenshots/visaprep-report.webp",
-    alt: "VisaPrep structured readiness assessment report",
   },
 ];
 
@@ -88,35 +83,35 @@ export default function HowItWorksPage() {
           description="Built around one universal live voice engine with strict privacy guardrails, country-first questionnaires, and transparent category-specific rubrics across web and Android."
           primaryCta={{ label: "Start Free Practice", href: "/register" }}
           secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-          imageSrc="/media/screenshots/visaprep-interview-room.webp"
-          imageAlt="Live VisaPrep voice interview interface with AI interviewer and mic check"
-          imageBadge="Real Working Platform UI"
+          imageSrc="/hero/practice-uk-visa.jpg"
+          imageAlt="Applicant rehearsing realistic consular interview questions on laptop"
+          imageBadge="3-Step Voice Workflow"
           highlights={["4 Free Starter Credits", "Encrypted at Rest", "11 Verified Languages"]}
         />
 
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid gap-8 lg:grid-cols-3">
+          <div className="grid gap-6 lg:grid-cols-3">
             {STEPS.map((s) => (
               <div
                 key={s.num}
-                className="flex flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-2xs"
+                className="flex flex-col rounded-3xl border border-[#E2E8F0] bg-white p-7 shadow-2xs"
               >
-                <div className="border-b border-slate-100 bg-slate-50">
-                  <img
-                    src={s.img}
-                    alt={s.alt}
-                    className="aspect-[16/10] w-full object-cover object-top"
-                  />
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF6FF] text-sm font-extrabold text-[#2563EB]">
+                  {s.num}
                 </div>
-                <div className="p-6">
-                  <div className="text-xs font-extrabold tracking-wider text-[#2563EB]">
-                    STEP {s.num}
-                  </div>
-                  <h2 className="mt-1.5 text-lg font-bold text-[#0F172A]">{s.title}</h2>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{s.desc}</p>
-                </div>
+                <h2 className="mt-4 text-lg font-bold text-[#0F172A]">{s.title}</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{s.desc}</p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-10">
+            <div className="mb-2 text-center">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#0D9488]">
+                Click Any Screen to Inspect Full Resolution
+              </div>
+            </div>
+            <PlatformPreviewGallery />
           </div>
 
           <div className="mt-12 rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-8">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Check, Globe, Loader2, RefreshCw } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 
 export interface CatalogPlan {
   id: number;
@@ -52,6 +53,7 @@ export function DynamicPricingCatalog({
   initialPlans = [],
   showPacks = true,
 }: DynamicPricingCatalogProps) {
+  const { user } = useAuth();
   const [visaPlans, setVisaPlans] = useState<CatalogPlan[]>(initialPlans);
   const [loading, setLoading] = useState(initialPlans.length === 0);
   const [error, setError] = useState<string | null>(null);
@@ -144,21 +146,30 @@ export function DynamicPricingCatalog({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
               <Globe className="h-3.5 w-3.5 text-[#2563EB]" />
-              Live Packages from Admin Catalog
+              Flexible Practice Packages
             </div>
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
               VisaPrep Plans &amp; Interview Credits
             </h2>
             <p className="mt-1.5 text-sm text-slate-600">
-              Synchronized across Web and Android mobile with automatic credit protection.
+              Synchronized across Web and Android mobile with automatic failed-connection credit refunds.
             </p>
           </div>
-          <Link
-            href="/dashboard/billing"
-            className="text-xs font-semibold text-[#0D9488] hover:underline"
-          >
-            Manage billing in Dashboard &rarr;
-          </Link>
+          {user ? (
+            <Link
+              href="/dashboard/billing"
+              className="text-xs font-semibold text-[#0D9488] hover:underline"
+            >
+              Manage billing in Dashboard &rarr;
+            </Link>
+          ) : (
+            <Link
+              href="/login?next=/dashboard/billing"
+              className="text-xs font-semibold text-[#0D9488] hover:underline"
+            >
+              Existing member? Sign in &rarr;
+            </Link>
+          )}
         </div>
 
         {subscriptions.length === 0 ? (
@@ -214,8 +225,12 @@ export function DynamicPricingCatalog({
                 <Link
                   href={
                     plan.price_cents <= 0
-                      ? "/register"
-                      : `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}`
+                      ? user
+                        ? "/dashboard/start"
+                        : "/register"
+                      : user
+                      ? `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}`
+                      : `/register?next=${encodeURIComponent(`/dashboard/billing?plan=${plan.slug}`)}`
                   }
                   className={`mt-8 block rounded-full px-4 py-3 text-center text-sm font-bold transition ${
                     plan.is_featured
@@ -262,7 +277,11 @@ export function DynamicPricingCatalog({
                   )}
                 </div>
                 <Link
-                  href={`/dashboard/billing?plan=${encodeURIComponent(p.slug)}`}
+                  href={
+                    user
+                      ? `/dashboard/billing?plan=${encodeURIComponent(p.slug)}`
+                      : `/register?next=${encodeURIComponent(`/dashboard/billing?plan=${p.slug}`)}`
+                  }
                   className="mt-5 block rounded-full border border-[#CBD5E1] px-4 py-2.5 text-center text-sm font-semibold text-[#0F172A] hover:bg-slate-50"
                 >
                   Select {p.billing_interval === "one_time" ? "Credit Pack" : "Plan"}
