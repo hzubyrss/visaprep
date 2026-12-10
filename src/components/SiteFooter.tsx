@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUp, Globe } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+import { CurrencyDropdown } from "@/components/CurrencyDropdown";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
-import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
 import { SITE_DOMAIN, SUPPORT_EMAIL } from "@/lib/site";
 
 export function SiteFooter() {
-  const { currency, setCurrency } = useCurrency();
-
   const scrollToTop = () => {
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -107,23 +105,7 @@ export function SiteFooter() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
-                <Globe className="h-3.5 w-3.5 text-sky-300" />
-                <label htmlFor="footer-currency-select" className="sr-only">
-                  Currency selector
-                </label>
-                <select
-                  id="footer-currency-select"
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                  aria-label="Footer currency selector"
-                  className="cursor-pointer bg-transparent text-xs font-bold text-white focus:outline-none"
-                >
-                  <option value="USD" className="text-slate-900">USD ($)</option>
-                  <option value="PKR" className="text-slate-900">PKR (₨ est.)</option>
-                  <option value="INR" className="text-slate-900">INR (₹ est.)</option>
-                </select>
-              </div>
+              <CurrencyDropdown variant="footer" />
 
               <button
                 type="button"

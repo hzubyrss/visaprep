@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, Globe, Menu, ShieldCheck, X } from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
+import { CURRENCY_META, CurrencyDropdown } from "@/components/CurrencyDropdown";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
-import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
+import { useCurrency } from "@/lib/currency-context";
 
 interface NavDropdownItem {
   href: string;
@@ -85,12 +86,6 @@ const RESOURCES_ITEMS: NavDropdownItem[] = [
   },
 ];
 
-const CURRENCY_OPTIONS: { code: SupportedCurrency; label: string; flag: "us" | "pk" | "in" }[] = [
-  { code: "USD", label: "USD ($)", flag: "us" },
-  { code: "PKR", label: "PKR (₨)", flag: "pk" },
-  { code: "INR", label: "INR (₹)", flag: "in" },
-];
-
 export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -117,8 +112,6 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
     pathname === "/downloads" ||
     pathname === "/blog" ||
     pathname?.startsWith("/blog/");
-
-  const activeCurrencyObj = CURRENCY_OPTIONS.find((c) => c.code === currency) ?? CURRENCY_OPTIONS[0];
 
   return (
     <div
@@ -230,25 +223,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
           {/* Desktop Currency Pill & Auth Pill Buttons */}
           <div className="hidden items-center gap-2.5 lg:flex">
-            <div className="relative inline-flex h-10 items-center rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#BFDBFE]">
-              <CountryFlag country={activeCurrencyObj.flag} className="mr-1.5 h-3.5 w-5" />
-              <label htmlFor="header-currency-select" className="sr-only">
-                Display Currency
-              </label>
-              <select
-                id="header-currency-select"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                aria-label="Display currency"
-                className="cursor-pointer bg-transparent pr-1 text-xs font-bold text-[#0F172A] focus:outline-none"
-              >
-                {CURRENCY_OPTIONS.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.code}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CurrencyDropdown variant="header" />
 
             <Link
               href="/login"
@@ -352,18 +327,19 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                   Display Currency
                 </span>
                 <div className="inline-flex rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
-                  {CURRENCY_OPTIONS.map((opt) => (
+                  {CURRENCY_META.map((opt) => (
                     <button
                       key={opt.code}
                       type="button"
                       onClick={() => setCurrency(opt.code)}
-                      className={`min-h-[36px] rounded-full px-3 text-xs font-bold transition ${
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
                         currency === opt.code
                           ? "bg-[#2563EB] text-white"
                           : "text-slate-600 hover:text-[#0F172A]"
                       }`}
                     >
-                      {opt.code}
+                      <CountryFlag country={opt.flag} circular className="h-3.5 w-3.5" />
+                      <span>{opt.code}</span>
                     </button>
                   ))}
                 </div>

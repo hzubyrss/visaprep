@@ -40,25 +40,25 @@ export const metadata: Metadata = {
 const TRUST_CAPABILITIES = [
   {
     icon: ShieldCheck,
-    accent: "text-[#2563EB] bg-[#EFF6FF]",
+    accent: "bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_8px_18px_-4px_rgba(37,99,235,0.45)]",
     title: "Visa-Focused Practice",
     subtitle: "US, Canada, UK & Schengen",
   },
   {
     icon: BarChart3,
-    accent: "text-[#0D9488] bg-[#F0FDFA]",
+    accent: "bg-gradient-to-br from-[#0EA5E9] to-[#0284C7] text-white shadow-[0_8px_18px_-4px_rgba(14,165,233,0.4)]",
     title: "Instant Feedback",
     subtitle: "Consistency, Clarity & Ties",
   },
   {
     icon: Languages,
-    accent: "text-[#1D4ED8] bg-[#EFF6FF]",
+    accent: "bg-gradient-to-br from-[#0D9488] to-[#0F766E] text-white shadow-[0_8px_18px_-4px_rgba(13,148,136,0.4)]",
     title: "11 Voice Languages",
     subtitle: "English, Urdu, Hindi & more",
   },
   {
     icon: Sparkles,
-    accent: "text-[#0D9488] bg-[#F0FDFA]",
+    accent: "bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow-[0_8px_18px_-4px_rgba(37,99,235,0.45)]",
     title: "Free Starter Credits",
     subtitle: "Included via Email OTP",
   },
@@ -258,21 +258,23 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 3. Unified Elevated Metric & Capability Strip Overlapping Hero Bottom */}
-        <section className="relative z-10 -mt-7 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-[1200px] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_14px_36px_-12px_rgba(15,23,42,0.1)]">
-            <div className="grid grid-cols-1 divide-y divide-[#E2E8F0] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <section className="relative z-10 -mt-8 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1220px] overflow-hidden rounded-[22px] border border-[#DBEAFE] bg-gradient-to-r from-[#F8FBFF] via-white to-[#F4F9FF] shadow-[0_18px_44px_-12px_rgba(37,99,235,0.16)]">
+            <div className="grid grid-cols-1 divide-y divide-[#DBEAFE]/70 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
               {TRUST_CAPABILITIES.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="flex items-center gap-4 px-6 py-5">
+                  <div key={item.title} className="flex items-center gap-3.5 px-5 py-4 lg:px-6">
                     <span
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${item.accent}`}
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.accent}`}
                     >
                       <Icon className="h-5 w-5" />
                     </span>
-                    <div>
-                      <div className="text-sm font-extrabold text-[#0F172A]">{item.title}</div>
-                      <div className="mt-0.5 text-xs font-medium text-[#64748B]">{item.subtitle}</div>
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-extrabold leading-tight tracking-tight text-[#0F172A]">
+                        {item.title}
+                      </div>
+                      <div className="mt-1 text-xs font-medium text-[#64748B]">{item.subtitle}</div>
                     </div>
                   </div>
                 );
@@ -282,17 +284,18 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 4. Visa Destination Section: 2-Column Intro + Skyline + 5 Destination Cards */}
-        <section className="bg-white pt-20 pb-24 lg:pt-24 lg:pb-28">
+        <section className="bg-white pt-10 pb-14 lg:pt-12 lg:pb-16">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-            <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="grid items-center gap-6 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3.5 py-1 text-xs font-bold text-[#1D4ED8]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DBEAFE] bg-[#EFF6FF] px-3.5 py-1 text-xs font-bold text-[#1D4ED8]">
                   Visa Interview Preparation for Your Goals
                 </span>
-                <h2 className="mt-3.5 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[38px] sm:leading-[1.15]">
-                  Get Ready for the Visa Interview That Matters to You
+                <h2 className="mt-3.5 text-[26px] font-extrabold leading-[1.2] tracking-tight text-[#0F172A] sm:text-[30px] lg:text-[31px]">
+                  Get Ready for the Visa
+                  <br className="hidden lg:inline" /> Interview That Matters to You
                 </h2>
-                <p className="mt-3.5 text-base leading-7 text-[#64748B]">
+                <p className="mt-3 text-base leading-7 text-[#64748B]">
                   Choose your visa type and start practicing with realistic, country-specific
                   questions and AI feedback.
                 </p>
@@ -306,55 +309,55 @@ export default async function VisaPrepHomePage() {
                   width={1400}
                   height={440}
                   loading="lazy"
-                  className="w-full object-cover [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+                  className="w-full object-cover [mask-image:radial-gradient(ellipse_92%_90%_at_50%_55%,black_62%,transparent_100%)]"
                 />
               </div>
             </div>
 
             {/* 5 Destination Action Cards */}
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="mt-7 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
               {DESTINATION_CARDS.map((dest) => (
                 <Link
                   key={dest.name}
                   href={dest.href}
-                  className="group flex min-h-[74px] items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-4 shadow-[0_6px_18px_-8px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:shadow-md"
+                  className="group flex min-h-[72px] items-center justify-between gap-2.5 rounded-2xl border border-[#DCE8F8] bg-white px-4 py-3.5 shadow-[0_8px_22px_-8px_rgba(37,99,235,0.12)] transition hover:-translate-y-0.5 hover:border-[#2563EB]/60 hover:shadow-[0_12px_28px_-8px_rgba(37,99,235,0.2)]"
                 >
-                  <div className="flex items-center gap-3">
-                    <CountryFlag country={dest.flagCode} className="h-5 w-7 shrink-0 rounded-sm" />
-                    <div>
-                      <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB]">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <CountryFlag country={dest.flagCode} circular className="h-10 w-10" />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-extrabold text-[#0F172A] group-hover:text-[#2563EB]">
                         {dest.name}
                       </div>
-                      <div className="text-[11px] text-[#64748B]">{dest.sub}</div>
+                      <div className="truncate text-[11px] font-medium text-[#64748B]">{dest.sub}</div>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#2563EB]" />
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[#475569] transition group-hover:translate-x-0.5 group-hover:text-[#2563EB]" />
                 </Link>
               ))}
 
               <Link
                 href="/visa-interview"
-                className="group flex min-h-[74px] items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-4 shadow-[0_6px_18px_-8px_rgba(15,23,42,0.08)] transition hover:-translate-y-0.5 hover:border-[#2563EB]/50 hover:bg-white hover:shadow-md"
+                className="group flex min-h-[72px] items-center justify-between gap-2.5 rounded-2xl border border-[#DCE8F8] bg-white px-4 py-3.5 shadow-[0_8px_22px_-8px_rgba(37,99,235,0.12)] transition hover:-translate-y-0.5 hover:border-[#2563EB]/60 hover:shadow-[0_12px_28px_-8px_rgba(37,99,235,0.2)]"
               >
-                <div className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#2563EB]">
-                    <Globe className="h-4 w-4" />
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] text-[#2563EB] ring-2 ring-[#EFF6FF] shadow-xs">
+                    <Globe className="h-5 w-5" />
                   </span>
-                  <div>
-                    <div className="text-sm font-bold text-[#0F172A] group-hover:text-[#2563EB]">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-extrabold text-[#0F172A] group-hover:text-[#2563EB]">
                       Other Visas
                     </div>
-                    <div className="whitespace-nowrap text-[11px] text-[#64748B]">(Schengen &amp; more)</div>
+                    <div className="truncate text-[11px] font-medium text-[#64748B]">(Schengen &amp; more)</div>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#2563EB]" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#475569] transition group-hover:translate-x-0.5 group-hover:text-[#2563EB]" />
               </Link>
             </div>
           </div>
         </section>
 
         {/* 5. Why Choose VisaPrepAI (Compact Light-Blue Horizontal Cards matching Mockup) */}
-        <section id="features" className="scroll-mt-24 bg-white py-20 lg:py-24">
+        <section id="features" className="scroll-mt-24 bg-white py-14 lg:py-16">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-4">
               <span className="hidden h-px max-w-[140px] flex-1 bg-gradient-to-r from-transparent to-[#CBD5E1] sm:block" />
