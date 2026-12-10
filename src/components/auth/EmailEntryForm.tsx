@@ -1,253 +1,201 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Loader2, Mail, Phone, ShieldCheck } from "lucide-react";
-import { AuthErrorAlert } from "./AuthErrorAlert";
-
-export type OtpChannel = "email" | "phone";
-
-const DIAL_CODES = [
-  { code: "+92", label: "PK +92 (Pakistan)" },
-  { code: "+91", label: "IN +91 (India)" },
-  { code: "+880", label: "BD +880 (Bangladesh)" },
-  { code: "+971", label: "AE +971 (UAE)" },
-  { code: "+966", label: "SA +966 (Saudi Arabia)" },
-  { code: "+44", label: "UK +44 (United Kingdom)" },
-  { code: "+1", label: "US/CA +1 (USA & Canada)" },
-  { code: "+63", label: "PH +63 (Philippines)" },
-  { code: "+234", label: "NG +234 (Nigeria)" },
-  { code: "+20", label: "EG +20 (Egypt)" },
-];
+import { FormEvent, useState } from "react";
+import { ArrowRight, CheckCircle2, Mail, ShieldCheck } from "lucide-react";
 
 interface EmailEntryFormProps {
-  channel: OtpChannel;
-  onChannelChange: (channel: OtpChannel) => void;
+  mode: "login" | "register";
   email: string;
   onEmailChange: (value: string) => void;
-  countryCode: string;
-  onCountryCodeChange: (value: string) => void;
-  phoneNumber: string;
-  onPhoneNumberChange: (value: string) => void;
-  acceptTerms: boolean;
-  onAcceptTermsChange: (checked: boolean) => void;
   honeypot: string;
   onHoneypotChange: (value: string) => void;
-  onSubmit: (e: React.FormEvent) => void;
-  busy: boolean;
-  error: string | null;
-  mode: "login" | "register";
   referralCode?: string;
   onReferralCodeChange?: (value: string) => void;
+  submitting: boolean;
+  error: string | null;
+  onSubmit: () => void;
+  alternateHref: string;
+  alternateLabel: string;
+  alternatePrefix: string;
 }
 
 export function EmailEntryForm({
-  channel,
-  onChannelChange,
+  mode,
   email,
   onEmailChange,
-  countryCode,
-  onCountryCodeChange,
-  phoneNumber,
-  onPhoneNumberChange,
-  acceptTerms,
-  onAcceptTermsChange,
   honeypot,
   onHoneypotChange,
-  onSubmit,
-  busy,
-  error,
-  mode,
   referralCode = "",
   onReferralCodeChange,
+  submitting,
+  error,
+  onSubmit,
+  alternateHref,
+  alternateLabel,
+  alternatePrefix,
 }: EmailEntryFormProps) {
-  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const cleanedPhone = phoneNumber.replace(/[^\d]/g, "");
-  const isValidPhone = cleanedPhone.length >= 7 && cleanedPhone.length <= 15;
-  const canSubmit = channel === "email" ? isValidEmail : isValidPhone;
+  const [acceptedPolicy, setAcceptedPolicy] = useState(true);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const isRegister = mode === "register";
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setLocalError(null);
+
+    if (isRegister && !acceptedPolicy) {
+      setLocalError("Please confirm you are 18+ and accept the Terms & Privacy Policy.");
+      return;
+    }
+
+    onSubmit();
+  };
+
+  const displayError = localError || error;
 
   return (
-    <div>
-      <h1 className="mt-6 text-2xl font-bold tracking-tight text-[#0F172A]">
-        {mode === "register" ? "Create your VisaPrep account" : "Sign in to VisaPrep"}
-      </h1>
-      <p className="mt-1.5 text-sm leading-6 text-slate-600">
-        Receive a 6-digit passwordless verification code by email or mobile number.
-      </p>
-
-      {/* Email vs Mobile OTP Segmented Switcher */}
-      <div className="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
-        <button
-          type="button"
-          onClick={() => onChannelChange("email")}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-            channel === "email"
-              ? "bg-white text-[#1E3A8A] shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      <div>
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#2563EB]">
           <Mail className="h-3.5 w-3.5" />
-          Email OTP
-        </button>
-        <button
-          type="button"
-          onClick={() => onChannelChange("phone")}
-          className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-            channel === "phone"
-              ? "bg-white text-[#1E3A8A] shadow-xs"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          <Phone className="h-3.5 w-3.5" />
-          Mobile OTP
-        </button>
+          Passwordless Email Verification
+        </div>
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#0F172A]">
+          {isRegister ? "Create your free VisaPrep account" : "Sign in to VisaPrep"}
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">
+          {isRegister
+            ? "Enter your email to receive a 6-digit verification code and start with 4 free practice credits."
+            : "Enter your email address to receive a one-time 6-digit login code — no password needed."}
+        </p>
       </div>
 
-      <AuthErrorAlert message={error} />
+      {/* Hidden anti-spam honeypot field */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="vp_website">Website</label>
+        <input
+          id="vp_website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => onHoneypotChange(e.target.value)}
+        />
+      </div>
 
-      <form onSubmit={onSubmit} className="mt-5 space-y-5" noValidate>
-        {/* Invisible anti-bot honeypot field */}
-        <div className="hidden" aria-hidden="true">
-          <label htmlFor="vp-website-field">Website</label>
+      {displayError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+        >
+          {displayError}
+        </div>
+      )}
+
+      <div>
+        <label htmlFor="otp-email" className="block text-sm font-semibold text-[#0F172A]">
+          Email Address
+        </label>
+        <div className="relative mt-1.5">
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
           <input
-            id="vp-website-field"
-            name="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => onHoneypotChange(e.target.value)}
+            id="otp-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoFocus
+            required
+            value={email}
+            onChange={(e) => onEmailChange(e.target.value)}
+            placeholder="you@example.com"
+            disabled={submitting}
+            className="w-full rounded-xl border border-[#CBD5E1] bg-white py-3 pl-10 pr-4 text-sm text-[#0F172A] shadow-xs transition placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 disabled:opacity-60"
           />
         </div>
+      </div>
 
-        {channel === "email" ? (
-          <div>
-            <label htmlFor="otp-email" className="block text-sm font-medium text-slate-700">
-              Email Address
-            </label>
-            <div className="relative mt-1.5">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
-              <input
-                id="otp-email"
-                name="email"
-                type="email"
-                required
-                autoFocus
-                autoComplete="email"
-                inputMode="email"
-                value={email}
-                onChange={(e) => onEmailChange(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#1E3A8A] focus:ring-2 focus:ring-blue-100"
-              />
-            </div>
-          </div>
-        ) : (
-          <div>
-            <label htmlFor="otp-phone" className="block text-sm font-medium text-slate-700">
-              Mobile Number
-            </label>
-            <div className="mt-1.5 grid grid-cols-12 gap-2">
-              <select
-                aria-label="Country dial code"
-                value={countryCode}
-                onChange={(e) => onCountryCodeChange(e.target.value)}
-                className="col-span-5 rounded-xl border border-slate-300 bg-white px-2.5 py-3 text-xs font-medium text-slate-900 outline-none transition focus:border-[#1E3A8A] focus:ring-2 focus:ring-blue-100"
-              >
-                {DIAL_CODES.map((d) => (
-                  <option key={d.label} value={d.code}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-              <div className="relative col-span-7">
-                <Phone className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="otp-phone"
-                  name="phone_number"
-                  type="tel"
-                  required
-                  autoFocus
-                  autoComplete="tel-national"
-                  inputMode="tel"
-                  value={phoneNumber}
-                  onChange={(e) => onPhoneNumberChange(e.target.value)}
-                  placeholder="3001234567"
-                  className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#1E3A8A] focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-            </div>
-          </div>
-        )}
+      {isRegister && onReferralCodeChange && (
+        <div>
+          <label
+            htmlFor="otp-referral"
+            className="block text-xs font-semibold uppercase tracking-wide text-[#64748B]"
+          >
+            Referral Code (Optional)
+          </label>
+          <input
+            id="otp-referral"
+            name="referral_code"
+            type="text"
+            maxLength={32}
+            value={referralCode}
+            onChange={(e) => onReferralCodeChange(e.target.value.toUpperCase())}
+            placeholder="VISAXXXXXX"
+            disabled={submitting}
+            className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-mono tracking-wider text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+          />
+        </div>
+      )}
 
-        {onReferralCodeChange && (
-          <div>
-            <label
-              htmlFor="otp-referral"
-              className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
-              Referral Code (Optional)
-            </label>
-            <input
-              id="otp-referral"
-              name="referral_code"
-              type="text"
-              value={referralCode}
-              onChange={(e) => onReferralCodeChange(e.target.value.toUpperCase())}
-              placeholder="VISAXXXXXX"
-              className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-mono text-xs uppercase text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#1E3A8A] focus:bg-white"
-            />
-          </div>
-        )}
-
-        <label className="flex items-start gap-2.5 text-xs leading-5 text-slate-600">
+      {isRegister && (
+        <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[#64748B]">
           <input
             type="checkbox"
-            checked={acceptTerms}
-            onChange={(e) => onAcceptTermsChange(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1E3A8A] focus:ring-[#1E3A8A]"
+            checked={acceptedPolicy}
+            onChange={(e) => setAcceptedPolicy(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
           />
           <span>
             I confirm I am 18+ and accept the{" "}
-            <Link href="/legal/terms" className="font-medium text-[#1E3A8A] hover:underline">
+            <Link href="/legal/terms" className="font-semibold text-[#2563EB] hover:underline">
               Terms of Service
             </Link>{" "}
             and{" "}
-            <Link href="/legal/privacy" className="font-medium text-[#1E3A8A] hover:underline">
+            <Link href="/legal/privacy" className="font-semibold text-[#2563EB] hover:underline">
               Privacy Policy
             </Link>
             .
           </span>
         </label>
+      )}
 
-        <button
-          type="submit"
-          disabled={busy || !canSubmit || !acceptTerms}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E3A8A] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#172E6E] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {busy ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Sending Verification Code...
-            </>
-          ) : (
-            <>
-              Send Verification Code
-              <ArrowRight className="h-4 w-4" />
-            </>
-          )}
-        </button>
+      <button
+        type="submit"
+        disabled={submitting}
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {submitting ? (
+          <>
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            Sending 6-Digit Code...
+          </>
+        ) : (
+          <>
+            Send Verification Code
+            <ArrowRight className="h-4 w-4" />
+          </>
+        )}
+      </button>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#0F766E]" />
-            No password required
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#1E3A8A]" />
-            Encrypted HttpOnly session
-          </span>
-        </div>
-      </form>
-    </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-[#E2E8F0] pt-4 text-xs text-[#64748B]">
+        <span className="inline-flex items-center gap-1.5">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#0D9488]" />
+          Email OTP only — no password
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB]" />
+          Encrypted HttpOnly session
+        </span>
+      </div>
+
+      <p className="text-center text-sm text-[#64748B]">
+        {alternatePrefix}{" "}
+        <Link href={alternateHref} className="font-semibold text-[#2563EB] hover:underline">
+          {alternateLabel}
+        </Link>
+      </p>
+    </form>
   );
 }

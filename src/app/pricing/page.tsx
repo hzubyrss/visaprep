@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Check, HelpCircle, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 import { DynamicPricingCatalog } from "@/components/DynamicPricingCatalog";
-import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVisaPlans } from "@/lib/plans";
@@ -8,36 +9,167 @@ import { getLiveVisaPlans } from "@/lib/plans";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Pricing — VisaPrep Subscriptions & Interview Credit Packs",
+  title: "Pricing — Simple Visa Interview Preparation Plans",
   description:
-    "Live VisaPrep interview preparation pricing synced from our admin catalog: free starter credits, monthly Pro & Premium plans, and pay-as-you-go credit packs.",
+    "Transparent VisaPrep visa interview preparation pricing synced live from our catalog: start free with 4 credits, or upgrade to Pro or Premium anytime.",
   alternates: { canonical: "/pricing" },
 };
+
+const COMPARISON_ROWS = [
+  {
+    feature: "Visa Interview Categories (US B1/B2, F-1, UK, Canada, Schengen)",
+    free: "Included",
+    pro: "All Categories",
+    premium: "All Categories",
+  },
+  {
+    feature: "AI Voice Interview Practice",
+    free: "4 Free Credits",
+    pro: "Monthly Plan Credits",
+    premium: "Expanded Monthly Credits",
+  },
+  {
+    feature: "Instant Feedback & Readiness Rubric",
+    free: "Included",
+    pro: "Included",
+    premium: "Included",
+  },
+  {
+    feature: "11 Live Practice Languages",
+    free: "Included",
+    pro: "Included",
+    premium: "Included",
+  },
+  {
+    feature: "Web & Android App Sync (Email OTP)",
+    free: "Included",
+    pro: "Included",
+    premium: "Included",
+  },
+  {
+    feature: "Auto Credit Refund on Connection Failure",
+    free: "Included",
+    pro: "Included",
+    premium: "Included",
+  },
+];
 
 export default async function PricingPage() {
   const initialPlans = await getLiveVisaPlans();
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
       <SiteHeader />
 
       <main id="main-content" className="flex-1">
-        <PageHeroBanner
-          breadcrumbs={[{ label: "Home", href: "/" }, { label: "Pricing" }]}
-          badge="Live Admin-Synced Plans"
-          title="Simple, Transparent Interview Pricing"
-          description="Begin with 4 free starter credits, choose a monthly Pro or Premium subscription when your interview approaches, or add one-time credit packs synced across Web and Android."
-          primaryCta={{ label: "Start Free (4 Credits)", href: "/register" }}
-          secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-          imageSrc="/hero/practice-uk-visa.jpg"
-          imageAlt="Applicant practicing realistic AI voice interview on VisaPrep"
-          imageBadge="Zero Hidden Fees • Auto Failure Refunds"
-          highlights={["4 Free Credits", "Web & Android Sync", "Cancel Anytime"]}
-        />
+        {/* Clean Centered Header */}
+        <section className="border-b border-[#E2E8F0] bg-white pt-12 pb-10 sm:pt-16 sm:pb-12">
+          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-1 text-xs font-semibold text-[#1D4ED8]">
+              <Sparkles className="h-3.5 w-3.5" />
+              Visa Interview Preparation Plans
+            </div>
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl">
+              Simple, Transparent Pricing
+            </h1>
+            <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#64748B]">
+              Start free with 4 practice credits using Email OTP — no card required. Upgrade to
+              monthly Pro or Premium plans when your embassy interview approaches.
+            </p>
 
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#0F172A]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 ring-1 ring-[#E2E8F0]">
+                <Check className="h-3.5 w-3.5 text-[#0D9488]" />4 Free Credits on Signup
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 ring-1 ring-[#E2E8F0]">
+                <Smartphone className="h-3.5 w-3.5 text-[#2563EB]" />
+                Web &amp; Android Synced
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 ring-1 ring-[#E2E8F0]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0D9488]" />
+                Failed-Connect Credit Refunds
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* Live Admin-Synced Plan Cards */}
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <DynamicPricingCatalog initialPlans={initialPlans} />
-        </div>
+        </section>
+
+        {/* Clean Plan Comparison Table */}
+        <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-xs">
+            <div className="border-b border-[#E2E8F0] px-6 py-5 sm:px-8">
+              <h2 className="text-lg font-bold text-[#0F172A]">Compare VisaPrep Plans</h2>
+              <p className="mt-1 text-xs text-[#64748B]">
+                Every plan includes realistic AI voice interviews, guided profile setup, and structured readiness feedback.
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-bold uppercase tracking-wide text-[#64748B]">
+                    <th className="px-6 py-3.5">Included Capability</th>
+                    <th className="px-4 py-3.5">Free Starter</th>
+                    <th className="px-4 py-3.5 text-[#2563EB]">Pro</th>
+                    <th className="px-4 py-3.5">Premium</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
+                  {COMPARISON_ROWS.map((row) => (
+                    <tr key={row.feature} className="hover:bg-[#F8FAFC]/60">
+                      <td className="px-6 py-3.5 font-medium text-[#0F172A]">{row.feature}</td>
+                      <td className="px-4 py-3.5 text-[#64748B]">{row.free}</td>
+                      <td className="px-4 py-3.5 font-semibold text-[#1D4ED8]">{row.pro}</td>
+                      <td className="px-4 py-3.5 font-semibold text-[#0F172A]">{row.premium}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Concise Trust Footer Box */}
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <HelpCircle className="h-4 w-4 text-[#2563EB]" />
+                How do practice credits work?
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
+                Each plan includes credits synced live from your billing balance. If a live voice
+                session ever fails to connect before speaking begins, the system automatically
+                refunds your credit.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                <ShieldCheck className="h-4 w-4 text-[#0D9488]" />
+                Ready to try your first mock visa interview?
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
+                Verify your email in seconds and start practicing US B1/B2, F-1, UK, Canada, or
+                Schengen visa interviews right away.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <Link
+                  href="/register"
+                  className="inline-flex items-center rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8]"
+                >
+                  Start Free (4 Credits)
+                </Link>
+                <Link
+                  href="/demo"
+                  className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                >
+                  Try Demo
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <SiteFooter />

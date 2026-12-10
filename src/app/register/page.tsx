@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { EmailOtpFlow } from "@/components/auth/EmailOtpFlow";
 
 export const metadata: Metadata = {
-  title: "Create Free Account — Email or Mobile OTP",
+  title: "Create Free Account — Email Verification Code",
   description:
-    "Create your free VisaPrep account using a 6-digit email or mobile verification code — no password required.",
+    "Create your free VisaPrep account using a 6-digit email verification code — no password required.",
   robots: { index: false, follow: false },
 };
 

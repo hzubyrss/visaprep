@@ -44,7 +44,7 @@ export function DownloadsClient() {
   useEffect(() => {
     let active = true;
 
-    fetch(`${apiRoot}/api/v1/health`, { headers: { Accept: "application/json" } })
+    fetch(`/api/v1/health`, { headers: { Accept: "application/json" } })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((json) => {
         if (!active) return;
@@ -193,8 +193,8 @@ export function DownloadsClient() {
                 enable &ldquo;Install unknown apps&rdquo; for your browser.
               </li>
               <li>
-                <strong className="text-[#0F172A]">3. Sign in with OTP:</strong> Use the same Email or
-                Mobile OTP account as {SITE_DOMAIN}.
+                <strong className="text-[#0F172A]">3. Sign in with Email OTP:</strong> Use the same Email
+                OTP account as {SITE_DOMAIN}.
               </li>
             </ol>
 

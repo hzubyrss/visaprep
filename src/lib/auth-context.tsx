@@ -68,31 +68,6 @@ export interface VerifyEmailOtpPayload {
   referral_source?: string;
 }
 
-export interface PhoneOtpSendResult {
-  message: string;
-  app_scope: string;
-  country_code: string;
-  phone_number: string;
-  phone_e164: string;
-  expires_in_seconds: number;
-  resend_after_seconds: number;
-  is_existing_user?: boolean;
-  provider?: string;
-  debug_code?: string | null;
-}
-
-export interface VerifyPhoneOtpPayload {
-  countryCode: string;
-  phoneNumber: string;
-  code: string;
-  appScope: AppScope;
-  name?: string;
-  accept_terms?: boolean;
-  age_confirmed_18_plus?: boolean;
-  referral_code?: string;
-  referral_source?: string;
-}
-
 export interface VerifyEmailOtpResult {
   user: AuthUser;
   is_new_user: boolean;
@@ -115,12 +90,6 @@ interface AuthContextValue {
     websiteHoneypot?: string
   ) => Promise<EmailOtpRequestResult>;
   verifyEmailOtp: (payload: VerifyEmailOtpPayload) => Promise<VerifyEmailOtpResult>;
-  requestPhoneOtp: (
-    countryCode: string,
-    phoneNumber: string,
-    appScope: AppScope
-  ) => Promise<PhoneOtpSendResult>;
-  verifyPhoneOtp: (payload: VerifyPhoneOtpPayload) => Promise<VerifyEmailOtpResult>;
   activateMembership: (appScope: "english_translator" | "visa_interview") => Promise<AuthUser>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -226,55 +195,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const requestPhoneOtp = useCallback(
-    async (
-      countryCode: string,
-      phoneNumber: string,
-      appScope: AppScope
-    ): Promise<PhoneOtpSendResult> => {
-      return apiFetch<PhoneOtpSendResult>("/auth/otp/send", {
-        method: "POST",
-        body: JSON.stringify({
-          app_scope: appScope,
-          country_code: countryCode.trim(),
-          phone_number: phoneNumber.replace(/[^\d]/g, ""),
-        }),
-      });
-    },
-    []
-  );
-
-  const verifyPhoneOtp = useCallback(
-    async (payload: VerifyPhoneOtpPayload): Promise<VerifyEmailOtpResult> => {
-      clearLegacyStoredToken();
-      const tz =
-        typeof Intl !== "undefined"
-          ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
-          : "UTC";
-
-      const data = await apiFetch<VerifyEmailOtpResult>("/auth/otp/verify", {
-        method: "POST",
-        body: JSON.stringify({
-          app_scope: payload.appScope,
-          client_type: "web",
-          country_code: payload.countryCode.trim(),
-          phone_number: payload.phoneNumber.replace(/[^\d]/g, ""),
-          code: payload.code.replace(/\D+/g, "").slice(0, 6),
-          timezone: tz,
-          ...(payload.name?.trim() ? { name: payload.name.trim() } : {}),
-          ...(payload.referral_code?.trim() ? { referral_code: payload.referral_code.trim().toUpperCase() } : {}),
-          ...(payload.referral_source ? { referral_source: payload.referral_source } : {}),
-          accept_terms: payload.accept_terms ?? true,
-          age_confirmed_18_plus: payload.age_confirmed_18_plus ?? true,
-        }),
-      });
-
-      setUser(data.user);
-      return data;
-    },
-    []
-  );
-
   const activateMembership = useCallback(
     async (appScope: "english_translator" | "visa_interview"): Promise<AuthUser> => {
       const data = await apiFetch<{ user: AuthUser }>("/auth/memberships/activate", {
@@ -305,8 +225,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         requestEmailOtp,
         resendEmailOtp,
         verifyEmailOtp,
-        requestPhoneOtp,
-        verifyPhoneOtp,
         activateMembership,
         logout,
         refreshUser,

@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
   ArrowRight,
   BarChart3,
-  Briefcase,
   CheckCircle2,
   GraduationCap,
   Mic,
@@ -31,7 +30,7 @@ interface PracticeScene {
   ctaHref: string;
   ctaLabel: string;
   rubricDims: string[];
-  kind: "visa-us" | "f1" | "uk" | "canada" | "job";
+  kind: "visa-us" | "f1" | "uk" | "canada" | "schengen";
 }
 
 const PRACTICE_SCENES: PracticeScene[] = [
@@ -104,21 +103,21 @@ const PRACTICE_SCENES: PracticeScene[] = [
     kind: "canada",
   },
   {
-    id: "job-interview",
-    label: "Job Interview",
-    badgeText: "Career & STAR Track",
+    id: "schengen-visa",
+    label: "Schengen Visa",
+    badgeText: "Embassy Short-Stay",
     image: "/hero/practice-job-interview.jpg",
     imageAlt:
-      "Job candidate practicing behavioral STAR and technical hiring interview on laptop",
-    officerTitle: "AI Hiring Lead",
-    officerName: "Maya Chen",
-    officerAvatar: "/avatars/maya.jpg",
-    focusText: "STAR storytelling & role-specific depth",
-    sampleQuestion: "Walk me through a hard engineering decision and its measurable impact.",
-    ctaHref: "/job-interview",
-    ctaLabel: "Practice Job Interview",
-    rubricDims: ["STAR Impact", "Technical Depth", "Structure"],
-    kind: "job",
+      "Applicant practicing European Schengen Type C visa interview at a modern bright desk",
+    officerTitle: "AI Embassy Officer",
+    officerName: "Elena Rostova",
+    officerAvatar: "/avatars/elena.jpg",
+    focusText: "Itinerary, accommodation & return ties",
+    sampleQuestion: "Which cities are on your European itinerary, and how are bookings covered?",
+    ctaHref: "/visa-interview/schengen",
+    ctaLabel: "Practice Schengen Visa",
+    rubricDims: ["Itinerary", "Accommodation", "Return Ties"],
+    kind: "schengen",
   },
 ];
 
@@ -129,8 +128,8 @@ function SceneTabIcon({ kind, active }: { kind: PracticeScene["kind"]; active: b
   switch (kind) {
     case "f1":
       return <GraduationCap className="h-4 w-4 shrink-0 text-slate-500" />;
-    case "job":
-      return <Briefcase className="h-4 w-4 shrink-0 text-slate-500" />;
+    case "schengen":
+      return <CountryFlag country="eu" className="h-3 w-4" />;
     case "uk":
       return <CountryFlag country="uk" className="h-3 w-4" />;
     case "canada":

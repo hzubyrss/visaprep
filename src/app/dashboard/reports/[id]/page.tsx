@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { RubricChart } from "@/components/RubricChart";
-import { API_BASE_URL, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
 interface ReportPayload {
   session: {
@@ -124,7 +124,7 @@ export default function ReportDetailPage() {
   };
 
   const openPrintable = async () => {
-    const res = await fetch(`${API_BASE_URL}/api/v1/reports/${id}/print`, {
+    const res = await fetch(`/api/v1/reports/${id}/print`, {
       credentials: "include",
       headers: { "X-Client-Type": "web" },
     });

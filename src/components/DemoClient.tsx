@@ -40,7 +40,7 @@ export function DemoClient() {
             Jump Directly Into a Full Interview Track
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Sign in instantly with Email or Mobile OTP — complimentary starter credits included.
+            Sign in instantly with a 6-digit Email verification code — complimentary starter credits included.
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">

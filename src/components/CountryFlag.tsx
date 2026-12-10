@@ -1,5 +1,5 @@
 interface CountryFlagProps {
-  country: "us" | "uk" | "canada" | "eu";
+  country: "us" | "uk" | "canada" | "eu" | "au" | "de";
   className?: string;
 }
 
@@ -48,13 +48,32 @@ export function CountryFlag({ country, className = "h-3.5 w-5" }: CountryFlagPro
         <svg viewBox="0 0 24 16" className={`${className} shrink-0 rounded-[2px] ring-1 ring-black/10`} aria-hidden="true">
           <rect width="24" height="16" fill="#1D4ED8" />
           <circle cx="12" cy="3.4" r="0.8" fill="#FACC15" />
-          <circle cx="15.3" cy="4.7" r="0.8" fill="#FACC15" />
-          <circle cx="16.6" cy="8" r="0.8" fill="#FACC15" />
-          <circle cx="15.3" cy="11.3" r="0.8" fill="#FACC15" />
           <circle cx="12" cy="12.6" r="0.8" fill="#FACC15" />
-          <circle cx="8.7" cy="11.3" r="0.8" fill="#FACC15" />
           <circle cx="7.4" cy="8" r="0.8" fill="#FACC15" />
-          <circle cx="8.7" cy="4.7" r="0.8" fill="#FACC15" />
+          <circle cx="16.6" cy="8" r="0.8" fill="#FACC15" />
+        </svg>
+      );
+    case "au":
+      return (
+        <svg viewBox="0 0 24 16" className={`${className} shrink-0 rounded-[2px] ring-1 ring-black/10`} aria-hidden="true">
+          <rect width="24" height="16" fill="#1E3A8A" />
+          <rect width="10" height="8" fill="#1E3A8A" />
+          <path d="M0 0L10 8M10 0L0 8" stroke="#FFFFFF" strokeWidth="1.6" />
+          <path d="M5 0V8M0 4H10" stroke="#FFFFFF" strokeWidth="2.4" />
+          <path d="M5 0V8M0 4H10" stroke="#DC2626" strokeWidth="1.2" />
+          <circle cx="5" cy="12" r="1.4" fill="#FFFFFF" />
+          <circle cx="18" cy="4.2" r="0.9" fill="#FFFFFF" />
+          <circle cx="20.2" cy="7.5" r="0.9" fill="#FFFFFF" />
+          <circle cx="17.8" cy="11.2" r="0.9" fill="#FFFFFF" />
+          <circle cx="15.2" cy="8" r="0.8" fill="#FFFFFF" />
+        </svg>
+      );
+    case "de":
+      return (
+        <svg viewBox="0 0 24 16" className={`${className} shrink-0 rounded-[2px] ring-1 ring-black/10`} aria-hidden="true">
+          <rect y="0" width="24" height="5.33" fill="#0F172A" />
+          <rect y="5.33" width="24" height="5.34" fill="#DC2626" />
+          <rect y="10.67" width="24" height="5.33" fill="#FACC15" />
         </svg>
       );
   }

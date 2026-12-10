@@ -59,7 +59,7 @@ const FAQ_GROUPS = [
       },
       {
         q: "Do Web and Android App share the same credits and reports?",
-        a: `Yes. Sign in on ${SITE_DOMAIN} or the VisaPrep Android app using the same Email or Mobile OTP account—your credits and reports sync automatically.`,
+        a: `Yes. Sign in on ${SITE_DOMAIN} or the VisaPrep Android app using the same Email OTP account—your credits and reports sync automatically.`,
       },
       {
         q: "What happens if a session fails to connect due to a technical error?",

@@ -75,7 +75,8 @@ export async function apiFetch<T>(
     ...(headers as Record<string, string>),
   };
 
-  const response = await fetch(`${API_BASE_URL}/api/v1${path}`, {
+  const baseUrl = typeof window !== "undefined" ? "" : API_BASE_URL;
+  const response = await fetch(`${baseUrl}/api/v1${path}`, {
     ...rest,
     credentials: "include",
     headers: mergedHeaders,
