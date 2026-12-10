@@ -8,6 +8,7 @@ import {
   Briefcase,
   Check,
   CheckCircle2,
+  ChevronDown,
   Globe,
   GraduationCap,
   Info,
@@ -19,6 +20,10 @@ import {
   Volume2,
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
+import {
+  getOfficerByVoiceId,
+  OfficerSelectorModal,
+} from "@/components/wizard/OfficerSelectorModal";
 import {
   isWizardFieldEmpty,
   TapFieldRenderer,
@@ -89,15 +94,6 @@ interface Questionnaire {
   };
 }
 
-const VOICES = [
-  { id: "Charon", label: "Charon — Marcus (Male Photo Avatar)" },
-  { id: "Kore", label: "Kore — Maya (Female Lip-Sync Avatar)" },
-  { id: "Puck", label: "Puck — Daniel (Male Photo Avatar)" },
-  { id: "Aoede", label: "Aoede — Elena (Female Lip-Sync Avatar)" },
-  { id: "Fenrir", label: "Fenrir — Marcus Deep" },
-  { id: "Zephyr", label: "Zephyr — Maya Warm" },
-];
-
 const VISA_STEPS = [
   { id: 1, label: "Home Country" },
   { id: 2, label: "Destination" },
@@ -147,9 +143,11 @@ function StartInterviewWizardInner() {
   const [durationMinutes, setDurationMinutes] = useState(10);
   const [language, setLanguage] = useState("en");
   const [voiceName, setVoiceName] = useState("Charon");
+  const [officerModalOpen, setOfficerModalOpen] = useState(false);
   const [mediaMode, setMediaMode] = useState<"audio" | "video">("audio");
 
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  const [missingFieldKey, setMissingFieldKey] = useState<string | null>(null);
   const [micConsent, setMicConsent] = useState(true);
   const [recordingConsent, setRecordingConsent] = useState(false);
   const [micTestStatus, setMicTestStatus] = useState<"idle" | "ok" | "error">("idle");
@@ -282,13 +280,33 @@ function StartInterviewWizardInner() {
 
   const updateAnswer = (key: string, value: unknown) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
+    if (missingFieldKey === key) {
+      setMissingFieldKey(null);
+      setError(null);
+    }
   };
 
-  const validateQuestionnaireStep = (): string | null => {
+  const scrollToAndHighlightField = (fieldKey: string) => {
+    setMissingFieldKey(fieldKey);
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => {
+        const el = document.getElementById(`wizard-field-${fieldKey}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const focusable = el.querySelector<HTMLElement>(
+            "select:not(:disabled), input:not(:disabled), textarea:not(:disabled), button:not(:disabled)",
+          );
+          focusable?.focus({ preventScroll: true });
+        }
+      }, 45);
+    }
+  };
+
+  const validateQuestionnaireStep = (): { key: string; message: string } | null => {
     if (!questionnaire?.schema?.fields) return null;
     for (const field of questionnaire.schema.fields) {
       if (field.required && isWizardFieldEmpty(field, answers[field.key])) {
-        return `Please complete "${field.label}".`;
+        return { key: field.key, message: `Please complete "${field.label}".` };
       }
       if (field.conditional_fields?.length) {
         const parentVal = answers[field.key];
@@ -299,7 +317,7 @@ function StartInterviewWizardInner() {
           if (!matched) continue;
           for (const subField of branch.fields) {
             if (subField.required && isWizardFieldEmpty(subField, answers[subField.key])) {
-              return `Please complete "${subField.label}".`;
+              return { key: subField.key, message: `Please complete "${subField.label}".` };
             }
           }
         }
@@ -310,6 +328,7 @@ function StartInterviewWizardInner() {
 
   const handleVisaStepNext = () => {
     setError(null);
+    setMissingFieldKey(null);
     if (visaStep === 1 && !homeCountryName) {
       setError("Please select your home country.");
       return;
@@ -323,9 +342,10 @@ function StartInterviewWizardInner() {
       return;
     }
     if (visaStep === 4) {
-      const msg = validateQuestionnaireStep();
-      if (msg) {
-        setError(msg);
+      const missing = validateQuestionnaireStep();
+      if (missing) {
+        setError(missing.message);
+        scrollToAndHighlightField(missing.key);
         return;
       }
     }
@@ -369,10 +389,12 @@ function StartInterviewWizardInner() {
   const handleStart = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setMissingFieldKey(null);
 
-    const qError = validateQuestionnaireStep();
-    if (qError) {
-      setError(qError);
+    const missing = validateQuestionnaireStep();
+    if (missing) {
+      setError(missing.message);
+      scrollToAndHighlightField(missing.key);
       return;
     }
 
@@ -424,6 +446,8 @@ function StartInterviewWizardInner() {
       setBusy(false);
     }
   };
+
+  const selectedOfficer = getOfficerByVoiceId(voiceName);
 
   const renderPreferencesBlock = () => (
     <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
@@ -484,18 +508,36 @@ function StartInterviewWizardInner() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">AI Voice</label>
-          <select
-            value={voiceName}
-            onChange={(e) => setVoiceName(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+          <label className="block text-sm font-medium text-slate-700">AI Officer &amp; Voice</label>
+          <button
+            type="button"
+            onClick={() => setOfficerModalOpen(true)}
+            className="mt-1.5 flex w-full items-center justify-between gap-2.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-left text-sm transition hover:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
           >
-            {VOICES.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.label}
-              </option>
-            ))}
-          </select>
+            <span className="flex min-w-0 items-center gap-2.5">
+              <img
+                src={selectedOfficer.avatar}
+                alt={selectedOfficer.name}
+                className="h-7 w-7 shrink-0 rounded-full object-cover object-top ring-1 ring-slate-200"
+              />
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-bold text-[#0F172A]">
+                  {selectedOfficer.name}
+                </span>
+                <span className="block truncate text-[10px] font-medium text-[#64748B]">
+                  {selectedOfficer.gender} Officer
+                </span>
+              </span>
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+          </button>
+
+          <OfficerSelectorModal
+            open={officerModalOpen}
+            selectedVoiceId={voiceName}
+            onSelect={setVoiceName}
+            onClose={() => setOfficerModalOpen(false)}
+          />
         </div>
       </div>
 
@@ -833,6 +875,7 @@ function StartInterviewWizardInner() {
                         onChange={updateAnswer}
                         homeCountries={homeCountries}
                         destinationCities={destinationCities}
+                        highlightedFieldKey={missingFieldKey}
                       />
                     ))}
                   </div>
@@ -859,10 +902,10 @@ function StartInterviewWizardInner() {
                         </dd>
                       </div>
                       <div className="rounded-xl bg-[#F8FAFC] p-3">
-                        <dt className="text-xs text-slate-500">Language &amp; Voice</dt>
+                        <dt className="text-xs text-slate-500">Language &amp; Officer</dt>
                         <dd className="font-semibold text-[#0F172A]">
                           {practiceLanguages.find((l) => l.code === language)?.name || language} &bull;{" "}
-                          {voiceName}
+                          {selectedOfficer.name} ({selectedOfficer.gender})
                         </dd>
                       </div>
                       <div className="rounded-xl bg-[#F8FAFC] p-3">
@@ -1002,6 +1045,7 @@ function StartInterviewWizardInner() {
                         onChange={updateAnswer}
                         homeCountries={homeCountries}
                         destinationCities={destinationCities}
+                        highlightedFieldKey={missingFieldKey}
                       />
                     ))}
                   </div>

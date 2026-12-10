@@ -40,6 +40,7 @@ interface TapFieldRendererProps {
   onChange: (key: string, value: unknown) => void;
   homeCountries: WizardHomeCountry[];
   destinationCities: WizardDestinationCity[];
+  highlightedFieldKey?: string | null;
 }
 
 const MONTHS = [
@@ -229,6 +230,7 @@ export function TapFieldRenderer({
   onChange,
   homeCountries,
   destinationCities,
+  highlightedFieldKey,
 }: TapFieldRendererProps) {
   const val = answers[field.key];
   const years = useMemo(() => getYearOptions(), []);
@@ -535,9 +537,13 @@ export function TapFieldRenderer({
     );
   };
 
+  const isHighlighted = highlightedFieldKey === field.key;
+
   return (
     <div
-      className={
+      id={`wizard-field-${field.key}`}
+      data-field-key={field.key}
+      className={`${
         field.type === "textarea" ||
         field.type === "multi_checkbox" ||
         field.type === "multi_country" ||
@@ -545,12 +551,25 @@ export function TapFieldRenderer({
         field.conditional_fields?.length
           ? "sm:col-span-2"
           : ""
-      }
+      } ${
+        isHighlighted
+          ? "rounded-2xl border-2 border-rose-500 bg-rose-50/75 p-3.5 shadow-sm ring-4 ring-rose-500/15 transition-all"
+          : "transition-all"
+      }`}
     >
       <label className="block text-sm font-semibold text-[#0F172A]">
         {field.label}
         {field.required && <span className="text-red-500"> *</span>}
       </label>
+
+      {isHighlighted && (
+        <div
+          role="status"
+          className="mt-1.5 inline-flex items-center rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-800"
+        >
+          Required — please complete this option to continue.
+        </div>
+      )}
 
       {renderControl()}
 
@@ -567,6 +586,7 @@ export function TapFieldRenderer({
               onChange={onChange}
               homeCountries={homeCountries}
               destinationCities={destinationCities}
+              highlightedFieldKey={highlightedFieldKey}
             />
           ))}
         </div>
