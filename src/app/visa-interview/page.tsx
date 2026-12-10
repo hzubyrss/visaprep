@@ -214,7 +214,7 @@ export default function VisaInterviewHubPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ITEM_LIST_SCHEMA) }}
       />
-      <SiteHeader />
+      <SiteHeader overlayHero />
 
       <main id="main-content" className="flex-1">
         <PageHeroBanner

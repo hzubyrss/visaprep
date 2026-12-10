@@ -152,7 +152,7 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
       />
 
-      <SiteHeader />
+      <SiteHeader overlayHero />
 
       <main id="main-content" className="flex-1">
         {/* 1. Modern Architectural Hero Banner */}

@@ -43,7 +43,7 @@ const QUICK_CHECKLISTS = [
 export default function GuidesPage() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
-      <SiteHeader />
+      <SiteHeader overlayHero />
 
       <main id="main-content" className="flex-1">
         <PageHeroBanner

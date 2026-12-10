@@ -93,7 +93,7 @@ export default function AcademicInterviewPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      <SiteHeader />
+      <SiteHeader overlayHero />
 
       <main id="main-content" className="flex-1">
         <PageHeroBanner

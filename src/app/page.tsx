@@ -256,11 +256,11 @@ export default async function VisaPrepHomePage() {
       />
 
       {/* 1. Sticky Pill Header Focused on Visa Preparation */}
-      <SiteHeader />
+      <SiteHeader overlayHero />
 
       <main id="main-content" className="flex-1">
         {/* 2. Strong Hero Section Focused on Visa Interview Practice */}
-        <section className="relative overflow-hidden bg-white pt-10 pb-14 sm:pt-14 sm:pb-16">
+        <section className="relative overflow-hidden bg-white pt-24 pb-14 sm:pt-28 sm:pb-16">
           <HeroBackgroundBackdrop />
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
             <div className="lg:col-span-5">

@@ -28,7 +28,7 @@ export function PageHeroBanner({
   highlights,
 }: PageHeroBannerProps) {
   return (
-    <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-white pt-8 pb-14 sm:pt-12 sm:pb-20">
+    <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-white pt-24 pb-14 sm:pt-28 sm:pb-20">
       <HeroBackgroundBackdrop />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

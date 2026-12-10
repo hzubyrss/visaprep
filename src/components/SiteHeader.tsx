@@ -73,7 +73,7 @@ const RESOURCES_ITEMS: NavDropdownItem[] = [
   },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -98,7 +98,7 @@ export function SiteHeader() {
     pathname?.startsWith("/blog/");
 
   return (
-    <div className="sticky top-0 z-40">
+    <div className={overlayHero ? "sticky top-0 z-40 -mb-[72px]" : "sticky top-0 z-40"}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
