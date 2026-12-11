@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { buildPageMetadata } from "@/lib/seo";
-import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service & Billing Policy",
@@ -139,14 +139,14 @@ export default function TermsPage() {
               automatically restored to your balance.
             </p>
             <p className="mt-2">
-              If you experience a billing error or duplicate charge, contact{" "}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
+              If you experience a billing error or duplicate charge, submit a billing inquiry via our{" "}
+              <Link
+                href="/contact?topic=billing_credits"
                 className="font-semibold text-[#2563EB] hover:underline"
               >
-                {SUPPORT_EMAIL}
-              </a>{" "}
-              within 7 days of the transaction with your account email. Refunds on unused first-time
+                online Contact Form
+              </Link>{" "}
+              within 7 days of the transaction using your account email. Refunds on unused first-time
               web purchases are evaluated in good faith; digital credits already consumed in
               completed AI voice sessions are non-refundable.
             </p>
@@ -211,13 +211,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-bold text-slate-900">8. Contact &amp; Related Policies</h2>
             <p className="mt-2">
-              Questions about these Terms or billing can be sent to{" "}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="font-semibold text-[#2563EB] hover:underline"
-              >
-                {SUPPORT_EMAIL}
-              </a>
+              Questions about these Terms or billing can be submitted anytime through our{" "}
+              <Link href="/contact" className="font-semibold text-[#2563EB] hover:underline">
+                Contact Us Form
+              </Link>
               . Please also review our{" "}
               <Link href="/legal/privacy" className="font-semibold text-[#2563EB] hover:underline">
                 Privacy Policy

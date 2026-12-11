@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { buildPageMetadata } from "@/lib/seo";
-import { INSTITUTION_EMAIL, SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy & Data Protection",
@@ -62,22 +62,16 @@ export default function PrivacyPage() {
               VisaPrepAI (&ldquo;VisaPrepAI,&rdquo; &ldquo;we,&rdquo; &ldquo;our,&rdquo; or
               &ldquo;us&rdquo;) operates the independent AI interview-practice platform at{" "}
               <strong>{SITE_DOMAIN}</strong> and the associated VisaPrep AI Interview mobile
-              application. For any privacy inquiry, subject-access request, data export, or deletion
-              request, contact our privacy and support team directly at{" "}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
+              application. For any privacy inquiry, subject-access request, data export,
+              institutional advising agreement, or account review request, submit a ticket through
+              our{" "}
+              <Link
+                href="/contact?topic=privacy_account"
                 className="font-semibold text-[#2563EB] hover:underline"
               >
-                {SUPPORT_EMAIL}
-              </a>{" "}
-              (or{" "}
-              <a
-                href={`mailto:${INSTITUTION_EMAIL}`}
-                className="font-semibold text-[#2563EB] hover:underline"
-              >
-                {INSTITUTION_EMAIL}
-              </a>{" "}
-              for institutional advising agreements).
+                secure online Contact Form
+              </Link>
+              .
             </p>
           </section>
 
@@ -202,39 +196,40 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="text-lg font-bold text-slate-900">
-              6. Data Retention, Export &amp; Permanent Account Deletion
+              6. Data Retention, Export &amp; Account Deactivation / Deletion Review
             </h2>
             <p className="mt-2">
               Preparation profiles and session transcripts are retained according to the configurable
               retention window in your account settings so you can track progress across practice
-              attempts. You have full self-service control at any time inside{" "}
+              attempts. Signed-in users can visit{" "}
               <Link
                 href="/dashboard/settings"
                 className="font-semibold text-[#2563EB] hover:underline"
               >
                 Dashboard &rarr; Privacy &amp; Settings
               </Link>{" "}
-              to:
+              at any time to:
             </p>
             <ul className="mt-3 list-disc space-y-1.5 pl-5">
               <li>Download a portable JSON export of your profile, transcripts, and credit ledger.</li>
-              <li>Clear saved preparation questionnaire answers or past interview reports.</li>
+              <li>Adjust preferred language, timezone, and audio retention days.</li>
               <li>
-                <strong>Permanently delete your VisaPrepAI account</strong> and associated profile
-                and interview records (applicable both to web users and Google Play mobile users).
+                <strong>Submit an account deactivation or deletion request for administrator review</strong>{" "}
+                (applicable both to web users and Google Play mobile users). For account security
+                and billing reconciliation, requests are reviewed by an administrator to disable the
+                account or approve permanent erasure.
               </li>
             </ul>
             <p className="mt-2">
-              If you cannot sign in, email{" "}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
+              If you cannot sign in, submit a request through our{" "}
+              <Link
+                href="/contact?topic=privacy_account"
                 className="font-semibold text-[#2563EB] hover:underline"
               >
-                {SUPPORT_EMAIL}
-              </a>{" "}
-              from your registered email address to request deletion; verified deletion requests are
-              completed within 7 business days, subject only to mandatory tax/accounting transaction
-              logs required by law.
+                online Contact Form
+              </Link>{" "}
+              using your registered email address; verified requests are reviewed within 7 business
+              days, subject only to mandatory tax/accounting transaction logs required by law.
             </p>
           </section>
 

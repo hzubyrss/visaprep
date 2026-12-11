@@ -4,7 +4,7 @@ import { BookOpenCheck, CheckCircle2, ExternalLink, ShieldAlert } from "lucide-r
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { buildPageMetadata } from "@/lib/seo";
-import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Editorial Policy & Research Standards",
@@ -180,13 +180,13 @@ export default function EditorialPolicyPage() {
               <Link href="/visa-interview" className="font-semibold text-[#2563EB] hover:underline">
                 visa track pages
               </Link>
-              ? Email{" "}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}?subject=Editorial%20Correction`}
+              ? Submit a note through our{" "}
+              <Link
+                href="/contact?topic=editorial_feedback"
                 className="font-semibold text-[#2563EB] hover:underline"
               >
-                {SUPPORT_EMAIL}
-              </a>{" "}
+                Editorial &amp; Support Contact Form
+              </Link>{" "}
               and our editorial desk will verify and update the article promptly.
             </p>
           </section>

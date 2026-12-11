@@ -26,7 +26,7 @@ import { SampleVideosSection } from "@/components/SampleVideosSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVisaPlans } from "@/lib/plans";
-import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -188,8 +188,8 @@ const REASSURANCE_ITEMS = [
   },
   {
     icon: Headphones,
-    title: "Direct Email Support",
-    desc: `Help with OTP & credits via ${SUPPORT_EMAIL}.`,
+    title: "Online Support Desk",
+    desc: "Help with OTP & credits via our Contact form.",
   },
   {
     icon: RefreshCw,

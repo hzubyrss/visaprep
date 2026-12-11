@@ -12,7 +12,6 @@ export default function robots(): MetadataRoute.Robots {
           "/interview",
           "/login",
           "/register",
-          "/r/",
           "/english",
           "/translator",
           "/api/",

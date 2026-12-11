@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { CurrencyDropdown } from "@/components/CurrencyDropdown";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
-import { SITE_DOMAIN, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_DOMAIN } from "@/lib/site";
 
 export function SiteFooter() {
   const [showStickyTop, setShowStickyTop] = useState(false);
@@ -55,10 +55,10 @@ export function SiteFooter() {
               and professionals across {SITE_DOMAIN}. Build clarity before interview day.
             </p>
             <p className="mt-4 text-xs font-medium text-slate-400">
-              Support:{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-sky-300 hover:underline">
-                {SUPPORT_EMAIL}
-              </a>
+              Need assistance?{" "}
+              <Link href="/contact" className="font-semibold text-sky-300 hover:underline">
+                Submit a Support Request &rarr;
+              </Link>
             </p>
           </div>
 
@@ -126,15 +126,6 @@ export function SiteFooter() {
 
             <div className="flex flex-wrap items-center gap-3">
               <CurrencyDropdown variant="footer" />
-
-              <button
-                type="button"
-                onClick={scrollToTop}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
-              >
-                Go to Top
-                <ArrowUp className="h-3.5 w-3.5" />
-              </button>
             </div>
           </div>
         </div>

@@ -66,6 +66,13 @@ interface ReferralPayoutItem {
   created_at: string | null;
 }
 
+function normalizeVisaPrepShareUrl(rawUrl: string, code: string): string {
+  if (!rawUrl) {
+    return `https://visaprepai.com/r/${encodeURIComponent(code)}`;
+  }
+  return rawUrl.replace(/https?:\/\/(www\.)?visaprep\.pk/i, "https://visaprepai.com");
+}
+
 function formatUsd(cents: number): string {
   return `$${(Number(cents || 0) / 100).toFixed(2)}`;
 }
@@ -94,8 +101,12 @@ export default function ReferralsDashboardPage() {
       apiFetch<{ data: ReferralHistoryItem[] }>(`/${appId}/referrals/history`),
       apiFetch<{ data: ReferralPayoutItem[] }>(`/${appId}/referrals/payouts`),
     ]);
+    const normalizedMe: ReferralSummary = {
+      ...meRes.data,
+      share_url: normalizeVisaPrepShareUrl(meRes.data.share_url, meRes.data.code),
+    };
     return {
-      me: meRes.data,
+      me: normalizedMe,
       hist: histRes.data || [],
       pays: payRes.data || [],
     };

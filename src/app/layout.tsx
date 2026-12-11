@@ -3,7 +3,7 @@ import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { CurrencyProvider } from "@/lib/currency-context";
-import { SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700", "800"],
@@ -23,13 +23,12 @@ const ORG_SCHEMA = {
   alternateName: "VisaPrep",
   url: SITE_URL,
   logo: `${SITE_URL}/icon-192.png`,
-  email: SUPPORT_EMAIL,
   description:
     "Independent AI voice interview simulator for international visa interviews, career hiring panels, and university admissions readiness.",
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
-    email: SUPPORT_EMAIL,
+    url: `${SITE_URL}/contact`,
   },
 };
 
