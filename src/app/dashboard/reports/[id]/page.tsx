@@ -13,6 +13,7 @@ import {
 import { DashboardShell } from "@/components/DashboardShell";
 import { RubricChart } from "@/components/RubricChart";
 import { apiFetch } from "@/lib/api";
+import { ScoreTierBadge } from "@/lib/score-feedback";
 
 interface ReportPayload {
   session: {
@@ -192,6 +193,11 @@ export default function ReportDetailPage() {
                   ? Number(report.assessment.overall_score).toFixed(1)
                   : "Pending"}
               </div>
+              {report.assessment?.overall_score != null && (
+                <div className="mt-2 flex justify-center">
+                  <ScoreTierBadge score={Number(report.assessment.overall_score)} />
+                </div>
+              )}
               {report.comparison.score_delta_vs_previous !== null && (
                 <div
                   className={`mt-1 text-xs font-semibold ${

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
+import { ScoreTierBadge } from "@/lib/score-feedback";
 
 interface ReportListItem {
   public_id: string;
@@ -33,14 +35,14 @@ export default function ReportsListPage() {
 
       <div className="mt-6 grid gap-4">
         {loading ? (
-          <div className="text-sm text-slate-500">Loading reports...</div>
+          <WorkspaceLoader label="Loading feedback reports..." />
         ) : items.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
             <FileText className="mx-auto h-8 w-8 text-slate-300" />
             <p className="mt-2 text-sm text-slate-600">No completed reports yet.</p>
             <Link
-              href="/dashboard/start"
-              className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white"
+              href="/dashboard/start?category=visa"
+              className="mt-4 inline-block rounded-full bg-[#2563EB] px-5 py-2.5 text-xs font-bold text-white"
             >
               Start an Interview
             </Link>
@@ -50,11 +52,16 @@ export default function ReportsListPage() {
             <Link
               key={item.public_id}
               href={`/dashboard/reports/${item.public_id}`}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-400"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-[#2563EB]"
             >
               <div className="max-w-2xl">
-                <div className="text-xs font-semibold text-blue-600">
-                  {item.category?.name} &bull; {new Date(item.created_at).toLocaleDateString()}
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#2563EB]">
+                  <span>
+                    {item.category?.name} &bull; {new Date(item.created_at).toLocaleDateString()}
+                  </span>
+                  {item.assessment?.overall_score != null && (
+                    <ScoreTierBadge score={Number(item.assessment.overall_score)} size="xs" />
+                  )}
                 </div>
                 <div className="mt-1 text-base font-bold text-slate-900">{item.title}</div>
                 {item.assessment?.summary && (
@@ -64,12 +71,14 @@ export default function ReportsListPage() {
                 )}
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-slate-900">
+                <div className="text-2xl font-extrabold text-slate-900">
                   {item.assessment?.overall_score != null
-                    ? Number(item.assessment.overall_score).toFixed(1)
+                    ? `${Number(item.assessment.overall_score).toFixed(1)}/100`
                     : "—"}
                 </div>
-                <div className="text-[11px] uppercase text-slate-400">Practice Score</div>
+                <div className="text-[11px] font-semibold text-[#2563EB]">
+                  View Feedback &rarr;
+                </div>
               </div>
             </Link>
           ))

@@ -888,10 +888,10 @@ export default function LiveInterviewRoomPage() {
         </div>
       )}
 
-      {/* Pre-Start Screen: Clean, Minimal Officer Card + Sticky Bottom Start CTA */}
+      {/* Pre-Start Screen: Clean, Minimal Officer Card + Fixed Bottom Start CTA */}
       {!callStarted ? (
         <>
-          <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-8">
+          <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 pt-8 pb-28">
             <div className="w-full rounded-3xl border border-[#DCE8F8] bg-white p-6 text-center shadow-[0_14px_34px_-16px_rgba(37,99,235,0.16)] sm:p-8">
               <div className="mx-auto h-28 w-28 overflow-hidden rounded-3xl border-2 border-[#DBEAFE] bg-slate-100 shadow-sm">
                 {persona.imageSrc ? (
@@ -938,14 +938,14 @@ export default function LiveInterviewRoomPage() {
             </div>
           </main>
 
-          {/* Sticky Bottom Connect Mic & Start CTA */}
-          <div className="sticky bottom-0 z-30 border-t border-[#DCE8F8] bg-white/95 px-4 py-3.5 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.14)] backdrop-blur-md">
+          {/* Fixed Bottom Connect Mic & Start CTA */}
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DCE8F8] bg-white/98 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.16)] backdrop-blur-md">
             <div className="mx-auto max-w-md">
               <button
                 type="button"
                 disabled={connectingCall}
                 onClick={() => connectLive(null)}
-                className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-5 text-xs font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60 sm:text-sm"
               >
                 <Mic className="h-4 w-4 shrink-0" />
                 <span>Connect Mic &amp; Start Live Voice Interview</span>
@@ -954,10 +954,10 @@ export default function LiveInterviewRoomPage() {
           </div>
         </>
       ) : (
-        /* Active Live Call Stage: Distraction-Free Portrait + Optional Captions Toggle + Sticky Bottom End Button */
+        /* Active Live Call Stage: Distraction-Free Portrait + Optional Captions Toggle + Fixed Bottom End Button */
         <>
           <main
-            className={`mx-auto flex w-full flex-1 flex-col justify-center gap-4 px-4 py-4 sm:py-6 ${
+            className={`mx-auto flex w-full flex-1 flex-col justify-center gap-4 px-4 pt-4 pb-24 sm:pt-6 ${
               showCaptions ? "max-w-5xl lg:grid lg:grid-cols-12 lg:items-start" : "max-w-xl"
             }`}
           >
@@ -1127,14 +1127,14 @@ export default function LiveInterviewRoomPage() {
             )}
           </main>
 
-          {/* Sticky Bottom End Interview Bar */}
-          <div className="sticky bottom-0 z-30 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.12)] backdrop-blur-md">
+          {/* Fixed Bottom End Interview Bar */}
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DCE8F8] bg-white/98 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.16)] backdrop-blur-md">
             <div className="mx-auto max-w-md">
               <button
                 type="button"
                 disabled={ending}
                 onClick={handleEndInterview}
-                className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-extrabold text-white shadow-[0_10px_24px_-8px_rgba(220,38,38,0.5)] transition hover:bg-red-700 active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-red-600 px-6 text-sm font-extrabold text-white shadow-[0_10px_24px_-8px_rgba(220,38,38,0.5)] transition hover:bg-red-700 active:scale-[0.98] disabled:opacity-60"
               >
                 <PhoneOff className="h-4 w-4" />
                 <span>{ending ? "Generating Report..." : "End Interview"}</span>

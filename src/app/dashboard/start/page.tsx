@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -9,17 +10,18 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  CreditCard,
   Edit3,
   Globe,
   GraduationCap,
   Info,
-  Languages,
   MessageSquare,
   Mic,
   Search,
   ShieldCheck,
   Sparkles,
   Volume2,
+  X,
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { IsoCountryFlag } from "@/components/CountryFlag";
@@ -36,7 +38,7 @@ import {
   type WizardField,
   type WizardHomeCountry,
 } from "@/components/wizard/TapFieldRenderer";
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 
 interface Category {
   id: number;
@@ -215,6 +217,9 @@ function StartInterviewWizardInner() {
   const [speakerTested, setSpeakerTested] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isCreditsError, setIsCreditsError] = useState(false);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const [navigatingBilling, setNavigatingBilling] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -559,6 +564,7 @@ function StartInterviewWizardInner() {
   const handleStart = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setIsCreditsError(false);
     setMissingFieldKey(null);
 
     const missing = validateQuestionnaireStep();
@@ -619,7 +625,16 @@ function StartInterviewWizardInner() {
 
       router.push(`/interview/${created.data.public_id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not start interview session.");
+      const msg = err instanceof Error ? err.message : "Could not start interview session.";
+      const creditRelated =
+        (err instanceof ApiError &&
+          (err.status === 402 || err.errorCode === "INSUFFICIENT_CREDITS")) ||
+        /credit|choose a plan/i.test(msg);
+      setError(msg);
+      setIsCreditsError(creditRelated);
+      if (creditRelated) {
+        setUpgradeModalOpen(true);
+      }
       setBusy(false);
     }
   };
@@ -821,14 +836,14 @@ function StartInterviewWizardInner() {
         </div>
       </section>
 
-      {/* Sticky Bottom Start Action Bar */}
-      <div className="sticky bottom-0 z-30 -mx-4 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.14)] backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border">
-        <div className="flex items-center justify-between gap-2.5">
+      {/* Fixed Bottom Start Action Bar (Always locked to viewport bottom) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DCE8F8] bg-white/98 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.16)] backdrop-blur-md lg:left-64">
+        <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-2.5 sm:px-2">
           {onBack ? (
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50 sm:px-5 sm:text-sm"
+              className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50 sm:px-5 sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Back</span>
@@ -843,7 +858,7 @@ function StartInterviewWizardInner() {
           <button
             type="submit"
             disabled={busy}
-            className="group inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60 sm:flex-initial sm:px-8"
+            className="group inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-5 text-xs font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60 sm:flex-initial sm:px-8 sm:text-sm"
           >
             <Mic className="h-4 w-4 shrink-0" />
             <span>{busy ? "Preparing Interview..." : submitLabel}</span>
@@ -860,8 +875,72 @@ function StartInterviewWizardInner() {
   return (
     <DashboardShell>
       {busy && <WorkspaceLoader overlay label="Preparing your live AI visa interview..." />}
+      {navigatingBilling && <WorkspaceLoader overlay label="Opening Plans &amp; Credits..." />}
 
-      <div className="max-w-4xl pb-4">
+      {/* Upgrade / Buy Credits Popup Modal when User Has 0 Credits */}
+      {upgradeModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="upgrade-credits-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs"
+          onClick={() => setUpgradeModalOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-3xl border border-[#DBEAFE] bg-white p-6 text-center shadow-2xl sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setUpgradeModalOpen(false)}
+              aria-label="Close upgrade popup"
+              className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#BFDBFE]">
+              <CreditCard className="h-7 w-7" />
+            </div>
+
+            <h2
+              id="upgrade-credits-title"
+              className="mt-4 text-xl font-extrabold tracking-tight text-[#0F172A]"
+            >
+              Choose a Plan to Continue
+            </h2>
+            <p className="mt-2 text-xs leading-5 text-[#64748B] sm:text-sm">
+              You&apos;ve used your available interview credits. Your visa profile and settings are
+              saved &mdash; activate a plan or one-time credit pack to start your live AI voice
+              interview right away.
+            </p>
+
+            <div className="mt-6 flex flex-col gap-2.5">
+              <Link
+                href="/dashboard/billing"
+                onClick={() => {
+                  setUpgradeModalOpen(false);
+                  setNavigatingBilling(true);
+                }}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-6 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] transition hover:brightness-105"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>View Plans &amp; Buy Credits</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setUpgradeModalOpen(false)}
+                className="inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-full text-xs font-bold text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+              >
+                Not now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="max-w-4xl pb-28">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
@@ -931,8 +1010,19 @@ function StartInterviewWizardInner() {
         )}
 
         {error && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 sm:text-sm">
+            <span className="font-medium">{error}</span>
+            {isCreditsError && (
+              <Link
+                href="/dashboard/billing"
+                onClick={() => setNavigatingBilling(true)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#1D4ED8]"
+              >
+                <CreditCard className="h-3.5 w-3.5" />
+                <span>Choose a Plan &amp; Upgrade</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
           </div>
         )}
 
@@ -1016,9 +1106,9 @@ function StartInterviewWizardInner() {
                   </div>
                 </section>
 
-                {/* Sticky Bottom Update & Confirm Buttons (No scrolling required on mobile) */}
-                <div className="sticky bottom-0 z-30 -mx-4 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.14)] backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border">
-                  <div className="flex items-center justify-between gap-2.5">
+                {/* Fixed Bottom Update & Confirm Buttons (Always locked to viewport bottom) */}
+                <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DCE8F8] bg-white/98 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.16)] backdrop-blur-md lg:left-64">
+                  <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-2 sm:gap-3 sm:px-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -1026,7 +1116,7 @@ function StartInterviewWizardInner() {
                         setConfirmingSavedProfile(false);
                         setVisaStep(1);
                       }}
-                      className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-[#2563EB] hover:bg-slate-50 sm:px-5 sm:text-sm"
+                      className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-3.5 text-xs font-bold text-[#0F172A] transition hover:border-[#2563EB] hover:bg-slate-50 sm:px-5 sm:text-sm"
                     >
                       <Edit3 className="h-3.5 w-3.5 text-[#2563EB]" />
                       <span>Update Info</span>
@@ -1034,7 +1124,7 @@ function StartInterviewWizardInner() {
                     <button
                       type="button"
                       onClick={handleConfirmSavedProfile}
-                      className="inline-flex min-h-[46px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] transition hover:brightness-105 active:scale-[0.98] sm:flex-initial sm:px-7 sm:text-sm"
+                      className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-4 text-[11.5px] font-extrabold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] transition hover:brightness-105 active:scale-[0.98] min-[380px]:text-xs sm:flex-initial sm:px-7 sm:text-sm"
                     >
                       <span>Confirm &amp; Choose Language</span>
                       <ArrowRight className="h-4 w-4 shrink-0" />
@@ -1046,7 +1136,7 @@ function StartInterviewWizardInner() {
             <>
               {/* Compact 5-Step Stepper */}
               <div className="rounded-2xl border border-[#DCE8F8] bg-white p-2.5 shadow-[0_8px_24px_-14px_rgba(37,99,235,0.1)] sm:p-3.5">
-                <div className="flex items-center gap-1.5 overflow-x-auto sm:grid sm:grid-cols-5 sm:gap-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-5 sm:gap-2">
                   {VISA_STEPS.map((st) => {
                     const done = visaStep > st.id;
                     const active = visaStep === st.id;
@@ -1259,10 +1349,10 @@ function StartInterviewWizardInner() {
                 </div>
               )}
 
-              {/* Sticky Step Navigation for Steps 1-4 */}
+              {/* Fixed Bottom Step Navigation for Steps 1-4 */}
               {visaStep < 5 && (
-                <div className="sticky bottom-0 z-30 -mx-4 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.12)] backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#DCE8F8] bg-white/98 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.16)] backdrop-blur-md lg:left-64">
+                  <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 sm:px-2">
                     <button
                       type="button"
                       disabled={visaStep === 1}
@@ -1270,7 +1360,7 @@ function StartInterviewWizardInner() {
                         setError(null);
                         setVisaStep((prev) => Math.max(1, prev - 1));
                       }}
-                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-5 py-2 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                      className="inline-flex h-12 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-5 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       Back
@@ -1278,7 +1368,7 @@ function StartInterviewWizardInner() {
                     <button
                       type="button"
                       onClick={handleVisaStepNext}
-                      className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8] sm:flex-initial sm:text-sm"
+                      className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#2563EB] px-6 text-xs font-extrabold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8] sm:flex-initial sm:text-sm"
                     >
                       Continue
                       <ArrowRight className="h-4 w-4" />

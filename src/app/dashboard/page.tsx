@@ -8,6 +8,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { ScoreTierBadge } from "@/lib/score-feedback";
 
 interface SessionSummary {
   public_id: string;
@@ -250,9 +251,11 @@ export default function DashboardOverviewPage() {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     {s.assessment?.overall_score != null && (
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                        {Number(s.assessment.overall_score).toFixed(0)}/100
-                      </span>
+                      <ScoreTierBadge
+                        score={Number(s.assessment.overall_score)}
+                        showScore
+                        size="xs"
+                      />
                     )}
                     <Link
                       href={targetHref}
