@@ -171,16 +171,16 @@ export default function UsF1Page() {
       ]}
       relatedArticles={[
         {
-          href: "/blog/us-f1-visa-interview-guide-islamabad-karachi-hyderabad-mumbai",
-          title: "US F-1 Visa Interview Guide for India & Pakistan Applicants (Funding & Ties)",
+          href: "/blog/us-f1-visa-interview-guide-indian-applicants",
+          title: "US F-1 Visa Interview Guide for Indian Applicants (Loans, I-20 & Consulates)",
+        },
+        {
+          href: "/blog/us-f1-visa-interview-guide-pakistan-applicants",
+          title: "US F-1 Visa Interview Guide for Pakistani Applicants (Islamabad, Karachi & Funding)",
         },
         {
           href: "/blog/how-to-prepare-after-section-214b-us-visa-refusal",
           title: "How to Prepare After a Section 214(b) US Visa Refusal: Spoken Checklist",
-        },
-        {
-          href: "/blog/us-f1-student-visa-interview-complete-guide",
-          title: "US F-1 Student Visa Interview Complete Guide",
         },
       ]}
       disclaimerText="VisaPrep is not affiliated with SEVP, USCIS, or the U.S. Department of State. Voice practice simulations support communication readiness only and never provide legal advice or guaranteed outcomes."

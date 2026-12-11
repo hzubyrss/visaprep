@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
         destination: "/job-interview",
         permanent: true,
       },
+      {
+        source: "/blog/us-f1-visa-interview-guide-islamabad-karachi-hyderabad-mumbai",
+        destination: "/blog/us-f1-visa-interview-guide-indian-applicants",
+        permanent: true,
+      },
     ];
   },
 };
