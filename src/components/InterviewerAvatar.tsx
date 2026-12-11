@@ -338,51 +338,34 @@ export function InterviewerAvatar({
         {/* Subtle bottom studio vignette for legible video-call HUD */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent" />
 
-        {/* Top HUD row: prevents status pill & avatar switcher from ever overlapping */}
+        {/* Top HUD row: clean single live status pill */}
         <div className={`absolute inset-x-3 top-3 flex items-center justify-between gap-2 ${compact ? "" : "sm:inset-x-4 sm:top-4"}`}>
-          <div className="flex min-w-0 items-center gap-1.5 rounded-full bg-slate-950/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
+          <div className="flex min-w-0 items-center gap-1.5 rounded-full bg-slate-950/65 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
             <span
               className={`h-2 w-2 shrink-0 rounded-full ${
                 aiSpeaking
                   ? "animate-ping bg-blue-400"
                   : userSpeaking && !muted
                   ? "animate-pulse bg-emerald-400"
-                  : "bg-slate-400"
+                  : "bg-emerald-400/80"
               }`}
             />
             {aiSpeaking ? (
               <span className="flex items-center gap-1 truncate">
                 <Volume2 className="h-3 w-3 shrink-0 text-blue-300" />
-                Speaking
+                Officer Speaking
               </span>
             ) : muted ? (
               <span className="truncate">Mic Muted</span>
             ) : userSpeaking ? (
               <span className="flex items-center gap-1 truncate">
                 <Mic className="h-3 w-3 shrink-0 text-emerald-300" />
-                {compact ? "Listening" : "Listening to you..."}
+                Listening...
               </span>
             ) : (
-              <span className="truncate">{compact ? "Ready" : "Attentive \u2022 Ready"}</span>
+              <span className="truncate">Live</span>
             )}
           </div>
-
-          {/* Top-right Avatar Style switcher (when camera PiP is off) */}
-          {!cameraOn && (
-            <button
-              type="button"
-              onClick={() => setPreferPhotoMode((v) => !v)}
-              className="shrink-0 whitespace-nowrap rounded-full bg-slate-950/60 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md transition hover:bg-slate-950/80"
-            >
-              {preferPhotoMode
-                ? compact
-                  ? "Lip-Sync"
-                  : "Switch to Lip-Sync Avatar"
-                : compact
-                ? "Photo View"
-                : "Switch to Photo Avatar"}
-            </button>
-          )}
         </div>
 
         {/* Optional User Webcam Picture-in-Picture */}
@@ -421,7 +404,7 @@ export function InterviewerAvatar({
               {persona.name}
             </div>
             <div className={`truncate text-slate-300 ${compact ? "text-[10px]" : "text-[11px]"}`}>
-              {compact ? `Voice: ${voiceName || "Kore"}` : `${persona.roleTitle} \u2022 Voice: ${voiceName || "Kore"}`}
+              {persona.roleTitle}
             </div>
           </div>
 

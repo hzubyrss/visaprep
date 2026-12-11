@@ -165,7 +165,7 @@ export class GeminiLiveAudioClient {
     // Send optional opening text prompt (omitted for audio-only models like gemini-3.5-live-translate-preview)
     const openingText =
       options.initialTextPrompt === undefined
-        ? "Hello, I am ready. Please begin the interview naturally with your brief greeting and first question."
+        ? "Please greet me briefly using a polite time-of-day greeting (never Assalamu Alaikum) and ask if I am ready to begin the interview. Wait for my confirmation before asking the first interview question."
         : options.initialTextPrompt;
 
     if (openingText) {

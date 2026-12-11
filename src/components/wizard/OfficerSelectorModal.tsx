@@ -153,21 +153,18 @@ export function OfficerSelectorModal({
         className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-2xl sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-3.5">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
               <UserCheck className="h-3.5 w-3.5" />
-              AI Consular &amp; Panel Officer
+              AI Consular Officer
             </div>
             <h2
               id="officer-modal-title"
-              className="mt-2 text-xl font-bold text-[#0F172A]"
+              className="mt-1.5 text-lg font-extrabold text-[#0F172A] sm:text-xl"
             >
               Choose Your AI Interview Officer
             </h2>
-            <p className="mt-1 text-xs text-[#64748B]">
-              Select a male or female AI interviewer portrait and voice style for your live session.
-            </p>
           </div>
           <button
             type="button"

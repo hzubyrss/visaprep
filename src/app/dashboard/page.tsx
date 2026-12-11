@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Briefcase, CreditCard, Globe, Mic, Sparkles } from "lucide-react";
+import { ArrowRight, Briefcase, Globe, Mic, Sparkles } from "lucide-react";
+import { IsoCountryFlag } from "@/components/CountryFlag";
 import { DashboardShell } from "@/components/DashboardShell";
+import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
@@ -22,6 +24,7 @@ export default function DashboardOverviewPage() {
   const { user, refreshUser } = useAuth();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [navigatingLabel, setNavigatingLabel] = useState<string | null>(null);
 
   useEffect(() => {
     refreshUser();
@@ -32,102 +35,128 @@ export default function DashboardOverviewPage() {
   }, [refreshUser]);
 
   const completedCount = sessions.filter((s) => s.status === "completed").length;
+  const firstName = user?.name?.split(" ")[0] || "Applicant";
 
   return (
     <DashboardShell>
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      {navigatingLabel && <WorkspaceLoader overlay label={navigatingLabel} />}
+
+      {/* Compact Top Greeting + High-Visibility Start CTA */}
+      <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Welcome back, {user?.name?.split(" ")[0]}
+          <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+            Welcome back, {firstName}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Choose an interview track or pick up where your last session left off.
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            Start a live AI visa mock interview or review recent feedback.
           </p>
         </div>
+
         <Link
-          href="/dashboard/start"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#2563EB] px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8]"
+          href="/dashboard/start?category=visa"
+          onClick={() => setNavigatingLabel("Opening Visa Interview Setup...")}
+          className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] ring-1 ring-white/15 transition hover:brightness-105 active:scale-[0.98] sm:w-auto"
         >
-          <Mic className="h-4 w-4" />
-          Start New Interview
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
+            <Mic className="h-4 w-4" />
+          </span>
+          <span>Start New Interview</span>
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
 
-      {/* KPI Row */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
-            <span>Credit Balance</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-2xs">
-              <CreditCard className="h-4 w-4" />
+      {/* Compact 3-Column Mini Stats Strip (Replaces 3 bulky stacked mobile cards) */}
+      <div className="mt-4 grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-2xl border border-[#DCE8F8] bg-white px-1.5 py-2.5 shadow-[0_6px_20px_-12px_rgba(37,99,235,0.14)] sm:px-4 sm:py-3.5">
+        <Link
+          href="/dashboard/billing"
+          onClick={() => setNavigatingLabel("Loading Plans & Credits...")}
+          className="group flex flex-col items-center justify-center px-2 text-center sm:items-start sm:px-3 sm:text-left"
+        >
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B] sm:text-xs">
+            Credits
+          </span>
+          <div className="mt-0.5 flex flex-wrap items-baseline justify-center gap-1.5 sm:justify-start">
+            <span className="text-lg font-extrabold text-[#0F172A] sm:text-2xl">
+              {user?.credit_balance ?? 0}
+            </span>
+            <span className="text-[11px] font-bold text-[#2563EB] group-hover:underline">
+              Top up &rarr;
             </span>
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-[#0F172A]">
-            {user?.credit_balance ?? 0}
+        </Link>
+
+        <div className="flex flex-col items-center justify-center px-2 text-center sm:items-start sm:px-4 sm:text-left">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B] sm:text-xs">
+            Completed
+          </span>
+          <div className="mt-0.5 flex flex-wrap items-baseline justify-center gap-1.5 sm:justify-start">
+            <span className="text-lg font-extrabold text-[#0F172A] sm:text-2xl">
+              {completedCount}
+            </span>
+            <span className="text-[11px] text-[#64748B]">{sessions.length} total</span>
           </div>
-          <Link href="/dashboard/billing" className="mt-2 inline-block text-xs font-bold text-[#2563EB] hover:underline">
-            Manage plan &amp; credits &rarr;
-          </Link>
         </div>
 
-        <div className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
-            <span>Completed Practice Sessions</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0F766E] text-white shadow-2xs">
-              <Mic className="h-4 w-4" />
-            </span>
+        <Link
+          href="/dashboard/billing"
+          onClick={() => setNavigatingLabel("Loading Plans & Credits...")}
+          className="flex flex-col items-center justify-center px-2 text-center sm:items-start sm:px-4 sm:text-left"
+        >
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B] sm:text-xs">
+            Plan
+          </span>
+          <div className="mt-0.5 truncate text-xs font-extrabold text-[#0F172A] sm:text-base">
+            {user?.plan?.name || "Free"}
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-[#0F172A]">{completedCount}</div>
-          <div className="mt-2 text-xs text-[#64748B]">
-            Total started: {sessions.length}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#64748B]">
-            <span>Active Subscription Tier</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white shadow-2xs">
-              <Sparkles className="h-4 w-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-xl font-extrabold text-[#0F172A]">
-            {user?.plan?.name || "Free Practice"}
-          </div>
-          <div className="mt-2 text-xs text-[#64748B]">
-            Up to {user?.plan?.max_session_minutes || 10} min per interview session
-          </div>
-        </div>
+          <span className="text-[10px] text-[#64748B] sm:text-[11px]">
+            Up to {user?.plan?.max_session_minutes || 10}m
+          </span>
+        </Link>
       </div>
 
-      {/* Quick Launch Cards with Real Track Previews */}
-      <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      {/* Primary Visa Interviews Hero Card (USA + UK + Canada + Airplane Artwork) + Secondary Tracks */}
+      <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Link
           href="/dashboard/start?category=visa"
-          className="group overflow-hidden rounded-2xl border border-[#BFDBFE] bg-white shadow-[0_10px_28px_-14px_rgba(37,99,235,0.16)] ring-1 ring-[#DBEAFE] transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
+          onClick={() => setNavigatingLabel("Opening Visa Interview Setup...")}
+          className="group overflow-hidden rounded-2xl border-2 border-[#93C5FD] bg-white shadow-[0_12px_30px_-14px_rgba(37,99,235,0.24)] transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md md:col-span-2 lg:col-span-2"
         >
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+          <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#EFF6FF]">
             <img
-              src="/hero/practice-us-b1b2.jpg"
-              alt="Visa Interviews track preview"
-              className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
+              src="/images/dashboard-visa-usa-uk-canada.webp"
+              alt="USA, UK & Canada Visa Interview Preparation"
+              className="h-full w-full object-cover object-center transition duration-300 group-hover:scale-[1.03]"
             />
-            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#2563EB] shadow-2xs">
-              <Globe className="h-3 w-3" /> Popular Track
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/50 to-transparent" />
+            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#2563EB] shadow-xs">
+              <Globe className="h-3 w-3" /> Primary Visa Track
             </span>
-          </div>
-          <div className="p-5">
-            <h2 className="text-base font-bold text-[#0F172A]">Visa Interviews</h2>
-            <p className="mt-1 text-xs leading-5 text-slate-600">
-              6-step country setup &amp; tap profile across US, UK, Canada &amp; Schengen.
-            </p>
-            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
-              Launch Visa Wizard <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            <div className="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 shadow-xs">
+              <IsoCountryFlag code="US" circular className="h-4 w-4" />
+              <IsoCountryFlag code="GB" circular className="h-4 w-4" />
+              <IsoCountryFlag code="CA" circular className="h-4 w-4" />
+              <span className="pl-0.5 pr-1 text-[10px] font-extrabold text-[#0F172A]">+More</span>
             </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-extrabold text-[#0F172A] sm:text-lg">
+                Visa Interviews
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Live AI consular simulation for US, UK, Canada, Australia &amp; Schengen.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3.5 py-2 text-xs font-extrabold text-[#2563EB] ring-1 ring-[#BFDBFE] transition group-hover:bg-[#2563EB] group-hover:text-white">
+              Launch Visa Wizard
+              <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+            </span>
           </div>
         </Link>
 
         <Link
           href="/dashboard/start?category=job"
+          onClick={() => setNavigatingLabel("Opening Job Interview Setup...")}
           className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
@@ -140,12 +169,12 @@ export default function DashboardOverviewPage() {
               <Briefcase className="h-3 w-3" /> 10 Career Fields
             </span>
           </div>
-          <div className="p-5">
-            <h2 className="text-base font-bold text-[#0F172A]">Job Interviews</h2>
+          <div className="p-4">
+            <h2 className="text-sm font-bold text-[#0F172A]">Job Interviews</h2>
             <p className="mt-1 text-xs leading-5 text-slate-600">
-              Software, Nursing, Finance, Sales &amp; behavioral STAR panels.
+              Software, Nursing, Finance, Sales &amp; STAR panels.
             </p>
-            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
+            <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
               Browse Roles <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
             </div>
           </div>
@@ -153,6 +182,7 @@ export default function DashboardOverviewPage() {
 
         <Link
           href="/dashboard/start?category=academic"
+          onClick={() => setNavigatingLabel("Opening Academic Interview Setup...")}
           className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#0D9488] hover:shadow-md"
         >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
@@ -165,47 +195,22 @@ export default function DashboardOverviewPage() {
               <Sparkles className="h-3 w-3" /> University Prep
             </span>
           </div>
-          <div className="p-5">
-            <h2 className="text-base font-bold text-[#0F172A]">Academic Panels</h2>
+          <div className="p-4">
+            <h2 className="text-sm font-bold text-[#0F172A]">Academic Panels</h2>
             <p className="mt-1 text-xs leading-5 text-slate-600">
-              Admissions, scholarships &amp; university credibility readiness.
+              Admissions, scholarships &amp; university credibility.
             </p>
-            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0D9488]">
+            <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#0D9488]">
               Start Academic <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
-            </div>
-          </div>
-        </Link>
-
-        <Link
-          href="/dashboard/custom"
-          className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:shadow-md"
-        >
-          <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
-            <img
-              src="/hero/practice-uk-visa.jpg"
-              alt="Custom Interview Builder track preview"
-              className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.03]"
-            />
-            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-indigo-700 shadow-2xs">
-              <Sparkles className="h-3 w-3" /> Custom Brief
-            </span>
-          </div>
-          <div className="p-5">
-            <h2 className="text-base font-bold text-[#0F172A]">Custom Builder</h2>
-            <p className="mt-1 text-xs leading-5 text-slate-600">
-              Paste any role description or bespoke interview scenario.
-            </p>
-            <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB]">
-              Open Custom Builder <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
             </div>
           </div>
         </Link>
       </div>
 
       {/* Recent Sessions */}
-      <div className="mt-8 rounded-2xl border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h2 className="text-base font-bold text-slate-900">Recent Interviews</h2>
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white">
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 sm:px-6">
+          <h2 className="text-sm font-bold text-slate-900 sm:text-base">Recent Interviews</h2>
           <Link href="/dashboard/interviews" className="text-xs font-semibold text-blue-600 hover:underline">
             View all
           </Link>
@@ -214,44 +219,58 @@ export default function DashboardOverviewPage() {
         {loading ? (
           <div className="p-6 text-sm text-slate-500">Loading sessions...</div>
         ) : sessions.length === 0 ? (
-          <div className="p-8 text-center">
+          <div className="p-7 text-center">
             <p className="text-sm text-slate-600">You haven&apos;t practiced an interview yet.</p>
             <Link
-              href="/dashboard/start"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white"
+              href="/dashboard/start?category=visa"
+              onClick={() => setNavigatingLabel("Opening Visa Interview Setup...")}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1D4ED8]"
             >
               Start Your First Session
             </Link>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
-            {sessions.slice(0, 6).map((s) => (
-              <div key={s.public_id} className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
-                <div>
-                  <div className="font-semibold text-slate-900">{s.title}</div>
-                  <div className="mt-0.5 text-xs text-slate-500">
-                    {s.category?.name} &bull; {s.difficulty} &bull; {Math.ceil(s.actual_duration_seconds / 60)}m
+            {sessions.slice(0, 6).map((s) => {
+              const targetHref =
+                s.status === "completed"
+                  ? `/dashboard/reports/${s.public_id}`
+                  : `/interview/${s.public_id}`;
+              return (
+                <div
+                  key={s.public_id}
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-6"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-slate-900">{s.title}</div>
+                    <div className="mt-0.5 text-xs text-slate-500">
+                      {s.category?.name} &bull; {s.difficulty} &bull;{" "}
+                      {Math.ceil(s.actual_duration_seconds / 60)}m
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {s.assessment?.overall_score != null && (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                        {Number(s.assessment.overall_score).toFixed(0)}/100
+                      </span>
+                    )}
+                    <Link
+                      href={targetHref}
+                      onClick={() =>
+                        setNavigatingLabel(
+                          s.status === "completed"
+                            ? "Loading interview report..."
+                            : "Opening live interview room..."
+                        )
+                      }
+                      className="rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB]"
+                    >
+                      {s.status === "completed" ? "Report" : "Resume"}
+                    </Link>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  {s.assessment?.overall_score != null && (
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                      {Number(s.assessment.overall_score).toFixed(1)}/100
-                    </span>
-                  )}
-                  <Link
-                    href={
-                      s.status === "completed"
-                        ? `/dashboard/reports/${s.public_id}`
-                        : `/interview/${s.public_id}`
-                    }
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    {s.status === "completed" ? "View Report" : "Resume"}
-                  </Link>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

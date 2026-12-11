@@ -1,28 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowLeft,
   Camera,
   CameraOff,
   Captions,
-  CheckCircle2,
   ExternalLink,
   KeyRound,
-  Languages,
   Mic,
   MicOff,
   PhoneOff,
   RefreshCw,
   Send,
-  Sparkles,
-  Volume2,
   Wifi,
+  X,
 } from "lucide-react";
 import { API_BASE_URL, apiFetch } from "@/lib/api";
 import { GeminiLiveAudioClient } from "@/lib/gemini-live-client";
 import { getInterviewerPersona, InterviewerAvatar } from "@/components/InterviewerAvatar";
+import { LanguageFlagSelect } from "@/components/LanguageFlagSelect";
+import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 
 interface SessionDetail {
   public_id: string;
@@ -123,23 +124,19 @@ export default function LiveInterviewRoomPage() {
 
   // Pre-call audio setup & microphone connection state
   const [callStarted, setCallStarted] = useState(false);
-  const [audioDevices, setAudioDevices] = useState<MediaDeviceInfo[]>([]);
+  const [connectingCall, setConnectingCall] = useState(false);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
-  const [micPermissionState, setMicPermissionState] = useState<
-    "idle" | "checking" | "connected" | "denied"
-  >("idle");
   const [micError, setMicError] = useState<string | null>(null);
-  const [handsFreeAutoListen, setHandsFreeAutoListen] = useState(true);
 
   const [connMode, setConnMode] = useState<"gemini_live" | "simulator" | null>(null);
   const [connStatus, setConnStatus] = useState<
     "ready" | "connecting" | "connected" | "reconnecting" | "closed" | "error"
   >("ready");
-  const [statusMessage, setStatusMessage] = useState<string>("Ready to connect microphone");
+  const [statusMessage, setStatusMessage] = useState<string>("Ready");
   const [goAwayWarning, setGoAwayWarning] = useState<string | null>(null);
 
   const [muted, setMuted] = useState(false);
-  const [showCaptions, setShowCaptions] = useState(true);
+  const [showCaptions, setShowCaptions] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [micLevel, setMicLevel] = useState(0);
@@ -173,10 +170,6 @@ export default function LiveInterviewRoomPage() {
   useEffect(() => {
     mutedRef.current = muted;
   }, [muted]);
-
-  useEffect(() => {
-    handsFreeRef.current = handsFreeAutoListen;
-  }, [handsFreeAutoListen]);
 
   // Load session metadata + check whether Google AI Studio Gemini Live is configured on backend
   useEffect(() => {
@@ -227,13 +220,12 @@ export default function LiveInterviewRoomPage() {
   // Connect real microphone and drive live decibel level meter
   const connectMicrophoneMonitor = useCallback(
     async (deviceId?: string): Promise<MediaStream | null> => {
-      setMicPermissionState("checking");
       setMicError(null);
       stopMicMonitor();
 
       try {
         if (!navigator.mediaDevices?.getUserMedia) {
-          throw new Error("Microphone API is unavailable. Use HTTPS or localhost.");
+          throw new Error("Microphone access is unavailable. Please use HTTPS or a modern browser.");
         }
 
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -247,12 +239,10 @@ export default function LiveInterviewRoomPage() {
         });
 
         micMonitorStreamRef.current = stream;
-        setMicPermissionState("connected");
 
-        // Enumerate microphones now that permission is granted
+        // Enumerate default microphone device ID once permission is granted
         const devices = await navigator.mediaDevices.enumerateDevices();
         const mics = devices.filter((d) => d.kind === "audioinput");
-        setAudioDevices(mics);
         if (!deviceId && mics[0]?.deviceId) {
           setSelectedDeviceId(mics[0].deviceId);
         }
@@ -292,12 +282,18 @@ export default function LiveInterviewRoomPage() {
 
         return stream;
       } catch (err) {
-        setMicPermissionState("denied");
-        setMicError(
-          err instanceof Error
-            ? err.message
-            : "Microphone permission was denied. Check browser site settings."
-        );
+        const domName = err instanceof DOMException ? err.name : "";
+        if (domName === "NotAllowedError" || domName === "PermissionDeniedError") {
+          setMicError(
+            "Microphone permission is blocked. Allow microphone access in your browser bar and tap Start again."
+          );
+        } else {
+          setMicError(
+            err instanceof Error
+              ? err.message
+              : "Could not access your microphone. Check your browser permissions and retry."
+          );
+        }
         return null;
       }
     },
@@ -426,14 +422,9 @@ export default function LiveInterviewRoomPage() {
   );
 
   const connectLive = useCallback(
-    async (resumeHandle?: string | null) => {
-      setCallStarted(true);
-      setConnStatus(resumeHandle ? "reconnecting" : "connecting");
-      setStatusMessage(
-        resumeHandle
-          ? "Resuming live voice session..."
-          : "Connecting microphone & minting short-lived Gemini Live credentials..."
-      );
+    async (resumeHandle?: string | null, allowKeyboardFallback = false) => {
+      setConnectingCall(true);
+      setMicError(null);
 
       // Unlock AudioContext inside user click gesture so browser NEVER mutes human voice output
       const AudioCtx =
@@ -444,11 +435,21 @@ export default function LiveInterviewRoomPage() {
         await unlockedOutputCtx.resume().catch(() => {});
       }
 
-      // Connect real microphone now inside the user gesture
+      // Automatically request microphone permission if needed
       const activeMicStream =
         micMonitorStreamRef.current?.active
           ? micMonitorStreamRef.current
           : await connectMicrophoneMonitor(selectedDeviceId || undefined);
+
+      if (!activeMicStream && !allowKeyboardFallback) {
+        unlockedOutputCtx.close().catch(() => {});
+        setConnectingCall(false);
+        return;
+      }
+
+      setCallStarted(true);
+      setConnStatus(resumeHandle ? "reconnecting" : "connecting");
+      setStatusMessage(resumeHandle ? "Reconnecting..." : "Connecting...");
 
       try {
         const res = await apiFetch<{
@@ -480,18 +481,14 @@ export default function LiveInterviewRoomPage() {
         }
 
         if (res.connection.mode === "gemini_live" && res.connection.ephemeral_token) {
-          // Hand off mic stream directly to Gemini 3.8 Live audio engine
+          // Hand off mic stream directly to Gemini Live audio engine
           stopMicMonitor();
           liveClientRef.current?.disconnect();
 
           const client = new GeminiLiveAudioClient({
             onStatusChange: (st, detail) => {
               setConnStatus(st);
-              setStatusMessage(
-                st === "connected"
-                  ? `Google AI Studio Live • ${res.connection.model}`
-                  : detail || st
-              );
+              setStatusMessage(st === "connected" ? "Live" : detail || st);
             },
             onInputTranscript: (chunk) => {
               inputBufferRef.current += chunk;
@@ -530,10 +527,10 @@ export default function LiveInterviewRoomPage() {
               resumeHandleRef.current = handle;
             },
             onGoAway: (timeLeft) => {
-              setGoAwayWarning(`Connection refreshing in ${timeLeft}. Auto-resuming context...`);
+              setGoAwayWarning(`Refreshing connection (${timeLeft})...`);
               if (resumeHandleRef.current) {
                 setTimeout(() => {
-                  connectLive(resumeHandleRef.current);
+                  connectLive(resumeHandleRef.current, true);
                   setGoAwayWarning(null);
                 }, 1500);
               }
@@ -552,12 +549,19 @@ export default function LiveInterviewRoomPage() {
             deviceId: selectedDeviceId || null,
             existingStream: activeMicStream,
             unlockedOutputCtx,
+            initialTextPrompt:
+              res.connection.opening_prompt !== undefined
+                ? res.connection.opening_prompt
+                : undefined,
           });
         } else {
-          // Simulator mode: keep live mic waveform connected + hands-free voice dictation + best neural browser voice
+          // Simulator mode: keep live mic connected + hands-free voice dictation + neural browser voice
           unlockedOutputCtx.close().catch(() => {});
           setConnStatus("connected");
-          setStatusMessage("Mic Connected • Local Simulator Mode");
+          setStatusMessage("Live");
+          if (allowKeyboardFallback) {
+            setShowCaptions(true);
+          }
           const openingText =
             res.connection.opening_prompt ||
             existing.data?.[existing.data.length - 1]?.text;
@@ -573,6 +577,8 @@ export default function LiveInterviewRoomPage() {
         setStatusMessage(
           err instanceof Error ? err.message : "Unable to connect to interview session."
         );
+      } finally {
+        setConnectingCall(false);
       }
     },
     [
@@ -775,7 +781,6 @@ export default function LiveInterviewRoomPage() {
   };
 
   const totalLimitSec = (session?.target_duration_minutes || 10) * 60;
-  const remainingSec = Math.max(0, totalLimitSec - elapsedSeconds);
   const formatClock = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -785,423 +790,358 @@ export default function LiveInterviewRoomPage() {
     [...transcript].reverse().find((t) => t.speaker === "interviewer")?.text || "";
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-900">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
-        <div>
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-blue-600">
-            {session?.category?.name || "AI Interview Studio"} &bull; {session?.difficulty || "realistic"}
-          </div>
-          <h1 className="text-sm font-bold text-slate-900 sm:text-base">
-            {session?.title || "Loading session..."}
+    <div className="flex min-h-screen flex-col bg-[#F8FBFF] text-slate-900">
+      {connectingCall && (
+        <WorkspaceLoader overlay label="Connecting microphone &amp; AI officer..." />
+      )}
+      {ending && (
+        <WorkspaceLoader
+          overlay
+          label="Finishing interview &amp; generating your feedback report..."
+        />
+      )}
+
+      {/* Clean Single-Row Top Bar */}
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-2.5 border-b border-[#DCE8F8] bg-white/95 px-4 py-2.5 backdrop-blur sm:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {!callStarted && (
+            <Link
+              href="/dashboard"
+              aria-label="Back to dashboard"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          )}
+          <h1 className="truncate text-sm font-extrabold text-[#0F172A] sm:text-base">
+            {session?.title || "Visa Interview"}
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           {languageBadge && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+            <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200 sm:inline-flex">
               {languageBadge}
             </span>
           )}
-          <div
-            title="Switch officer language anytime mid-interview without losing your place"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-[#EFF6FF]/70 px-3 py-1 text-xs font-medium text-[#0F172A]"
-          >
-            <Languages className="h-3.5 w-3.5 text-[#2563EB]" />
-            <span className="hidden text-[11px] font-semibold text-[#475569] md:inline">
-              Language:
-            </span>
-            <select
-              aria-label="Switch interview language"
-              value={session?.language || "en"}
-              onChange={(e) => handleLiveLanguageChange(e.target.value)}
-              className="cursor-pointer bg-transparent text-xs font-bold text-[#1D4ED8] outline-none"
-            >
-              {LIVE_SWITCH_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
+          <LanguageFlagSelect
+            compact
+            value={session?.language || "en"}
+            options={LIVE_SWITCH_LANGUAGES}
+            onChange={handleLiveLanguageChange}
+            ariaLabel="Switch interview language"
+          />
+
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] px-2.5 py-1 font-mono text-xs font-bold text-white">
             <Wifi
-              className={`h-3.5 w-3.5 ${
+              className={`h-3 w-3 ${
                 connStatus === "connected"
-                  ? "text-emerald-600"
+                  ? "text-emerald-400"
                   : connStatus === "error"
-                  ? "text-red-500"
-                  : "text-amber-500"
+                  ? "text-red-400"
+                  : "text-amber-300"
               }`}
             />
-            <span className="hidden sm:inline">{statusMessage}</span>
+            <span>
+              {formatClock(elapsedSeconds)} / {formatClock(totalLimitSec)}
+            </span>
           </div>
-
-          <div className="rounded-full bg-slate-900 px-3 py-1 font-mono text-xs font-semibold text-white">
-            {formatClock(elapsedSeconds)} / {formatClock(totalLimitSec)}
-          </div>
-
-          <button
-            type="button"
-            disabled={ending}
-            onClick={handleEndInterview}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
-          >
-            <PhoneOff className="h-3.5 w-3.5" />
-            {ending ? "Generating Report..." : "End Interview"}
-          </button>
         </div>
       </header>
 
-      {/* Google AI Studio Live Human Voice Banner when key not yet configured */}
+      {/* Admin notice only if Gemini Live key is completely unconfigured */}
       {geminiConfiguredOnServer === false && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-200 bg-blue-50/80 px-4 py-2.5 text-xs text-blue-950 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-200 bg-blue-50/80 px-4 py-2 text-xs text-blue-950 sm:px-6">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 shrink-0 text-blue-600" />
-            <span>
-              <strong>Want ultra-realistic human voice?</strong> Connect your{" "}
-              <strong>Google AI Studio API key</strong> (Gemini 3.8 Live) in Admin Setup — currently
-              using local browser voice &amp; microphone simulator.
-            </span>
+            <KeyRound className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+            <span>Running local voice simulator (AI Studio key not set).</span>
           </div>
           <a
             href={adminSetupUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 font-semibold text-white hover:bg-blue-700"
+            className="inline-flex items-center gap-1 font-bold text-blue-700 hover:underline"
           >
-            Configure Google AI Studio Key <ExternalLink className="h-3.5 w-3.5" />
+            Admin Setup <ExternalLink className="h-3 w-3" />
           </a>
         </div>
       )}
 
       {goAwayWarning && (
-        <div className="flex items-center justify-center gap-2 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-900">
-          <AlertTriangle className="h-4 w-4" />
+        <div className="flex items-center justify-center gap-2 bg-amber-50 px-4 py-1.5 text-xs font-medium text-amber-900">
+          <AlertTriangle className="h-3.5 w-3.5" />
           {goAwayWarning}
         </div>
       )}
 
       {connStatus === "error" && (
-        <div className="flex items-center justify-center gap-3 bg-red-50 px-4 py-3 text-xs text-red-800">
+        <div className="flex flex-wrap items-center justify-center gap-3 bg-red-50 px-4 py-2.5 text-xs text-red-800">
           <span>{statusMessage}</span>
           <button
             type="button"
-            onClick={() => connectLive(resumeHandleRef.current)}
-            className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-3 py-1 font-semibold text-white"
+            onClick={() => connectLive(resumeHandleRef.current, true)}
+            className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 font-semibold text-white"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Retry Connection
+            <RefreshCw className="h-3 w-3" /> Retry
           </button>
         </div>
       )}
 
-      {/* Pre-Call Microphone & Voice Ready Gate (Unlocks Browser AudioContext + Mic Permission) */}
+      {/* Pre-Start Screen: Clean, Minimal Officer Card + Sticky Bottom Start CTA */}
       {!callStarted ? (
-        <main className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-4 py-10">
-          <div className="w-full rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                  geminiConfiguredOnServer
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-blue-50 text-blue-700"
-                }`}
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                {geminiConfiguredOnServer
-                  ? "Google AI Studio • Gemini 3.8 Live Human Voice"
-                  : "Microphone & Browser Voice Ready"}
-              </span>
-              <span className="text-xs text-slate-500">
-                Voice: <strong>{session?.voice_name || "Kore"}</strong>
-              </span>
-            </div>
-
-            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-              {persona.imageSrc ? (
-                <img
-                  src={persona.imageSrc}
-                  alt={persona.name}
-                  className="h-16 w-24 rounded-xl object-cover object-top shadow-xs"
-                />
-              ) : (
-                <div className="flex h-16 w-24 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-slate-900 text-lg font-bold text-white shadow-xs">
-                  {persona.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </div>
-              )}
-              <div>
-                <div className="text-sm font-bold text-slate-900">{persona.name}</div>
-                <div className="text-xs text-slate-600">{persona.roleTitle}</div>
-                <div className="mt-0.5 text-[11px] text-slate-500">
-                  Ready in the interview room &bull; Natural human voice ({session?.voice_name || "Kore"})
-                </div>
-              </div>
-            </div>
-
-            <h2 className="mt-5 text-2xl font-bold text-slate-900">
-              Connect Your Microphone to Begin
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Browsers require a click to unlock live microphone streaming and speaker audio. Test
-              your microphone below, then click <strong>Start Live Voice Interview</strong>.
-            </p>
-
-            {/* Mic Test & Device Picker */}
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => connectMicrophoneMonitor(selectedDeviceId || undefined)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
-                >
-                  <Mic className="h-4 w-4 text-blue-600" />
-                  {micPermissionState === "connected"
-                    ? "Microphone Active (Speak to test)"
-                    : "Connect & Test Microphone"}
-                </button>
-
-                {micPermissionState === "connected" && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                    <CheckCircle2 className="h-4 w-4" /> Live input detected
-                  </span>
+        <>
+          <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-8">
+            <div className="w-full rounded-3xl border border-[#DCE8F8] bg-white p-6 text-center shadow-[0_14px_34px_-16px_rgba(37,99,235,0.16)] sm:p-8">
+              <div className="mx-auto h-28 w-28 overflow-hidden rounded-3xl border-2 border-[#DBEAFE] bg-slate-100 shadow-sm">
+                {persona.imageSrc ? (
+                  <img
+                    src={persona.imageSrc}
+                    alt={persona.name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-600 to-slate-900 text-2xl font-bold text-white">
+                    {persona.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
+                  </div>
                 )}
               </div>
 
-              {audioDevices.length > 0 && (
-                <div className="mt-4">
-                  <label className="block text-xs font-medium text-slate-600">
-                    Selected Microphone
-                  </label>
-                  <select
-                    value={selectedDeviceId}
-                    onChange={(e) => {
-                      setSelectedDeviceId(e.target.value);
-                      connectMicrophoneMonitor(e.target.value);
-                    }}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
-                  >
-                    {audioDevices.map((d, idx) => (
-                      <option key={d.deviceId} value={d.deviceId}>
-                        {d.label || `Microphone ${idx + 1}`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Real-time live mic meter */}
-              <div className="mt-4">
-                <div className="flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Live Microphone Level</span>
-                  <span>{Math.round(micLevel * 100)}%</span>
-                </div>
-                <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                  <div
-                    className="h-full rounded-full bg-emerald-500 transition-all duration-75"
-                    style={{ width: `${Math.max(4, Math.round(micLevel * 100))}%` }}
-                  />
-                </div>
+              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#F0FDFA] px-3 py-1 text-[11px] font-bold text-[#0D9488] ring-1 ring-[#99F6E4]">
+                <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
+                Officer Ready &bull; {session?.target_duration_minutes || 10} min
               </div>
+
+              <h2 className="mt-2.5 text-xl font-extrabold text-[#0F172A]">{persona.name}</h2>
+              <p className="text-xs font-semibold text-[#64748B]">{persona.roleTitle}</p>
+
+              <p className="mt-3 text-xs leading-5 text-slate-500">
+                Tap start below to allow microphone access. Your officer will ask if you are ready
+                before beginning Question 1.
+              </p>
 
               {micError && (
-                <p className="mt-3 text-xs text-red-700">
-                  {micError} — You can still proceed and answer via keyboard if no mic is attached.
-                </p>
+                <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-left text-xs text-red-800">
+                  <p className="font-semibold">{micError}</p>
+                  <button
+                    type="button"
+                    onClick={() => connectLive(null, true)}
+                    className="mt-2 font-bold text-[#2563EB] underline"
+                  >
+                    Continue with keyboard answers instead &rarr;
+                  </button>
+                </div>
               )}
             </div>
+          </main>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          {/* Sticky Bottom Connect Mic & Start CTA */}
+          <div className="sticky bottom-0 z-30 border-t border-[#DCE8F8] bg-white/95 px-4 py-3.5 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.14)] backdrop-blur-md">
+            <div className="mx-auto max-w-md">
               <button
                 type="button"
+                disabled={connectingCall}
                 onClick={() => connectLive(null)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
               >
-                <Volume2 className="h-4 w-4" />
-                Connect Mic &amp; Start Live Voice Interview
+                <Mic className="h-4 w-4 shrink-0" />
+                <span>Connect Mic &amp; Start Live Voice Interview</span>
               </button>
             </div>
           </div>
-        </main>
+        </>
       ) : (
-        /* Main Live Studio Area */
-        <main className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 py-6 lg:grid-cols-12">
-          {/* Left/Center Lifelike Human Interviewer Video Stage */}
-          <div className="flex flex-col justify-between gap-4 rounded-3xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 lg:col-span-7">
-            <div className="flex w-full items-center justify-between px-1 text-xs text-slate-500">
-              <span>
-                Interviewer: <strong>{persona.name}</strong> (
-                {connMode === "gemini_live" ? "Gemini 3.8 Live Human Voice" : "Browser Neural TTS"})
-              </span>
-              <span>Time left: {formatClock(remainingSec)}</span>
-            </div>
+        /* Active Live Call Stage: Distraction-Free Portrait + Optional Captions Toggle + Sticky Bottom End Button */
+        <>
+          <main
+            className={`mx-auto flex w-full flex-1 flex-col justify-center gap-4 px-4 py-4 sm:py-6 ${
+              showCaptions ? "max-w-5xl lg:grid lg:grid-cols-12 lg:items-start" : "max-w-xl"
+            }`}
+          >
+            {/* Officer Video Stage */}
+            <div
+              className={`flex flex-col gap-3.5 rounded-3xl border border-[#DCE8F8] bg-white p-3.5 shadow-xs sm:p-4 ${
+                showCaptions ? "lg:col-span-7" : "w-full"
+              }`}
+            >
+              <InterviewerAvatar
+                voiceName={session?.voice_name}
+                categorySlug={session?.category?.slug}
+                aiSpeaking={aiSpeaking}
+                aiLevel={aiLevel}
+                userSpeaking={listeningSpeech || micLevel > 0.06}
+                micLevel={micLevel}
+                muted={muted}
+                cameraOn={cameraOn}
+                videoRef={videoRef}
+                interimSpeech={showCaptions ? interimSpeech : undefined}
+                latestAiLine={showCaptions ? latestAiLine : undefined}
+              />
 
-            <InterviewerAvatar
-              voiceName={session?.voice_name}
-              categorySlug={session?.category?.slug}
-              aiSpeaking={aiSpeaking}
-              aiLevel={aiLevel}
-              userSpeaking={listeningSpeech || micLevel > 0.06}
-              micLevel={micLevel}
-              muted={muted}
-              cameraOn={cameraOn}
-              videoRef={videoRef}
-              interimSpeech={interimSpeech}
-              latestAiLine={showCaptions ? latestAiLine : undefined}
-            />
-
-            {liveHint && session?.mode?.allows_hints && (
-              <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-900">
-                {liveHint}
-              </div>
-            )}
-
-            {/* Hardware Control Bar */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-              {connMode === "simulator" && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    listeningSpeech ? stopSpeechRecognition() : startHandsFreeRecognition()
-                  }
-                  className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold shadow-sm transition ${
-                    listeningSpeech
-                      ? "bg-emerald-600 text-white"
-                      : "bg-blue-600 text-white hover:bg-blue-700"
-                  }`}
-                >
-                  <Mic className="h-4 w-4" />
-                  {listeningSpeech ? "Listening (Click to Stop)" : "Speak Now"}
-                </button>
+              {liveHint && session?.mode?.allows_hints && (
+                <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs text-blue-900">
+                  {liveHint}
+                </div>
               )}
 
-              <button
-                type="button"
-                onClick={toggleMute}
-                className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold shadow-sm transition ${
-                  muted
-                    ? "bg-red-100 text-red-700"
-                    : "bg-slate-900 text-white hover:bg-slate-800"
-                }`}
-              >
-                {muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                {muted ? "Unmute Mic" : "Mic Live"}
-              </button>
-
-              {connMode === "simulator" && (
-                <button
-                  type="button"
-                  onClick={() => setHandsFreeAutoListen((v) => !v)}
-                  className={`rounded-full border px-3.5 py-3 text-xs font-semibold ${
-                    handsFreeAutoListen
-                      ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                      : "border-slate-200 bg-white text-slate-600"
-                  }`}
-                >
-                  Auto-Listen: {handsFreeAutoListen ? "ON" : "OFF"}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={toggleCamera}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                {cameraOn ? <CameraOff className="h-4 w-4" /> : <Camera className="h-4 w-4" />}
-                {cameraOn ? "Hide Camera" : "My Camera"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowCaptions((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-3 text-xs font-semibold ${
-                  showCaptions
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-slate-200 bg-white text-slate-700"
-                }`}
-              >
-                <Captions className="h-4 w-4" />
-                Captions
-              </button>
-
-              <button
-                type="button"
-                onClick={() => connectLive(resumeHandleRef.current)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <RefreshCw className="h-4 w-4" />
-                Reconnect
-              </button>
-            </div>
-          </div>
-
-          {/* Right Panel: Live Captions & Interactive Response Box */}
-          <div className="flex flex-col rounded-3xl border border-slate-200 bg-white lg:col-span-5">
-            <div className="border-b border-slate-100 px-5 py-3.5">
-              <h2 className="text-sm font-bold text-slate-900">Live Captions &amp; Transcript</h2>
-              <p className="text-xs text-slate-500">
-                {connMode === "gemini_live"
-                  ? "Speak naturally into your mic — Gemini 3.8 Live listens continuously and supports instant barge-in."
-                  : "Your microphone is active with auto-listen, or type an answer below at any time."}
-              </p>
-            </div>
-
-            <div className="flex-1 space-y-3 overflow-y-auto p-5" style={{ maxHeight: "52vh" }}>
-              {!showCaptions ? (
-                <div className="py-12 text-center text-xs text-slate-400">
-                  Captions hidden. Your full transcript is still encrypted and saved for your report.
-                </div>
-              ) : transcript.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-400">
-                  Waiting for the AI interviewer to begin...
-                </div>
-              ) : (
-                transcript.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`rounded-2xl p-3.5 text-sm leading-6 ${
-                      item.speaker === "interviewer"
-                        ? "mr-6 border border-slate-200 bg-slate-50 text-slate-800"
-                        : "ml-6 border border-blue-100 bg-blue-50/70 text-slate-900"
+              {/* Minimal Call Control Pills */}
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {connMode === "simulator" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      listeningSpeech ? stopSpeechRecognition() : startHandsFreeRecognition()
+                    }
+                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-2xs transition ${
+                      listeningSpeech
+                        ? "bg-emerald-600 text-white"
+                        : "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
                     }`}
                   >
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      {item.speaker === "interviewer" ? "AI Interviewer" : "You"}
-                    </div>
-                    <p className="mt-1">{item.text}</p>
-                  </div>
-                ))
-              )}
+                    <Mic className="h-3.5 w-3.5" />
+                    {listeningSpeech ? "Listening..." : "Speak"}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition ${
+                    muted
+                      ? "bg-red-100 text-red-700 ring-1 ring-red-200"
+                      : "bg-[#0F172A] text-white hover:bg-slate-800"
+                  }`}
+                >
+                  {muted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+                  {muted ? "Unmute" : "Mic Live"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleCamera}
+                  className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                    cameraOn
+                      ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {cameraOn ? <CameraOff className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
+                  {cameraOn ? "Hide Cam" : "Camera"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowCaptions((v) => !v)}
+                  className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                    showCaptions
+                      ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <Captions className="h-3.5 w-3.5" />
+                  {showCaptions ? "Hide Captions" : "Show Captions"}
+                </button>
+
+                {(connStatus === "closed" || connStatus === "error") && (
+                  <button
+                    type="button"
+                    onClick={() => connectLive(resumeHandleRef.current, true)}
+                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Reconnect
+                  </button>
+                )}
+              </div>
             </div>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                sendCandidateResponse();
-              }}
-              className="flex items-center gap-2 border-t border-slate-100 p-4"
-            >
-              <input
-                type="text"
-                value={typedInput}
-                onChange={(e) => setTypedInput(e.target.value)}
-                placeholder="Type an answer (or speak directly into your microphone)..."
-                className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-600"
-              />
+            {/* Collapsible Captions & Text Drawer (Hidden by default to eliminate distraction) */}
+            {showCaptions && (
+              <div className="flex flex-col rounded-3xl border border-[#DCE8F8] bg-white shadow-xs lg:col-span-5">
+                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                  <h2 className="text-xs font-extrabold uppercase tracking-wide text-slate-700">
+                    Live Captions
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowCaptions(false)}
+                    aria-label="Hide captions"
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Hide
+                  </button>
+                </div>
+
+                <div className="flex-1 space-y-2.5 overflow-y-auto p-4" style={{ maxHeight: "38vh" }}>
+                  {transcript.length === 0 ? (
+                    <div className="py-8 text-center text-xs text-slate-400">
+                      Listening for live speech...
+                    </div>
+                  ) : (
+                    transcript.map((item) => (
+                      <div
+                        key={item.id}
+                        className={`rounded-2xl px-3.5 py-2.5 text-xs leading-5 sm:text-sm ${
+                          item.speaker === "interviewer"
+                            ? "mr-4 border border-slate-200 bg-slate-50 text-slate-800"
+                            : "ml-4 border border-blue-100 bg-blue-50/70 text-slate-900"
+                        }`}
+                      >
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          {item.speaker === "interviewer" ? persona.name : "You"}
+                        </div>
+                        <p className="mt-0.5">{item.text}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    sendCandidateResponse();
+                  }}
+                  className="flex items-center gap-2 border-t border-slate-100 p-3"
+                >
+                  <input
+                    type="text"
+                    value={typedInput}
+                    onChange={(e) => setTypedInput(e.target.value)}
+                    placeholder="Or type a reply..."
+                    className="flex-1 rounded-full border border-slate-300 px-3.5 py-2 text-xs outline-none focus:border-[#2563EB] sm:text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sendingTurn || !typedInput.trim()}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Send
+                  </button>
+                </form>
+              </div>
+            )}
+          </main>
+
+          {/* Sticky Bottom End Interview Bar */}
+          <div className="sticky bottom-0 z-30 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.12)] backdrop-blur-md">
+            <div className="mx-auto max-w-md">
               <button
-                type="submit"
-                disabled={sendingTurn || !typedInput.trim()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                type="button"
+                disabled={ending}
+                onClick={handleEndInterview}
+                className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-extrabold text-white shadow-[0_10px_24px_-8px_rgba(220,38,38,0.5)] transition hover:bg-red-700 active:scale-[0.98] disabled:opacity-60"
               >
-                <Send className="h-3.5 w-3.5" />
-                {sendingTurn ? "..." : "Send"}
+                <PhoneOff className="h-4 w-4" />
+                <span>{ending ? "Generating Report..." : "End Interview"}</span>
               </button>
-            </form>
+            </div>
           </div>
-        </main>
+        </>
       )}
     </div>
   );

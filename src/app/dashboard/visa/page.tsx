@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ExternalLink, Globe } from "lucide-react";
+import { IsoCountryFlag } from "@/components/CountryFlag";
 import { DashboardShell } from "@/components/DashboardShell";
+import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
 
 interface Country {
@@ -28,6 +30,7 @@ interface Country {
 export default function DashboardVisaPage() {
   const [countries, setCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
+  const [startingLabel, setStartingLabel] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch<{ data: Country[] }>("/countries")
@@ -37,27 +40,25 @@ export default function DashboardVisaPage() {
 
   return (
     <DashboardShell>
+      {startingLabel && <WorkspaceLoader overlay label={startingLabel} />}
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Visa Interview Preparation</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Select a destination country and visa category. Each country uses its own official-process
-          format, questionnaire, and consistency rubric.
+        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+          Choose a destination and visa category to begin your simulated interview.
         </p>
       </div>
 
       {loading ? (
-        <div className="mt-8 text-sm text-slate-500">Loading visa catalog...</div>
+        <WorkspaceLoader label="Loading visa destinations..." />
       ) : (
-        <div className="mt-6 space-y-6">
+        <div className="mt-5 space-y-5">
           {countries.map((country) => (
-            <section key={country.id} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <section key={country.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-xs font-bold text-blue-700">
-                    {country.iso_code}
-                  </span>
+                  <IsoCountryFlag code={country.iso_code} circular className="h-8 w-8" />
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">{country.name}</h2>
+                    <h2 className="text-base font-bold text-slate-900 sm:text-lg">{country.name}</h2>
                     <p className="text-xs text-slate-500">{country.region}</p>
                   </div>
                 </div>
@@ -68,30 +69,28 @@ export default function DashboardVisaPage() {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-blue-600"
                   >
-                    Official Process Info <ExternalLink className="h-3.5 w-3.5" />
+                    Official Info <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>
 
-              <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
                 {country.visa_types.map((v) => (
                   <div
                     key={v.id}
                     className="flex flex-col justify-between rounded-xl border border-slate-200/80 p-4"
                   >
                     <div>
-                      <div className="flex items-center justify-between">
-                        <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
-                          {v.code}
-                        </span>
-                        <span className="text-[11px] text-slate-400">v{v.content_version}</span>
-                      </div>
-                      <h3 className="mt-2 font-semibold text-slate-900">{v.name}</h3>
+                      <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
+                        {v.code}
+                      </span>
+                      <h3 className="mt-2 text-sm font-bold text-slate-900">{v.name}</h3>
                       <p className="mt-1 text-xs leading-5 text-slate-600">{v.description}</p>
                     </div>
                     <Link
                       href={`/dashboard/start?category=visa&visa=${v.slug}`}
-                      className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+                      onClick={() => setStartingLabel(`Opening ${v.code} interview setup...`)}
+                      className="mt-3.5 inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
                     >
                       <Globe className="h-3.5 w-3.5" />
                       Practice {v.code} <ArrowRight className="h-3.5 w-3.5" />

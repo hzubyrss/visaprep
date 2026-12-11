@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, CheckCircle2, CreditCard, Globe, RefreshCw, ShieldCheck, Sparkles, Tag, X } from "lucide-react";
+import { Check, CheckCircle2, CreditCard, RefreshCw, Sparkles, Tag, X } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
@@ -62,6 +62,7 @@ export default function BillingPage() {
   const [balance, setBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [showPromoBox, setShowPromoBox] = useState(false);
   const [promoInput, setPromoInput] = useState("");
   const [promoBusy, setPromoBusy] = useState(false);
   const [promoError, setPromoError] = useState<string | null>(null);
@@ -134,6 +135,7 @@ export default function BillingPage() {
       });
       setAppliedPromo(res.data);
       setPromoInput(res.data.code);
+      setShowPromoBox(true);
       trackPromoApplied(res.data.code, res.data.discount_type, res.data.discount_value);
     } catch (err) {
       setAppliedPromo(null);
@@ -146,9 +148,17 @@ export default function BillingPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    const urlPromo = (params.get("promo") || params.get("discount") || params.get("code") || "").trim().toUpperCase();
+    const urlPromo = (
+      params.get("promo") ||
+      params.get("discount") ||
+      params.get("code") ||
+      ""
+    )
+      .trim()
+      .toUpperCase();
     if (urlPromo) {
       setPromoInput(urlPromo);
+      setShowPromoBox(true);
       void validatePromoCode(urlPromo);
     }
   }, [validatePromoCode]);
@@ -196,9 +206,7 @@ export default function BillingPage() {
         return;
       }
 
-      setNotice(
-        `Activated ${plan.name} (${res.data?.mode || "server"} billing). Your credits have been refreshed.`
-      );
+      setNotice(`Activated ${plan.name}. Your credits have been updated.`);
       await Promise.all([loadData(), refreshUser()]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed.");
@@ -209,24 +217,105 @@ export default function BillingPage() {
 
   return (
     <DashboardShell>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Subscriptions &amp; Credits</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Active Plan: <strong>{user?.plan?.name || "Free Account"}</strong> &bull; Interview Credits:{" "}
-            <strong>{balance}</strong>
-          </p>
+      {/* Clean Single-Row Top Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+            Plans &amp; Credits
+          </h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8] ring-1 ring-[#BFDBFE]">
+            {user?.plan?.name || "Free Account"} &bull; {balance} Credits
+          </span>
         </div>
-        <button
-          type="button"
-          onClick={loadData}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowPromoBox((prev) => !prev)}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+              appliedPromo
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                : showPromoBox
+                ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            <Tag className="h-3.5 w-3.5" />
+            {appliedPromo ? `Code: ${appliedPromo.code}` : "Promo Code"}
+          </button>
+
+          <select
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+            aria-label="Billing display currency"
+            className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] outline-none focus:border-[#2563EB]"
+          >
+            <option value="USD">USD ($)</option>
+            <option value="PKR">PKR (Rs est.)</option>
+            <option value="INR">INR (₹ est.)</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={loadData}
+            disabled={loading}
+            aria-label="Refresh credits"
+            title="Refresh"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
       </div>
+
+      {/* Collapsible Compact Promo Code Input (Only visible when clicked or applied) */}
+      {(showPromoBox || appliedPromo) && (
+        <form
+          onSubmit={handleApplyPromo}
+          className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-[#DCE8F8] bg-white px-3.5 py-2.5 shadow-2xs"
+        >
+          <input
+            type="text"
+            value={promoInput}
+            onChange={(e) => {
+              setPromoInput(e.target.value.toUpperCase());
+              if (promoError) setPromoError(null);
+            }}
+            placeholder="Enter promo code"
+            aria-label="Discount code"
+            className="min-w-[160px] flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#0F172A] outline-none focus:border-[#2563EB] sm:max-w-[220px]"
+          />
+          <button
+            type="submit"
+            disabled={promoBusy}
+            className="inline-flex cursor-pointer items-center rounded-xl bg-[#2563EB] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+          >
+            {promoBusy ? "Checking..." : "Apply"}
+          </button>
+          {appliedPromo && (
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {appliedPromo.discount_type === "percentage"
+                ? `${appliedPromo.discount_value}% OFF applied`
+                : `${formatPrice(appliedPromo.discount_value, "USD")} OFF applied`}
+            </span>
+          )}
+          {promoError && <span className="text-xs font-semibold text-red-600">{promoError}</span>}
+          <button
+            type="button"
+            onClick={() => {
+              setAppliedPromo(null);
+              setPromoInput("");
+              setPromoError(null);
+              setShowPromoBox(false);
+            }}
+            aria-label="Close promo code"
+            className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </form>
+      )}
 
       {notice && (
         <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -240,123 +329,10 @@ export default function BillingPage() {
       )}
 
       {loading ? (
-        <WorkspaceLoader label="Loading VisaPrep plans &amp; packages..." />
+        <WorkspaceLoader label="Loading plans &amp; credit packs..." />
       ) : (
-        <section className="mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-[#1E3A8A]" />
-              <h2 className="text-base font-bold text-[#0F172A]">
-                VisaPrep &mdash; Interview Subscriptions &amp; Credit Packs
-              </h2>
-            </div>
-            <div className="flex items-center gap-2 text-xs">
-              <span className="font-semibold text-slate-500">Display:</span>
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                aria-label="Billing display currency"
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-[#0F172A]"
-              >
-                <option value="USD">USD ($)</option>
-                <option value="PKR">PKR (₨ est.)</option>
-                <option value="INR">INR (₹ est.)</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Discount / Promo Code Bar */}
-          <form
-            onSubmit={handleApplyPromo}
-            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#DCE8F8] bg-white px-4 py-3 shadow-2xs"
-          >
-            <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
-                <Tag className="h-4 w-4" />
-              </span>
-              <div>
-                <div>Have a Discount Code?</div>
-                <div className="font-normal text-[#64748B]">
-                  Apply an admin or partner code before checkout.
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-1 flex-wrap items-center justify-end gap-2 sm:flex-initial">
-              <input
-                type="text"
-                value={promoInput}
-                onChange={(e) => {
-                  setPromoInput(e.target.value.toUpperCase());
-                  if (promoError) setPromoError(null);
-                }}
-                placeholder="Enter code (e.g. VISA20)"
-                aria-label="Discount code"
-                className="min-w-[180px] rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase tracking-wide text-[#0F172A] outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-              />
-              <button
-                type="submit"
-                disabled={promoBusy}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
-              >
-                {promoBusy ? "Checking..." : "Apply"}
-              </button>
-              {appliedPromo && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAppliedPromo(null);
-                    setPromoInput("");
-                    setPromoError(null);
-                  }}
-                  title="Remove discount code"
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                >
-                  <X className="h-3.5 w-3.5" />
-                  Clear
-                </button>
-              )}
-            </div>
-
-            {promoError && (
-              <div className="w-full rounded-xl bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
-                {promoError}
-              </div>
-            )}
-            {appliedPromo && (
-              <div className="flex w-full items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                <span>
-                  Code <strong>{appliedPromo.code}</strong> applied:{" "}
-                  {appliedPromo.discount_type === "percentage"
-                    ? `${appliedPromo.discount_value}% OFF`
-                    : `${formatPrice(appliedPromo.discount_value, "USD")} OFF`}
-                  {appliedPromo.description ? ` — ${appliedPromo.description}` : ""}
-                </span>
-              </div>
-            )}
-          </form>
-
-          {isEstimatedCurrency && (
-            <p className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-2 text-xs text-blue-900">
-              {currency} values are display estimates only. Checkout is billed in USD.
-            </p>
-          )}
-
-          {/* South Asia & International Debit Card Checkout Tip */}
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-teal-200/80 bg-teal-50/60 px-3.5 py-2.5 text-xs text-slate-700">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
-            <div>
-              <strong className="text-[#0F172A]">Smooth Debit &amp; Virtual Card Checkout:</strong>{" "}
-              Using a debit or virtual card (including SadaPay, NayaPay, Meezan, HBL, UBL, HDFC, ICICI, or SBI)? Make sure{" "}
-              <strong>International / E-Commerce Transactions</strong> is switched ON in your banking app.{" "}
-              <span className="font-semibold text-[#0F766E]">
-                One-time Credit Packs clear instantly via 3D-Secure with zero recurring monthly auto-debit.
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-5">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {visaPlans
               .filter((p) => p.price_cents > 0)
               .map((plan) => {
@@ -367,9 +343,9 @@ export default function BillingPage() {
                 return (
                   <div
                     key={plan.slug}
-                    className={`flex flex-col justify-between rounded-2xl border bg-white p-6 ${
+                    className={`flex flex-col justify-between rounded-2xl border bg-white p-5 sm:p-6 ${
                       plan.is_featured
-                        ? "border-[#2563EB] ring-1 ring-[#2563EB]"
+                        ? "border-[#2563EB] shadow-[0_12px_28px_-14px_rgba(37,99,235,0.28)] ring-1 ring-[#2563EB]"
                         : isOneTime && plan.price_cents <= 2000
                         ? "border-teal-500/70 ring-1 ring-teal-500/30"
                         : "border-slate-200"
@@ -377,19 +353,19 @@ export default function BillingPage() {
                   >
                     <div>
                       {isOneTime && (
-                        <div className="mb-2.5 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                        <div className="mb-2 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
                           <Sparkles className="h-3 w-3" />
-                          No Monthly Auto-Renewal &bull; Credits Never Expire
+                          One-Time Pack &bull; Never Expires
                         </div>
                       )}
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-bold text-[#0F172A]">{plan.name}</h3>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-slate-600">
+                        <h2 className="font-bold text-[#0F172A]">{plan.name}</h2>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
                           {plan.billing_interval.replace("_", " ")}
                         </span>
                       </div>
-                      <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                        <span className="text-3xl font-bold text-[#0F172A]">
+                      <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
+                        <span className="text-3xl font-extrabold text-[#0F172A]">
                           {finalCents === 0 ? "Free" : formatDisplayPrice(finalCents)}
                         </span>
                         {hasDiscount && (
@@ -400,7 +376,7 @@ export default function BillingPage() {
                       </div>
                       {hasDiscount && appliedPromo && (
                         <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-                          Promo {appliedPromo.code} saved {formatPrice(discountCents, plan.currency)}
+                          Saved {formatPrice(discountCents, plan.currency)} with {appliedPromo.code}
                         </div>
                       )}
                       {isEstimatedCurrency && finalCents > 0 && (
@@ -408,11 +384,11 @@ export default function BillingPage() {
                           Billed as {formatPrice(finalCents, plan.currency)} USD
                         </div>
                       )}
-                      <div className="mt-1 text-xs font-semibold text-[#2563EB]">
+                      <div className="mt-1 text-xs font-bold text-[#2563EB]">
                         +{plan.monthly_credits} credits &bull; up to {plan.max_session_minutes}{" "}
                         min/session
                       </div>
-                      <ul className="mt-4 space-y-2 text-xs text-slate-600">
+                      <ul className="mt-3.5 space-y-2 text-xs text-slate-600">
                         {(plan.features || []).map((f) => (
                           <li key={f} className="flex items-start gap-2">
                             <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F766E]" />
@@ -425,7 +401,7 @@ export default function BillingPage() {
                       type="button"
                       disabled={busySlug !== null}
                       onClick={() => handleCheckout(plan)}
-                      className="mt-6 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                      className="mt-5 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#1D4ED8] disabled:opacity-60"
                     >
                       <CreditCard className="h-3.5 w-3.5" />
                       {busySlug === plan.slug
@@ -441,45 +417,41 @@ export default function BillingPage() {
         </section>
       )}
 
-      {/* Immutable Credit Ledger */}
-      <section className="mt-10 rounded-2xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-100 px-6 py-4">
-          <h2 className="text-base font-bold text-[#0F172A]">Immutable Credit Ledger</h2>
-          <p className="text-xs text-slate-500">
-            Every grant, purchase, reservation, and refund is recorded permanently with idempotency
-            protection.
-          </p>
-        </div>
-        <div className="divide-y divide-slate-100">
-          {ledger.length === 0 ? (
-            <div className="p-6 text-sm text-slate-500">No ledger activity yet.</div>
-          ) : (
-            ledger.map((row) => (
+      {/* Credit History */}
+      {ledger.length > 0 && (
+        <section className="mt-8 rounded-2xl border border-slate-200 bg-white">
+          <div className="border-b border-slate-100 px-5 py-3.5">
+            <h2 className="text-sm font-bold text-[#0F172A]">Credit History</h2>
+          </div>
+          <div className="divide-y divide-slate-100">
+            {ledger.map((row) => (
               <div
                 key={row.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-6 py-3.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm"
               >
                 <div>
-                  <div className="font-medium text-slate-900">{row.description}</div>
-                  <div className="text-xs text-slate-500">
-                    {row.entry_type} &bull; {new Date(row.created_at).toLocaleString()}
+                  <div className="text-xs font-semibold text-slate-900 sm:text-sm">
+                    {row.description}
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    {new Date(row.created_at).toLocaleString()}
                   </div>
                 </div>
                 <div className="text-right">
                   <div
-                    className={`font-bold ${
+                    className={`text-xs font-bold sm:text-sm ${
                       row.amount >= 0 ? "text-emerald-700" : "text-slate-700"
                     }`}
                   >
                     {row.amount >= 0 ? `+${row.amount}` : row.amount} cr
                   </div>
-                  <div className="text-xs text-slate-400">Balance: {row.balance_after}</div>
+                  <div className="text-[11px] text-slate-400">Balance: {row.balance_after}</div>
                 </div>
               </div>
-            ))
-          )}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </DashboardShell>
   );
 }

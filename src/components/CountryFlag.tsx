@@ -83,3 +83,41 @@ export function CountryFlag({
 }: CountryFlagProps) {
   return <IsoCountryFlag code={SLUG_TO_ISO[country]} className={className} circular={circular} />;
 }
+
+const LANGUAGE_TO_FLAG_ISO: Record<string, string> = {
+  en: "US",
+  "en-us": "US",
+  "en-gb": "GB",
+  ur: "PK",
+  hi: "IN",
+  ar: "SA",
+  pa: "IN",
+  bn: "BD",
+  es: "ES",
+  fr: "FR",
+  "pt-br": "BR",
+  pt: "PT",
+  "zh-hans": "CN",
+  zh: "CN",
+  fil: "PH",
+  tl: "PH",
+  de: "DE",
+  tr: "TR",
+  it: "IT",
+  id: "ID",
+  vi: "VN",
+  ru: "RU",
+  ja: "JP",
+  ko: "KR",
+  fa: "IR",
+};
+
+export function getFlagIsoForLanguage(langCode?: string | null): string {
+  if (!langCode) return "US";
+  const normalized = langCode.trim().toLowerCase();
+  if (LANGUAGE_TO_FLAG_ISO[normalized]) {
+    return LANGUAGE_TO_FLAG_ISO[normalized];
+  }
+  const base = normalized.split("-")[0];
+  return LANGUAGE_TO_FLAG_ISO[base] || "US";
+}

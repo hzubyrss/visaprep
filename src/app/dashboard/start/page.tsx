@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { IsoCountryFlag } from "@/components/CountryFlag";
+import { LanguageFlagSelect } from "@/components/LanguageFlagSelect";
 import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import {
   getOfficerByVoiceId,
@@ -619,37 +620,41 @@ function StartInterviewWizardInner() {
       router.push(`/interview/${created.data.public_id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start interview session.");
-    } finally {
       setBusy(false);
     }
   };
 
   const selectedOfficer = getOfficerByVoiceId(voiceName);
 
+  const languageSelectOptions = useMemo(
+    () =>
+      practiceLanguages.map((l) => ({
+        code: l.code,
+        label: l.name,
+        nativeLabel: l.native_name,
+      })),
+    [practiceLanguages]
+  );
+
   const renderPreferencesBlock = () => (
-    <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-      <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-        Language, Difficulty &amp; Audio
-      </h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="rounded-2xl border border-[#DCE8F8] bg-white p-4 shadow-2xs sm:p-6">
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700">Practice Language</label>
-          <select
+          <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+            Interview Language
+          </label>
+          <LanguageFlagSelect
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
-          >
-            {practiceLanguages.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-                {l.native_name && l.native_name !== l.name ? ` (${l.native_name})` : ""}
-              </option>
-            ))}
-          </select>
+            options={languageSelectOptions}
+            onChange={setLanguage}
+            ariaLabel="Select practice language"
+          />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">Interview Mode</label>
+          <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+            Interview Mode
+          </label>
           <select
             value={selectedModeId || ""}
             onChange={(e) => {
@@ -658,7 +663,7 @@ function StartInterviewWizardInner() {
               const m = modes.find((x) => x.id === id);
               if (m) setDifficulty(m.slug);
             }}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0F172A]"
           >
             {modes
               .filter((m) => m.slug !== "custom")
@@ -671,11 +676,13 @@ function StartInterviewWizardInner() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">Duration</label>
+          <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+            Duration
+          </label>
           <select
             value={durationMinutes}
             onChange={(e) => setDurationMinutes(Number(e.target.value))}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0F172A]"
           >
             <option value={5}>5 min (1 credit)</option>
             <option value={10}>10 min (2 credits)</option>
@@ -685,11 +692,13 @@ function StartInterviewWizardInner() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">AI Officer &amp; Voice</label>
+          <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
+            AI Officer
+          </label>
           <button
             type="button"
             onClick={() => setOfficerModalOpen(true)}
-            className="mt-1.5 flex w-full items-center justify-between gap-2.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-left text-sm transition hover:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+            className="mt-1.5 flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-left text-sm transition hover:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
           >
             <span className="flex min-w-0 items-center gap-2.5">
               <img
@@ -719,112 +728,130 @@ function StartInterviewWizardInner() {
       </div>
 
       {language !== "en" && (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
           <span>
             {languageDisclaimer ||
-              "Practice mode note: Most U.S. & UK visa interviews are conducted in English unless an embassy interpreter is approved. Use your selected language to structure clear logic, then rehearse in English too."}
+              "Most U.S. & UK interviews are in English — rehearse your answers here, and switch to English anytime mid-call."}
           </span>
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="mt-3.5 flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setMediaMode("audio")}
-          className={`rounded-lg border px-3.5 py-2 text-xs font-semibold ${
+          className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
             mediaMode === "audio"
-              ? "border-[#1E3A8A] bg-[#1E3A8A]/10 text-[#1E3A8A]"
+              ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
               : "border-slate-200 text-slate-600"
           }`}
         >
-          Audio Only (Recommended)
+          Voice Only
         </button>
         <button
           type="button"
           onClick={() => setMediaMode("video")}
-          className={`rounded-lg border px-3.5 py-2 text-xs font-semibold ${
+          className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
             mediaMode === "video"
-              ? "border-[#1E3A8A] bg-[#1E3A8A]/10 text-[#1E3A8A]"
+              ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
               : "border-slate-200 text-slate-600"
           }`}
         >
-          Audio + Local Camera Preview
+          Voice + Self Camera
         </button>
         <button
           type="button"
           onClick={runMicTest}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
-          <Mic className="h-3.5 w-3.5 text-[#1E3A8A]" />
+          <Mic className="h-3.5 w-3.5 text-[#2563EB]" />
           Test Mic
         </button>
         <button
           type="button"
           onClick={runSpeakerTest}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
           <Volume2 className="h-3.5 w-3.5 text-[#0F766E]" />
-          Test Speakers
+          Test Audio
         </button>
         {micTestStatus === "ok" && (
           <span className="text-xs font-semibold text-emerald-700">Mic ready</span>
         )}
         {micTestStatus === "error" && (
-          <span className="text-xs font-medium text-amber-700">Mic unavailable (text fallback ok)</span>
+          <span className="text-xs font-medium text-amber-700">Text fallback ok</span>
         )}
         {speakerTested && (
-          <span className="text-xs font-semibold text-emerald-700">Speaker tested</span>
+          <span className="text-xs font-semibold text-emerald-700">Audio ok</span>
         )}
       </div>
     </section>
   );
 
-  const renderConsentAndSubmit = (submitLabel: string) => (
-    <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-      <div className="space-y-3 text-xs text-slate-600">
-        <label className="flex items-start gap-2.5">
-          <input
-            type="checkbox"
-            checked={micConsent}
-            onChange={(e) => setMicConsent(e.target.checked)}
-            required
-            className="mt-0.5 rounded border-slate-300 text-[#1E3A8A]"
-          />
-          <span>
-            <strong>Microphone Consent (Required):</strong> I authorize temporary real-time
-            microphone streaming for this simulated voice interview and encrypted transcript.
-          </span>
-        </label>
-        <label className="flex items-start gap-2.5">
-          <input
-            type="checkbox"
-            checked={recordingConsent}
-            onChange={(e) => setRecordingConsent(e.target.checked)}
-            className="mt-0.5 rounded border-slate-300 text-[#1E3A8A]"
-          />
-          <span>
-            <strong>Optional Audio Retention:</strong> Save private playback under my retention
-            settings (off by default).
-          </span>
-        </label>
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <ShieldCheck className="h-4 w-4 text-[#0F766E]" />
-          Short-lived session tokens only &bull; Educational simulator
+  const renderConsentAndSubmit = (submitLabel: string, onBack?: () => void) => (
+    <>
+      <section className="rounded-2xl border border-[#DCE8F8] bg-white p-4 sm:p-5">
+        <div className="space-y-2.5 text-xs text-slate-600">
+          <label className="flex items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={micConsent}
+              onChange={(e) => setMicConsent(e.target.checked)}
+              required
+              className="mt-0.5 rounded border-slate-300 text-[#2563EB]"
+            />
+            <span>
+              <strong>Microphone access (required):</strong> Stream voice for this live AI practice
+              session and transcript.
+            </span>
+          </label>
+          <label className="flex items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={recordingConsent}
+              onChange={(e) => setRecordingConsent(e.target.checked)}
+              className="mt-0.5 rounded border-slate-300 text-[#2563EB]"
+            />
+            <span>
+              <strong>Save audio playback (optional):</strong> Keep private session audio in my
+              account.
+            </span>
+          </label>
         </div>
-        <button
-          type="submit"
-          disabled={busy}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#2563EB] px-7 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-8px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8] disabled:opacity-60"
-        >
-          {busy ? "Preparing Session..." : submitLabel}
-          <ArrowRight className="h-4 w-4" />
-        </button>
+      </section>
+
+      {/* Sticky Bottom Start Action Bar */}
+      <div className="sticky bottom-0 z-30 -mx-4 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.14)] backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border">
+        <div className="flex items-center justify-between gap-2.5">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50 sm:px-5 sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Back</span>
+            </button>
+          ) : (
+            <div className="hidden items-center gap-1.5 text-xs text-slate-500 sm:flex">
+              <ShieldCheck className="h-4 w-4 text-[#0F766E]" />
+              Encrypted AI simulation
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="group inline-flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60 sm:flex-initial sm:px-8"
+          >
+            <Mic className="h-4 w-4 shrink-0" />
+            <span>{busy ? "Preparing Interview..." : submitLabel}</span>
+            <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+          </button>
+        </div>
       </div>
-    </section>
+    </>
   );
 
   const activeCategoryObj =
@@ -832,48 +859,18 @@ function StartInterviewWizardInner() {
 
   return (
     <DashboardShell>
-      <div className="max-w-4xl">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      {busy && <WorkspaceLoader overlay label="Preparing your live AI visa interview..." />}
+
+      <div className="max-w-4xl pb-4">
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[26px]">
+            <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
               {selectedCategory === "visa" && !showAllTracks
                 ? "Configure Your Visa Interview"
                 : "Configure Your AI Interview"}
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">
-              {selectedCategory === "visa" && !showAllTracks
-                ? "Complete your quick consular profile below and speak live with an AI visa officer."
-                : "Choose your interview track, complete tap-based preparation inputs, and speak live with an adaptive AI interviewer."}
-            </p>
           </div>
-        </div>
-
-        {/* Focused Track Bar (removes other options from top once selected) or 4-Card Switcher */}
-        {!showAllTracks ? (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#BFDBFE] bg-gradient-to-r from-[#EFF6FF] via-[#F8FBFF] to-white px-4.5 py-3.5 shadow-[0_8px_24px_-14px_rgba(37,99,235,0.2)]">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-2xs">
-                <CategoryIcon slug={selectedCategory} className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-extrabold text-[#0F172A]">
-                    {activeCategoryObj?.name ||
-                      (selectedCategory === "visa"
-                        ? "Visa Interview Preparation"
-                        : "Selected Interview Track")}
-                  </span>
-                  <span className="rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0D9488] ring-1 ring-[#99F6E4]">
-                    Active Track
-                  </span>
-                </div>
-                {activeCategoryObj?.description && (
-                  <p className="mt-0.5 truncate text-xs text-[#64748B]">
-                    {activeCategoryObj.description}
-                  </p>
-                )}
-              </div>
-            </div>
+          {!showAllTracks && (
             <button
               type="button"
               onClick={() => setShowAllTracks(true)}
@@ -881,9 +878,12 @@ function StartInterviewWizardInner() {
             >
               Switch Track
             </button>
-          </div>
-        ) : (
-          <div className="mt-5 rounded-2xl border border-[#DCE8F8] bg-white p-4 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
+          )}
+        </div>
+
+        {/* Track Switcher (only shown when user clicks Switch Track) */}
+        {showAllTracks && (
+          <div className="mt-4 rounded-2xl border border-[#DCE8F8] bg-white p-4 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
                 Select Interview Track
@@ -922,11 +922,6 @@ function StartInterviewWizardInner() {
                     />
                     <div className="min-w-0">
                       <div className="text-sm font-bold text-[#0F172A]">{cat.name}</div>
-                      {cat.description && (
-                        <div className="mt-0.5 line-clamp-2 text-[11px] text-[#64748B]">
-                          {cat.description}
-                        </div>
-                      )}
                     </div>
                   </button>
                 );
@@ -936,120 +931,122 @@ function StartInterviewWizardInner() {
         )}
 
         {error && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleStart} className="mt-5 space-y-5">
+        <form onSubmit={handleStart} className="mt-4 space-y-4">
           {catalogLoading || (selectedCategory === "visa" && savedResponses.length > 0 && !questionnaire) ? (
             <WorkspaceLoader label="Loading your saved visa profile..." />
           ) : selectedCategory === "visa" ? (
             confirmingSavedProfile ? (
-              <section className="rounded-2xl border border-[#BFDBFE] bg-white p-6 shadow-[0_14px_34px_-16px_rgba(37,99,235,0.16)]">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EFF6FF] pb-4">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-[11px] font-bold text-[#1D4ED8]">
+              <>
+                <section className="rounded-2xl border border-[#BFDBFE] bg-white p-4 shadow-[0_14px_34px_-16px_rgba(37,99,235,0.16)] sm:p-6">
+                  <div className="border-b border-[#EFF6FF] pb-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
                       <CheckCircle2 className="h-3.5 w-3.5 text-[#0D9488]" />
-                      Saved Visa Profile Found
+                      Saved Visa Profile
                     </span>
-                    <h2 className="mt-2 text-lg font-extrabold text-[#0F172A]">
-                      Confirm Your Previously Entered Visa Information
+                    <h2 className="mt-1.5 text-base font-extrabold text-[#0F172A] sm:text-lg">
+                      Confirm Your Visa Details
                     </h2>
-                    <p className="mt-1 text-xs text-[#64748B]">
-                      No need to re-type your details for repeat practice. Confirm below to choose
-                      your interview language and begin, or click Update Information to make changes.
+                    <p className="mt-0.5 text-xs text-[#64748B]">
+                      Confirm below to pick your language &amp; start, or tap Update to edit.
                     </p>
                   </div>
-                </div>
 
-                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      Applying From
-                    </dt>
-                    <dd className="mt-1 flex items-center gap-2 font-bold text-[#0F172A]">
-                      <IsoCountryFlag code={homeCountryIso} circular className="h-4.5 w-4.5" />
-                      <span>{homeCountryName}</span>
-                    </dd>
-                  </div>
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      Destination &amp; Visa
-                    </dt>
-                    <dd className="mt-1 flex items-center gap-2 font-bold text-[#0F172A]">
-                      {currentCountry?.iso_code && (
-                        <IsoCountryFlag
-                          code={currentCountry.iso_code}
-                          circular
-                          className="h-4.5 w-4.5"
-                        />
-                      )}
-                      <span className="truncate">
-                        {currentCountry?.name || "Destination"} &bull;{" "}
-                        {currentVisa?.name || "Visa"}
-                      </span>
-                    </dd>
-                  </div>
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                    <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      Officer &amp; Duration
-                    </dt>
-                    <dd className="mt-1 font-bold text-[#0F172A]">
-                      {selectedOfficer.name} &bull; {durationMinutes} min
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="mt-4">
-                  <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Saved Applicant Profile Summary
-                  </div>
-                  <dl className="grid gap-2.5 sm:grid-cols-2">
-                    {(questionnaire?.schema?.fields || []).map((field) => {
-                      const formatted = formatSavedAnswer(answers[field.key]);
-                      if (!formatted) return null;
-                      return (
-                        <div
-                          key={field.key}
-                          className="rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5"
-                        >
-                          <dt className="text-[11px] font-semibold text-[#64748B]">{field.label}</dt>
-                          <dd className="mt-0.5 text-xs font-bold text-[#0F172A]">{formatted}</dd>
-                        </div>
-                      );
-                    })}
+                  <dl className="mt-3.5 grid gap-2.5 text-sm sm:grid-cols-3">
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
+                      <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                        Applying From
+                      </dt>
+                      <dd className="mt-0.5 flex items-center gap-2 text-xs font-bold text-[#0F172A] sm:text-sm">
+                        <IsoCountryFlag code={homeCountryIso} circular className="h-4.5 w-4.5" />
+                        <span>{homeCountryName}</span>
+                      </dd>
+                    </div>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
+                      <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                        Destination &amp; Visa
+                      </dt>
+                      <dd className="mt-0.5 flex items-center gap-2 text-xs font-bold text-[#0F172A] sm:text-sm">
+                        {currentCountry?.iso_code && (
+                          <IsoCountryFlag
+                            code={currentCountry.iso_code}
+                            circular
+                            className="h-4.5 w-4.5"
+                          />
+                        )}
+                        <span className="truncate">
+                          {currentCountry?.name || "Destination"} &bull;{" "}
+                          {currentVisa?.name || "Visa"}
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
+                      <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                        Officer &amp; Duration
+                      </dt>
+                      <dd className="mt-0.5 text-xs font-bold text-[#0F172A] sm:text-sm">
+                        {selectedOfficer.name} &bull; {durationMinutes} min
+                      </dd>
+                    </div>
                   </dl>
-                </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      hasChosenEditRef.current = true;
-                      setConfirmingSavedProfile(false);
-                      setVisaStep(1);
-                    }}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-5 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-[#2563EB] hover:bg-slate-50 sm:text-sm"
-                  >
-                    <Edit3 className="h-4 w-4 text-[#2563EB]" />
-                    Update Information
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleConfirmSavedProfile}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#2563EB] px-6 py-2.5 text-xs font-bold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8] sm:text-sm"
-                  >
-                    Confirm &amp; Choose Language
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
+                  <div className="mt-3.5">
+                    <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Saved Profile Summary
+                    </div>
+                    <dl className="grid gap-2 sm:grid-cols-2">
+                      {(questionnaire?.schema?.fields || []).map((field) => {
+                        const formatted = formatSavedAnswer(answers[field.key]);
+                        if (!formatted) return null;
+                        return (
+                          <div
+                            key={field.key}
+                            className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2"
+                          >
+                            <dt className="text-[11px] font-semibold text-[#64748B]">{field.label}</dt>
+                            <dd className="mt-0.5 text-xs font-bold text-[#0F172A]">{formatted}</dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </div>
+                </section>
+
+                {/* Sticky Bottom Update & Confirm Buttons (No scrolling required on mobile) */}
+                <div className="sticky bottom-0 z-30 -mx-4 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.14)] backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        hasChosenEditRef.current = true;
+                        setConfirmingSavedProfile(false);
+                        setVisaStep(1);
+                      }}
+                      className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-[#2563EB] hover:bg-slate-50 sm:px-5 sm:text-sm"
+                    >
+                      <Edit3 className="h-3.5 w-3.5 text-[#2563EB]" />
+                      <span>Update Info</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleConfirmSavedProfile}
+                      className="inline-flex min-h-[46px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] transition hover:brightness-105 active:scale-[0.98] sm:flex-initial sm:px-7 sm:text-sm"
+                    >
+                      <span>Confirm &amp; Choose Language</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" />
+                    </button>
+                  </div>
                 </div>
-              </section>
+              </>
             ) : (
             <>
-              {/* 5-Step Stepper */}
-              <div className="rounded-2xl border border-[#DCE8F8] bg-white p-3.5 shadow-[0_8px_24px_-14px_rgba(37,99,235,0.1)]">
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {/* Compact 5-Step Stepper */}
+              <div className="rounded-2xl border border-[#DCE8F8] bg-white p-2.5 shadow-[0_8px_24px_-14px_rgba(37,99,235,0.1)] sm:p-3.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto sm:grid sm:grid-cols-5 sm:gap-2">
                   {VISA_STEPS.map((st) => {
                     const done = visaStep > st.id;
                     const active = visaStep === st.id;
@@ -1061,7 +1058,7 @@ function StartInterviewWizardInner() {
                         onClick={() => {
                           if (st.id <= visaStep) setVisaStep(st.id);
                         }}
-                        className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
+                        className={`flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
                           active
                             ? "bg-[#2563EB] text-white shadow-2xs"
                             : done
@@ -1088,24 +1085,21 @@ function StartInterviewWizardInner() {
               </div>
 
               {visaStep === 1 && (
-                <section className="rounded-2xl border border-[#DCE8F8] bg-white p-6 shadow-[0_12px_30px_-16px_rgba(37,99,235,0.12)]">
-                  <h2 className="text-lg font-extrabold text-[#0F172A]">
-                    Step 1 &mdash; What is your home country?
+                <section className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_12px_30px_-16px_rgba(37,99,235,0.12)] sm:p-6">
+                  <h2 className="text-base font-extrabold text-[#0F172A] sm:text-lg">
+                    What is your home country?
                   </h2>
-                  <p className="mt-1 text-xs text-[#64748B]">
-                    Used to tailor home-ties questions and local context.
-                  </p>
-                  <div className="relative mt-4">
+                  <div className="relative mt-3.5">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
                       value={homeSearch}
                       onChange={(e) => setHomeSearch(e.target.value)}
-                      placeholder="Search home country (e.g. Pakistan, India, UAE)..."
+                      placeholder="Search country (e.g. Pakistan, India, UAE)..."
                       className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC]/60 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-[#2563EB] focus:bg-white focus:ring-2 focus:ring-[#2563EB]/15"
                     />
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-3.5 flex flex-wrap gap-2">
                     {filteredHomeCountries.slice(0, 28).map((hc) => {
                       const active = homeCountryIso === hc.iso_code;
                       return (
@@ -1132,11 +1126,11 @@ function StartInterviewWizardInner() {
               )}
 
               {visaStep === 2 && (
-                <section className="rounded-2xl border border-[#DCE8F8] bg-white p-6 shadow-[0_12px_30px_-16px_rgba(37,99,235,0.12)]">
-                  <h2 className="text-lg font-extrabold text-[#0F172A]">
-                    Step 2 &mdash; Where are you applying to travel?
+                <section className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_12px_30px_-16px_rgba(37,99,235,0.12)] sm:p-6">
+                  <h2 className="text-base font-extrabold text-[#0F172A] sm:text-lg">
+                    Where are you applying to travel?
                   </h2>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-3.5 grid grid-cols-2 gap-3 lg:grid-cols-3">
                     {countries.map((c) => {
                       const active = selectedCountryId === c.id;
                       return (
@@ -1147,19 +1141,19 @@ function StartInterviewWizardInner() {
                             setSelectedCountryId(c.id);
                             setSelectedVisaTypeId(c.visa_types?.[0]?.id || null);
                           }}
-                          className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
+                          className={`cursor-pointer rounded-2xl border p-3.5 text-left transition ${
                             active
                               ? "border-[#2563EB] bg-[#EFF6FF]/70 ring-1 ring-[#2563EB]"
                               : "border-[#DCE8F8] bg-white hover:border-[#93C5FD] hover:bg-[#F8FBFF]"
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <IsoCountryFlag code={c.iso_code} circular className="h-9 w-9" />
-                            <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
+                            <IsoCountryFlag code={c.iso_code} circular className="h-8 w-8" />
+                            <span className="rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
                               {c.visa_types.length} {c.visa_types.length === 1 ? "track" : "tracks"}
                             </span>
                           </div>
-                          <div className="mt-2.5 font-extrabold text-[#0F172A]">{c.name}</div>
+                          <div className="mt-2 text-sm font-extrabold text-[#0F172A]">{c.name}</div>
                         </button>
                       );
                     })}
@@ -1168,11 +1162,11 @@ function StartInterviewWizardInner() {
               )}
 
               {visaStep === 3 && (
-                <section className="rounded-2xl border border-[#DCE8F8] bg-white p-6 shadow-[0_12px_30px_-16px_rgba(37,99,235,0.12)]">
-                  <h2 className="text-lg font-extrabold text-[#0F172A]">
-                    Step 3 &mdash; Select Visa Type for {currentCountry?.name}
+                <section className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-[0_12px_30px_-16px_rgba(37,99,235,0.12)] sm:p-6">
+                  <h2 className="text-base font-extrabold text-[#0F172A] sm:text-lg">
+                    Select Visa Type for {currentCountry?.name}
                   </h2>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
                     {(currentCountry?.visa_types || []).map((v) => {
                       const active = selectedVisaTypeId === v.id;
                       return (
@@ -1194,7 +1188,7 @@ function StartInterviewWizardInner() {
                           </div>
                           <div className="mt-2 text-sm font-extrabold text-[#0F172A]">{v.name}</div>
                           {v.description && (
-                            <p className="mt-1 text-xs text-[#64748B]">{v.description}</p>
+                            <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">{v.description}</p>
                           )}
                         </button>
                       );
@@ -1204,23 +1198,12 @@ function StartInterviewWizardInner() {
               )}
 
               {visaStep === 4 && (
-                <section className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h2 className="text-lg font-bold text-[#0F172A]">
-                        Step 4 — {questionnaire?.title || "Tap-Based Preparation Profile"}
-                      </h2>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {questionnaire?.description ||
-                          "Tap options below so your AI interviewer stays strictly consistent with your situation."}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                      Encrypted v{questionnaire?.version || "3.0.0"}
-                    </span>
-                  </div>
+                <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+                  <h2 className="text-base font-extrabold text-[#0F172A] sm:text-lg">
+                    {questionnaire?.title || "Applicant Profile"}
+                  </h2>
 
-                  <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     {(questionnaire?.schema?.fields || []).map((field) => (
                       <TapFieldRenderer
                         key={field.key}
@@ -1237,16 +1220,16 @@ function StartInterviewWizardInner() {
               )}
 
               {visaStep === 5 && (
-                <div className="space-y-5">
-                  <section className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-2xs">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-4">
+                  <section className="rounded-2xl border border-[#DCE8F8] bg-white px-4 py-3 shadow-2xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
                       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0F172A]">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3 py-1 ring-1 ring-slate-200">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-2.5 py-1 ring-1 ring-slate-200">
                           <IsoCountryFlag code={homeCountryIso} circular className="h-4 w-4" />
                           {homeCountryName}
                         </span>
                         <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-[#1D4ED8] ring-1 ring-[#BFDBFE]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[#1D4ED8] ring-1 ring-[#BFDBFE]">
                           {currentCountry?.iso_code && (
                             <IsoCountryFlag
                               code={currentCountry.iso_code}
@@ -1263,58 +1246,46 @@ function StartInterviewWizardInner() {
                         className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
-                        Edit Details
+                        Edit
                       </button>
                     </div>
                   </section>
 
-                  <section className="rounded-2xl border border-[#BFDBFE] bg-gradient-to-br from-[#F8FBFF] to-white p-5">
-                    <div className="flex items-start gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white">
-                        <Languages className="h-5 w-5" />
-                      </span>
-                      <div>
-                        <h2 className="text-base font-extrabold text-[#0F172A]">
-                          Final Step &mdash; Choose Interview Language
-                        </h2>
-                        <p className="mt-0.5 text-xs text-[#64748B]">
-                          Pick the language to start in. You can switch languages anytime during the
-                          live call and your AI officer will adapt professionally without losing track.
-                        </p>
-                      </div>
-                    </div>
-                  </section>
-
                   {renderPreferencesBlock()}
-                  {renderConsentAndSubmit("Start Visa Voice Interview")}
+                  {renderConsentAndSubmit("Start Visa Voice Interview", () => {
+                    setError(null);
+                    setVisaStep(4);
+                  })}
                 </div>
               )}
 
-              {/* Step Navigation */}
-              <div className="flex items-center justify-between pt-2">
-                <button
-                  type="button"
-                  disabled={visaStep === 1}
-                  onClick={() => {
-                    setError(null);
-                    setVisaStep((prev) => Math.max(1, prev - 1));
-                  }}
-                  className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-5 py-2 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Back
-                </button>
-                {visaStep < 5 && (
-                  <button
-                    type="button"
-                    onClick={handleVisaStepNext}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full bg-[#2563EB] px-6 py-2 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8]"
-                  >
-                    Continue
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
+              {/* Sticky Step Navigation for Steps 1-4 */}
+              {visaStep < 5 && (
+                <div className="sticky bottom-0 z-30 -mx-4 border-t border-[#DCE8F8] bg-white/95 px-4 py-3 shadow-[0_-10px_28px_-12px_rgba(15,23,42,0.12)] backdrop-blur-md sm:mx-0 sm:rounded-2xl sm:border">
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      disabled={visaStep === 1}
+                      onClick={() => {
+                        setError(null);
+                        setVisaStep((prev) => Math.max(1, prev - 1));
+                      }}
+                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-5 py-2 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleVisaStepNext}
+                      className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-6 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8] sm:flex-initial sm:text-sm"
+                    >
+                      Continue
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
             )
           ) : (
