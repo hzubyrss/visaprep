@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, CheckCircle2, CreditCard, Globe, RefreshCw, Tag, X } from "lucide-react";
+import { Check, CheckCircle2, CreditCard, Globe, RefreshCw, ShieldCheck, Sparkles, Tag, X } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
+import { getStoredUtmAttribution } from "@/lib/utm";
 import type { CatalogPlan } from "@/components/DynamicPricingCatalog";
 
 interface LedgerEntry {
@@ -116,9 +117,8 @@ export default function BillingPage() {
     };
   }, [fetchCatalog]);
 
-  const handleApplyPromo = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = promoInput.trim().toUpperCase();
+  const validatePromoCode = useCallback(async (rawCode: string) => {
+    const cleaned = rawCode.trim().toUpperCase();
     if (!cleaned) {
       setPromoError("Enter a discount code first.");
       return;
@@ -139,6 +139,21 @@ export default function BillingPage() {
     } finally {
       setPromoBusy(false);
     }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const urlPromo = (params.get("promo") || params.get("discount") || params.get("code") || "").trim().toUpperCase();
+    if (urlPromo) {
+      setPromoInput(urlPromo);
+      void validatePromoCode(urlPromo);
+    }
+  }, [validatePromoCode]);
+
+  const handleApplyPromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await validatePromoCode(promoInput);
   };
 
   const handleCheckout = async (plan: CatalogPlan) => {
@@ -148,6 +163,7 @@ export default function BillingPage() {
     try {
       const idemKey = `chk_${plan.slug}_${crypto.randomUUID()}`;
       const planDiscount = computePlanDiscountCents(plan, appliedPromo);
+      const utmAttribution = getStoredUtmAttribution();
       const res = await apiFetch<{
         data: { checkout_url: string | null; mode: string };
         credit_balance?: number;
@@ -158,6 +174,7 @@ export default function BillingPage() {
           plan_slug: plan.slug,
           idempotency_key: idemKey,
           ...(appliedPromo && planDiscount > 0 ? { discount_code: appliedPromo.code } : {}),
+          ...(utmAttribution ? { attribution: utmAttribution } : {}),
         }),
       });
 
@@ -312,6 +329,20 @@ export default function BillingPage() {
               {currency} values are display estimates only. Checkout is billed in USD.
             </p>
           )}
+
+          {/* South Asia & International Debit Card Checkout Tip */}
+          <div className="mt-3 flex items-start gap-2.5 rounded-xl border border-teal-200/80 bg-teal-50/60 px-3.5 py-2.5 text-xs text-slate-700">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
+            <div>
+              <strong className="text-[#0F172A]">Smooth Debit &amp; Virtual Card Checkout:</strong>{" "}
+              Using a debit or virtual card (including SadaPay, NayaPay, Meezan, HBL, UBL, HDFC, ICICI, or SBI)? Make sure{" "}
+              <strong>International / E-Commerce Transactions</strong> is switched ON in your banking app.{" "}
+              <span className="font-semibold text-[#0F766E]">
+                One-time Credit Packs clear instantly via 3D-Secure with zero recurring monthly auto-debit.
+              </span>
+            </div>
+          </div>
+
           <div className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {visaPlans
               .filter((p) => p.price_cents > 0)
@@ -319,16 +350,25 @@ export default function BillingPage() {
                 const discountCents = computePlanDiscountCents(plan, appliedPromo);
                 const finalCents = Math.max(0, plan.price_cents - discountCents);
                 const hasDiscount = discountCents > 0;
+                const isOneTime = plan.billing_interval === "one_time";
                 return (
                   <div
                     key={plan.slug}
                     className={`flex flex-col justify-between rounded-2xl border bg-white p-6 ${
                       plan.is_featured
                         ? "border-[#2563EB] ring-1 ring-[#2563EB]"
+                        : isOneTime && plan.price_cents <= 2000
+                        ? "border-teal-500/70 ring-1 ring-teal-500/30"
                         : "border-slate-200"
                     }`}
                   >
                     <div>
+                      {isOneTime && (
+                        <div className="mb-2.5 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                          <Sparkles className="h-3 w-3" />
+                          No Monthly Auto-Renewal &bull; Credits Never Expire
+                        </div>
+                      )}
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="font-bold text-[#0F172A]">{plan.name}</h3>
                         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-slate-600">
