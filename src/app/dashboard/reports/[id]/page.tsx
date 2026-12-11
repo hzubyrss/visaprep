@@ -286,34 +286,46 @@ export default function ReportDetailPage() {
               <section className="rounded-2xl border border-slate-200 bg-white p-6">
                 <h2 className="text-base font-bold text-slate-900">Question-by-Question Analysis</h2>
                 <div className="mt-4 space-y-4">
-                  {report.assessment.findings.map((f) => (
-                    <div key={f.id} className="rounded-xl border border-slate-200/80 p-5">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <h3 className="font-semibold text-slate-900">
-                          Q{f.sequence_number}: {f.question_text}
-                        </h3>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                            f.needs_repeat
-                              ? "bg-amber-50 text-amber-800"
-                              : "bg-emerald-50 text-emerald-700"
-                          }`}
-                        >
-                          {f.score ?? "—"}/100 {f.needs_repeat ? "• Repeat Suggested" : ""}
-                        </span>
-                      </div>
-                      <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-                        <strong>Your Answer:</strong> {f.candidate_answer_excerpt}
-                      </div>
-                      <p className="mt-3 text-sm text-slate-700">{f.feedback}</p>
-                      {f.suggested_answer_structure && (
-                        <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/40 p-3 text-xs text-blue-900">
-                          <strong>Suggested Stronger Structure:</strong>{" "}
-                          {f.suggested_answer_structure}
+                  {report.assessment.findings.map((f) => {
+                    const isAssisted =
+                      /assisted|help me/i.test(f.feedback || "") ||
+                      /help_me_coach/i.test(f.candidate_answer_excerpt || "");
+                    return (
+                      <div key={f.id} className="rounded-xl border border-slate-200/80 p-5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <h3 className="font-semibold text-slate-900">
+                            Q{f.sequence_number}: {f.question_text}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {isAssisted && (
+                              <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-bold text-[#0F766E] ring-1 ring-[#99F6E4]">
+                                Assisted &bull; Practice Solo Next
+                              </span>
+                            )}
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                                f.needs_repeat
+                                  ? "bg-amber-50 text-amber-800"
+                                  : "bg-emerald-50 text-emerald-700"
+                              }`}
+                            >
+                              {f.score ?? "—"}/100 {f.needs_repeat ? "• Repeat Suggested" : ""}
+                            </span>
+                          </div>
                         </div>
-                      )}
-                    </div>
-                  ))}
+                        <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+                          <strong>Your Answer:</strong> {f.candidate_answer_excerpt}
+                        </div>
+                        <p className="mt-3 text-sm text-slate-700">{f.feedback}</p>
+                        {f.suggested_answer_structure && (
+                          <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50/40 p-3 text-xs text-blue-900">
+                            <strong>Suggested Stronger Structure:</strong>{" "}
+                            {f.suggested_answer_structure}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
             </>
@@ -323,21 +335,34 @@ export default function ReportDetailPage() {
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
             <h2 className="text-base font-bold text-slate-900">Full Interview Transcript</h2>
             <div className="mt-4 space-y-3">
-              {report.transcript.map((t) => (
-                <div
-                  key={t.id}
-                  className={`rounded-xl p-3.5 text-sm ${
-                    t.speaker === "interviewer"
-                      ? "border border-slate-200 bg-slate-50"
-                      : "border border-blue-100 bg-blue-50/40"
-                  }`}
-                >
-                  <div className="text-[11px] font-semibold uppercase text-slate-500">
-                    {t.speaker === "interviewer" ? "AI Interviewer" : "You"}
+              {report.transcript.map((t) => {
+                const isHelpMarker = t.text.trim().startsWith("[HELP_ME_COACH]");
+                return (
+                  <div
+                    key={t.id}
+                    className={`rounded-xl p-3.5 text-sm ${
+                      isHelpMarker
+                        ? "border border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
+                        : t.speaker === "interviewer"
+                        ? "border border-slate-200 bg-slate-50"
+                        : "border border-blue-100 bg-blue-50/40"
+                    }`}
+                  >
+                    <div className="text-[11px] font-semibold uppercase text-slate-500">
+                      {isHelpMarker
+                        ? "Live AI Coaching"
+                        : t.speaker === "interviewer"
+                        ? "AI Interviewer"
+                        : "You"}
+                    </div>
+                    <p className="mt-1 text-slate-800">
+                      {isHelpMarker
+                        ? "You tapped Help Me for a live answer-structure coaching tip on this question."
+                        : t.text}
+                    </p>
                   </div>
-                  <p className="mt-1 text-slate-800">{t.text}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         </div>

@@ -11,16 +11,19 @@ import {
   Captions,
   ExternalLink,
   KeyRound,
+  LifeBuoy,
   Mic,
   MicOff,
   PhoneOff,
   RefreshCw,
   Send,
+  Sparkles,
   Wifi,
   X,
 } from "lucide-react";
 import { API_BASE_URL, apiFetch } from "@/lib/api";
 import { GeminiLiveAudioClient } from "@/lib/gemini-live-client";
+import { useScreenWakeLock } from "@/lib/use-screen-wake-lock";
 import { getInterviewerPersona, InterviewerAvatar } from "@/components/InterviewerAvatar";
 import { LanguageFlagSelect } from "@/components/LanguageFlagSelect";
 import { WorkspaceLoader } from "@/components/WorkspaceLoader";
@@ -150,6 +153,10 @@ export default function LiveInterviewRoomPage() {
   const [sendingTurn, setSendingTurn] = useState(false);
   const [ending, setEnding] = useState(false);
   const [listeningSpeech, setListeningSpeech] = useState(false);
+  const [coachingActive, setCoachingActive] = useState(false);
+  const [helpCooldown, setHelpCooldown] = useState(false);
+
+  const { acquireWakeLock, releaseWakeLock } = useScreenWakeLock(callStarted && !ending);
 
   const liveClientRef = useRef<GeminiLiveAudioClient | null>(null);
   const resumeHandleRef = useRef<string | null>(null);
@@ -178,7 +185,7 @@ export default function LiveInterviewRoomPage() {
       apiFetch<{ gemini_live_configured?: boolean }>("/health").catch(() => ({
         gemini_live_configured: false,
       })),
-      apiFetch<{ data: { id: number; speaker: "interviewer" | "candidate"; text: string }[] }>(
+      apiFetch<{ data: { id: number; speaker: "interviewer" | "candidate" | "system"; text: string }[] }>(
         `/interviews/${id}/transcript`
       ).catch(() => ({ data: [] })),
     ])
@@ -187,11 +194,17 @@ export default function LiveInterviewRoomPage() {
         setGeminiConfiguredOnServer(Boolean(healthRes.gemini_live_configured));
         if (txRes.data?.length) {
           setTranscript(
-            txRes.data.map((t) => ({
-              id: String(t.id),
-              speaker: t.speaker,
-              text: t.text,
-            }))
+            txRes.data
+              .filter(
+                (t) =>
+                  (t.speaker === "interviewer" || t.speaker === "candidate") &&
+                  !t.text.trim().startsWith("[HELP_ME_COACH]")
+              )
+              .map((t) => ({
+                id: String(t.id),
+                speaker: t.speaker === "interviewer" ? ("interviewer" as const) : ("candidate" as const),
+                text: t.text,
+              }))
           );
         }
       })
@@ -406,7 +419,7 @@ export default function LiveInterviewRoomPage() {
   );
 
   const persistTurnToServer = useCallback(
-    async (speaker: "interviewer" | "candidate", text: string) => {
+    async (speaker: "interviewer" | "candidate" | "system", text: string) => {
       const cleaned = text.trim();
       if (!cleaned) return;
       try {
@@ -425,6 +438,7 @@ export default function LiveInterviewRoomPage() {
     async (resumeHandle?: string | null, allowKeyboardFallback = false) => {
       setConnectingCall(true);
       setMicError(null);
+      void acquireWakeLock();
 
       // Unlock AudioContext inside user click gesture so browser NEVER mutes human voice output
       const AudioCtx =
@@ -468,15 +482,21 @@ export default function LiveInterviewRoomPage() {
         connModeRef.current = res.connection.mode;
 
         const existing = await apiFetch<{
-          data: { id: number; speaker: "interviewer" | "candidate"; text: string }[];
+          data: { id: number; speaker: "interviewer" | "candidate" | "system"; text: string }[];
         }>(`/interviews/${id}/transcript`);
         if (existing.data?.length) {
           setTranscript(
-            existing.data.map((t) => ({
-              id: String(t.id),
-              speaker: t.speaker,
-              text: t.text,
-            }))
+            existing.data
+              .filter(
+                (t) =>
+                  (t.speaker === "interviewer" || t.speaker === "candidate") &&
+                  !t.text.trim().startsWith("[HELP_ME_COACH]")
+              )
+              .map((t) => ({
+                id: String(t.id),
+                speaker: t.speaker === "interviewer" ? ("interviewer" as const) : ("candidate" as const),
+                text: t.text,
+              }))
           );
         }
 
@@ -583,6 +603,7 @@ export default function LiveInterviewRoomPage() {
     },
     [
       connectMicrophoneMonitor,
+      acquireWakeLock,
       id,
       persistTurnToServer,
       selectedDeviceId,
@@ -731,6 +752,7 @@ export default function LiveInterviewRoomPage() {
   const handleEndInterview = async () => {
     if (ending) return;
     setEnding(true);
+    void releaseWakeLock();
     liveClientRef.current?.disconnect();
     stopMicMonitor();
     stopSpeechRecognition();
@@ -788,6 +810,71 @@ export default function LiveInterviewRoomPage() {
   const persona = getInterviewerPersona(session?.voice_name, session?.category?.slug);
   const latestAiLine =
     [...transcript].reverse().find((t) => t.speaker === "interviewer")?.text || "";
+
+  const handleHelpMeCoach = async () => {
+    if (helpCooldown || connStatus !== "connected") return;
+    setHelpCooldown(true);
+    setCoachingActive(true);
+    setTimeout(() => setHelpCooldown(false), 4500);
+    setTimeout(() => setCoachingActive(false), 16000);
+
+    const langObj = LIVE_SWITCH_LANGUAGES.find((l) => l.code === (session?.language || "en"));
+    const langLabel = langObj?.label || "English";
+
+    if (connModeRef.current === "gemini_live" && liveClientRef.current) {
+      // Interrupt any active speech so coach guidance begins immediately
+      liveClientRef.current.clearAudioPlaybackQueue();
+      setAiSpeaking(false);
+      setAiLevel(0);
+
+      const questionContext = latestAiLine
+        ? ` on your current question ("${latestAiLine.slice(0, 180)}")`
+        : "";
+
+      liveClientRef.current.sendRealtimeText(
+        `[HELP_ME_COACH]: The applicant tapped Help Me and needs brief live coaching in ${langLabel}${questionContext}. Step into Coach Mode for ONE concise 15-20 second spoken turn in ${langLabel}: (1) explain in 1 short sentence what the visa officer is checking here, (2) give a clear 2-sentence answer framework using only their saved applicant profile facts (never invent fake facts), and (3) say "Now go ahead and answer that question in your own words" and immediately return to your professional Consular Officer persona.`
+      );
+
+      void persistTurnToServer(
+        "system",
+        "[HELP_ME_COACH] Candidate requested live coaching on current question"
+      );
+      return;
+    }
+
+    // Simulator mode live coaching fallback
+    stopSpeechRecognition();
+    try {
+      const res = await apiFetch<{
+        data: {
+          candidate_turn: { id: number; text: string };
+          interviewer_turn: { id: number; text: string };
+          hint?: string | null;
+        };
+      }>(`/interviews/${id}/turns`, {
+        method: "POST",
+        body: JSON.stringify({
+          speaker: "candidate",
+          text: "[HELP_ME_COACH]",
+          request_simulated_reply: true,
+        }),
+      });
+
+      setTranscript((prev) => [
+        ...prev,
+        {
+          id: String(res.data.interviewer_turn.id),
+          speaker: "interviewer",
+          text: res.data.interviewer_turn.text,
+          hint: res.data.hint,
+        },
+      ]);
+      setLiveHint(res.data.hint || null);
+      speakNaturalBrowserTts(res.data.interviewer_turn.text);
+    } catch {
+      setCoachingActive(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FBFF] text-slate-900">
@@ -981,7 +1068,27 @@ export default function LiveInterviewRoomPage() {
                 latestAiLine={showCaptions ? latestAiLine : undefined}
               />
 
-              {liveHint && session?.mode?.allows_hints && (
+              {coachingActive && (
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2.5 text-xs font-semibold text-[#0F766E]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+                    <span>
+                      <strong>AI Coach:</strong> Listen to how to structure your answer, then reply
+                      in your own words.
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCoachingActive(false)}
+                    aria-label="Dismiss coach banner"
+                    className="shrink-0 text-[#0F766E]/70 hover:text-[#0F766E]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {liveHint && (session?.mode?.allows_hints || coachingActive) && (
                 <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs text-blue-900">
                   {liveHint}
                 </div>
@@ -1017,6 +1124,21 @@ export default function LiveInterviewRoomPage() {
                 >
                   {muted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
                   {muted ? "Unmute" : "Mic Live"}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={helpCooldown || connStatus !== "connected"}
+                  onClick={handleHelpMeCoach}
+                  title="Ask the AI coach how to structure your answer to this question"
+                  className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-extrabold transition disabled:cursor-not-allowed disabled:opacity-55 ${
+                    coachingActive
+                      ? "border-[#0D9488] bg-[#0D9488] text-white shadow-xs"
+                      : "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E] hover:border-[#0D9488] hover:bg-[#CCFBF1]/70"
+                  }`}
+                >
+                  <LifeBuoy className="h-3.5 w-3.5" />
+                  <span>{helpCooldown ? "Coaching..." : "Help Me"}</span>
                 </button>
 
                 <button
