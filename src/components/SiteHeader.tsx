@@ -32,20 +32,8 @@ interface NavDropdownItem {
 const VISA_PREP_ITEMS: NavDropdownItem[] = [
   {
     href: "/visa-interview/usa",
-    label: "US Visa Hub (All Tracks)",
-    desc: "Overview of B1/B2, F-1, J-1 & H-1B interviews",
-    flag: "us",
-  },
-  {
-    href: "/visa-interview/usa/b1-b2",
-    label: "US B1/B2 Visitor Visa",
-    desc: "Tourism, family visit & business travel prep",
-    flag: "us",
-  },
-  {
-    href: "/visa-interview/usa/f1",
-    label: "US F-1 Student Visa",
-    desc: "University plan, I-20 funding & return ties",
+    label: "US Visa Interviews",
+    desc: "B1/B2 Visitor, F-1 Student & Work visas",
     flag: "us",
   },
   {
@@ -67,14 +55,8 @@ const VISA_PREP_ITEMS: NavDropdownItem[] = [
     flag: "au",
   },
   {
-    href: "/visa-interview/schengen",
-    label: "Schengen Visa Interview",
-    desc: "Type C short-stay itinerary & embassy calls",
-    flag: "eu",
-  },
-  {
     href: "/visa-interview",
-    label: "Compare All Visa Tracks",
+    label: "All Visa Tracks (Schengen & More)",
     desc: "Browse every supported destination side by side",
   },
 ];
@@ -116,7 +98,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [visaExpanded, setVisaExpanded] = useState(true);
+  const [visaExpanded, setVisaExpanded] = useState(false);
   const [resourcesExpanded, setResourcesExpanded] = useState(false);
   const { currency, setCurrency } = useCurrency();
 
@@ -134,13 +116,9 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
   useEffect(() => {
     setMobileOpen(false);
+    setVisaExpanded(false);
+    setResourcesExpanded(false);
   }, [pathname]);
-
-  useEffect(() => {
-    if (isResourceActive) {
-      setResourcesExpanded(true);
-    }
-  }, [isResourceActive]);
 
   useEffect(() => {
     if (!mobileOpen) return;
