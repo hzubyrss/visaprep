@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { trackAuthCompleted, trackOtpRequested } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth-context";
@@ -193,7 +193,7 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
     try {
       const res = await resendEmailOtp(cleaned, FIXED_SCOPE, honeypot);
       applyTimers(cleaned, res);
-      setResentNotice("New 6-digit code sent.");
+      setResentNotice("New 6-digit code sent to your inbox.");
     } catch (err) {
       setError(
         formatOtpError(
@@ -256,78 +256,109 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
 
   return (
     <AuthRedirectGuard redirectTo={redirectTarget}>
-      <main className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#F8FAFC] px-4 py-6 sm:py-12">
-        <div className="w-full max-w-[400px] rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:p-8">
-          {/* Top Brand & Home Row */}
-          <div className="mb-5 flex items-center justify-between">
-            <VisaPrepLogo showSubtitle={false} size="sm" />
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#64748B] transition hover:bg-slate-100 hover:text-[#0F172A]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Home
-            </Link>
-          </div>
+      <div className="relative flex min-h-[100dvh] flex-col bg-white sm:bg-[#F8FAFC]">
+        {/* Subtle Brand Gradient Glow Top Backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-[#EFF6FF] via-[#EFF6FF]/45 to-transparent sm:h-80"
+        />
 
-          {/* Clean 2-Tab Switcher on Step 1 */}
-          {step === "email" && (
-            <div className="mb-5 grid grid-cols-2 rounded-xl bg-[#F1F5F9] p-1 text-xs font-semibold">
-              <Link
-                href={loginHref}
-                aria-current={mode === "login" ? "page" : undefined}
-                className={`rounded-lg py-2 text-center transition ${
-                  mode === "login"
-                    ? "bg-white text-[#0F172A] shadow-2xs"
-                    : "text-[#64748B] hover:text-[#0F172A]"
-                }`}
-              >
-                Sign In
+        {/* Pinned Top Navigation Bar (Eliminates Empty Top Void on Mobile & Anchors Desktop) */}
+        <header className="relative z-10 mx-auto flex h-16 w-full max-w-5xl items-center justify-between border-b border-slate-100/90 px-5 sm:border-b-0 sm:px-8 sm:pt-2">
+          <VisaPrepLogo size="sm" subtitle="AI Visa Practice" />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#334155] shadow-2xs transition hover:border-slate-300 hover:bg-white hover:text-[#0F172A]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Home
+          </Link>
+        </header>
+
+        {/* Main Content: Native Full-Width Layout on Mobile, Elevated Card on Desktop */}
+        <main className="relative z-10 flex flex-1 flex-col justify-start px-5 pt-7 pb-8 sm:items-center sm:justify-center sm:px-4 sm:py-10">
+          <div className="w-full sm:max-w-[430px] sm:rounded-3xl sm:border sm:border-[#E2E8F0] sm:bg-white sm:p-9 sm:shadow-[0_18px_50px_rgba(15,23,42,0.06)]">
+            {step === "email" && (
+              <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#F1F5F9] p-1 text-[13px] font-semibold">
+                <Link
+                  href={loginHref}
+                  aria-current={mode === "login" ? "page" : undefined}
+                  className={`rounded-lg py-2.5 text-center transition ${
+                    mode === "login"
+                      ? "bg-white text-[#0F172A] shadow-xs"
+                      : "text-[#64748B] hover:text-[#0F172A]"
+                  }`}
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href={registerHref}
+                  aria-current={mode === "register" ? "page" : undefined}
+                  className={`rounded-lg py-2.5 text-center transition ${
+                    mode === "register"
+                      ? "bg-white text-[#0F172A] shadow-xs"
+                      : "text-[#64748B] hover:text-[#0F172A]"
+                  }`}
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
+
+            {step === "email" ? (
+              <EmailEntryForm
+                mode={mode}
+                email={email}
+                onEmailChange={setEmail}
+                honeypot={honeypot}
+                onHoneypotChange={setHoneypot}
+                referralCode={referralCode}
+                onReferralCodeChange={setReferralCode}
+                submitting={submitting}
+                error={error}
+                onSubmit={handleRequestOtp}
+              />
+            ) : (
+              <OtpVerificationForm
+                destinationLabel={email.trim().toLowerCase()}
+                resendSecondsLeft={resendSecondsLeft}
+                expiresSecondsLeft={expiresSecondsLeft}
+                verifying={submitting}
+                resending={resending}
+                error={error}
+                infoMessage={resentNotice}
+                debugCode={debugCode}
+                onChangeDestination={handleBackToEntry}
+                onResend={handleResendOtp}
+                onVerify={handleVerifyOtp}
+              />
+            )}
+          </div>
+        </main>
+
+        {/* Pinned Subtle Bottom Trust & Legal Footer (Anchors Tall Mobile Screens Cleanly) */}
+        <footer className="relative z-10 mt-auto border-t border-slate-100 bg-[#F8FAFC]/80 px-5 py-4 sm:border-t-0 sm:bg-transparent sm:pb-6">
+          <div className="mx-auto flex max-w-md flex-col items-center justify-between gap-2 text-[11.5px] text-[#64748B] sm:flex-row">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#475569]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#0D9488]" />
+              Passwordless 6-digit email security
+            </span>
+            <div className="flex items-center gap-3">
+              <Link href="/legal/terms" className="hover:text-[#0F172A] hover:underline">
+                Terms
               </Link>
-              <Link
-                href={registerHref}
-                aria-current={mode === "register" ? "page" : undefined}
-                className={`rounded-lg py-2 text-center transition ${
-                  mode === "register"
-                    ? "bg-white text-[#0F172A] shadow-2xs"
-                    : "text-[#64748B] hover:text-[#0F172A]"
-                }`}
-              >
-                Create Account
+              <span>&bull;</span>
+              <Link href="/legal/privacy" className="hover:text-[#0F172A] hover:underline">
+                Privacy
+              </Link>
+              <span>&bull;</span>
+              <Link href="/contact" className="hover:text-[#0F172A] hover:underline">
+                Help
               </Link>
             </div>
-          )}
-
-          {step === "email" ? (
-            <EmailEntryForm
-              mode={mode}
-              email={email}
-              onEmailChange={setEmail}
-              honeypot={honeypot}
-              onHoneypotChange={setHoneypot}
-              referralCode={referralCode}
-              onReferralCodeChange={setReferralCode}
-              submitting={submitting}
-              error={error}
-              onSubmit={handleRequestOtp}
-            />
-          ) : (
-            <OtpVerificationForm
-              destinationLabel={email.trim().toLowerCase()}
-              resendSecondsLeft={resendSecondsLeft}
-              expiresSecondsLeft={expiresSecondsLeft}
-              verifying={submitting}
-              resending={resending}
-              error={error}
-              infoMessage={resentNotice}
-              debugCode={debugCode}
-              onChangeDestination={handleBackToEntry}
-              onResend={handleResendOtp}
-              onVerify={handleVerifyOtp}
-            />
-          )}
-        </div>
-      </main>
+          </div>
+        </footer>
+      </div>
     </AuthRedirectGuard>
   );
 }

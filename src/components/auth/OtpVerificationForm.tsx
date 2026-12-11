@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { RefreshCw } from "lucide-react";
+import { MailCheck, RefreshCw } from "lucide-react";
 
 interface OtpVerificationFormProps {
   destinationLabel: string;
@@ -150,19 +150,22 @@ export function OtpVerificationForm({
   const expired = expiresSecondsLeft <= 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-[22px]">
-          Enter 6-digit code
+        <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+          <MailCheck className="h-5 w-5" />
+        </div>
+        <h1 className="text-[24px] font-extrabold tracking-tight text-[#0F172A]">
+          Check your email
         </h1>
-        <p className="mt-1 text-sm text-[#64748B]">
-          Sent to <span className="font-semibold text-[#0F172A] break-all">{destinationLabel}</span>{" "}
-          &middot;{" "}
+        <p className="mt-1.5 text-[14px] leading-relaxed text-[#64748B]">
+          Enter the 6-digit code sent to{" "}
+          <span className="font-semibold text-[#0F172A] break-all">{destinationLabel}</span>{" "}
           <button
             type="button"
             onClick={onChangeDestination}
             disabled={verifying}
-            className="font-semibold text-[#2563EB] hover:underline"
+            className="ml-1 font-semibold text-[#2563EB] hover:underline"
           >
             Change
           </button>
@@ -172,7 +175,7 @@ export function OtpVerificationForm({
       {infoMessage && (
         <div
           role="status"
-          className="rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2 text-xs font-semibold text-[#0D9488]"
+          className="rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 text-xs font-semibold text-[#0D9488]"
         >
           {infoMessage}
         </div>
@@ -193,7 +196,7 @@ export function OtpVerificationForm({
         </div>
       )}
 
-      <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+      <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -211,7 +214,7 @@ export function OtpVerificationForm({
             onChange={(e) => handleDigitChange(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
             onPaste={handlePaste}
-            className="h-12 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-center font-mono text-lg font-bold text-[#0F172A] transition focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 disabled:opacity-50"
+            className="h-13 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-center font-mono text-xl font-extrabold text-[#0F172A] shadow-2xs transition focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#2563EB]/15 disabled:opacity-50"
           />
         ))}
       </div>
@@ -220,7 +223,7 @@ export function OtpVerificationForm({
         type="button"
         disabled={verifying || code.length !== 6}
         onClick={() => onVerify(code)}
-        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] px-4 text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(37,99,235,0.24)] transition hover:from-[#1D4ED8] hover:to-[#1E40AF] focus:outline-none focus:ring-3 focus:ring-[#2563EB]/30 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {verifying ? (
           <>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { ArrowRight, Check, Mail } from "lucide-react";
+import { ArrowRight, Check, Mail, Sparkles } from "lucide-react";
 
 interface EmailEntryFormProps {
   mode: "login" | "register";
@@ -38,15 +38,15 @@ export function EmailEntryForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-[22px]">
-          {isRegister ? "Create free account" : "Welcome back"}
+        <h1 className="text-[24px] font-extrabold tracking-tight text-[#0F172A] sm:text-[25px]">
+          {isRegister ? "Create your account" : "Welcome back"}
         </h1>
-        <p className="mt-1 text-sm text-[#64748B]">
+        <p className="mt-1.5 text-[14px] leading-relaxed text-[#64748B]">
           {isRegister
-            ? "Enter your email to get a 6-digit verification code."
-            : "Enter your email for a 6-digit sign-in code."}
+            ? "Start practicing visa interviews with an instant 6-digit email code."
+            : "Enter your email and we’ll send a 6-digit sign-in code."}
         </p>
       </div>
 
@@ -74,11 +74,11 @@ export function EmailEntryForm({
       )}
 
       <div>
-        <label htmlFor="otp-email" className="block text-xs font-semibold text-[#334155]">
+        <label htmlFor="otp-email" className="block text-[13px] font-semibold text-[#1E293B]">
           Email address
         </label>
-        <div className="relative mt-1.5">
-          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+        <div className="relative mt-2">
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#94A3B8]" />
           <input
             id="otp-email"
             name="email"
@@ -89,9 +89,9 @@ export function EmailEntryForm({
             required
             value={email}
             onChange={(e) => onEmailChange(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="name@example.com"
             disabled={submitting}
-            className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-white pl-10 pr-3.5 text-base text-[#0F172A] transition placeholder:text-slate-400 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 disabled:opacity-60 sm:text-sm"
+            className="h-12 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC]/60 pl-11 pr-4 text-base font-medium text-[#0F172A] shadow-2xs transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#2563EB]/15 disabled:opacity-60 sm:text-sm"
           />
         </div>
       </div>
@@ -99,7 +99,7 @@ export function EmailEntryForm({
       {isRegister && onReferralCodeChange && (
         <div>
           {referralCode && !showReferralInput ? (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-800">
+            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-800">
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <Check className="h-3.5 w-3.5 text-emerald-600" />
                 Partner code <span className="font-mono">{referralCode}</span> applied
@@ -115,13 +115,13 @@ export function EmailEntryForm({
           ) : showReferralInput ? (
             <div>
               <div className="flex items-center justify-between">
-                <label htmlFor="otp-referral" className="text-xs font-semibold text-[#64748B]">
-                  Referral code
+                <label htmlFor="otp-referral" className="text-xs font-semibold text-[#475569]">
+                  Partner / Referral code
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowReferralInput(false)}
-                  className="text-xs text-slate-400 hover:text-slate-600"
+                  className="text-xs font-medium text-slate-400 hover:text-slate-600"
                 >
                   Hide
                 </button>
@@ -135,14 +135,14 @@ export function EmailEntryForm({
                 onChange={(e) => onReferralCodeChange(e.target.value.toUpperCase())}
                 placeholder="VISAXXXXXX"
                 disabled={submitting}
-                className="mt-1 h-10 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-base font-mono uppercase tracking-wider text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15 sm:text-xs"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-base font-mono uppercase tracking-wider text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#2563EB]/15 sm:text-xs"
               />
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setShowReferralInput(true)}
-              className="text-xs font-medium text-[#64748B] transition hover:text-[#2563EB]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] transition hover:text-[#2563EB]"
             >
               Have a referral code?
             </button>
@@ -153,28 +153,36 @@ export function EmailEntryForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] px-4 text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(37,99,235,0.24)] transition hover:from-[#1D4ED8] hover:to-[#1E40AF] focus:outline-none focus:ring-3 focus:ring-[#2563EB]/30 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? (
           <>
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-            Sending code...
+            Sending 6-digit code...
           </>
         ) : (
           <>
-            Continue
+            {isRegister ? "Create Free Account" : "Continue with Email"}
             <ArrowRight className="h-4 w-4" />
           </>
         )}
       </button>
 
-      <p className="pt-1 text-center text-[11.5px] leading-relaxed text-[#94A3B8]">
+      {/* Compact Value Strip (Fills Mobile Hierarchy Without Bloat) */}
+      <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] px-3.5 py-2.5 text-center text-xs text-[#475569]">
+        <span className="inline-flex items-center justify-center gap-1.5 font-medium">
+          <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
+          US, UK, Canada, Australia &amp; Schengen AI Mock Practice
+        </span>
+      </div>
+
+      <p className="text-center text-[12px] leading-relaxed text-[#64748B]">
         By continuing, you confirm you are 18+ and agree to our{" "}
-        <Link href="/legal/terms" className="text-[#64748B] underline-offset-2 hover:underline">
+        <Link href="/legal/terms" className="font-medium text-[#334155] underline-offset-2 hover:underline">
           Terms
         </Link>{" "}
         &amp;{" "}
-        <Link href="/legal/privacy" className="text-[#64748B] underline-offset-2 hover:underline">
+        <Link href="/legal/privacy" className="font-medium text-[#334155] underline-offset-2 hover:underline">
           Privacy Policy
         </Link>
         .
