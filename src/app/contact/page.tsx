@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Clock, HelpCircle, ShieldCheck } from "lucide-react";
@@ -78,15 +77,7 @@ export default function ContactPage() {
 
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7 xl:col-span-8">
-            <Suspense
-              fallback={
-                <div className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-8 text-sm text-slate-500">
-                  Loading contact form...
-                </div>
-              }
-            >
-              <ContactFormClient />
-            </Suspense>
+            <ContactFormClient />
           </div>
 
           <aside className="space-y-5 lg:col-span-5 xl:col-span-4">

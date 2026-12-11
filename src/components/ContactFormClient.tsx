@@ -1,6 +1,5 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   AlertCircle,
@@ -63,7 +62,6 @@ function isValidCategory(raw: string | null): raw is ContactCategory {
 
 export function ContactFormClient() {
   const { user } = useAuth();
-  const searchParams = useSearchParams();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -81,11 +79,12 @@ export function ContactFormClient() {
   } | null>(null);
 
   useEffect(() => {
-    const topicParam = searchParams.get("topic");
+    if (typeof window === "undefined") return;
+    const topicParam = new URLSearchParams(window.location.search).get("topic");
     if (isValidCategory(topicParam)) {
       setCategory(topicParam);
     }
-  }, [searchParams]);
+  }, []);
 
   useEffect(() => {
     if (user) {
