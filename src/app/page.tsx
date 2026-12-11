@@ -297,23 +297,28 @@ export default async function VisaPrepHomePage() {
         </section>
 
         {/* 3. Unified Elevated Metric & Capability Strip Overlapping Hero Bottom */}
-        <section className="relative z-10 -mt-8 px-4 sm:px-6 lg:px-8">
+        <section className="relative z-10 -mt-7 px-4 sm:-mt-8 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[1220px] overflow-hidden rounded-[22px] border border-[#DBEAFE] bg-gradient-to-r from-[#F8FBFF] via-white to-[#F4F9FF] shadow-[0_18px_44px_-12px_rgba(37,99,235,0.16)]">
-            <div className="grid grid-cols-1 divide-y divide-[#DBEAFE]/70 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="grid grid-cols-2 divide-x divide-y divide-[#DBEAFE]/70 lg:grid-cols-4 lg:divide-y-0">
               {TRUST_CAPABILITIES.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="flex items-center gap-3.5 px-5 py-4 lg:px-6">
+                  <div
+                    key={item.title}
+                    className="flex flex-col items-start gap-2.5 p-3.5 sm:flex-row sm:items-center sm:gap-3.5 sm:px-5 sm:py-4 lg:px-6"
+                  >
                     <span
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.accent}`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl ${item.accent}`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[15px] font-extrabold leading-tight tracking-tight text-[#0F172A]">
+                      <div className="text-[13px] font-extrabold leading-tight tracking-tight text-[#0F172A] sm:text-[15px]">
                         {item.title}
                       </div>
-                      <div className="mt-1 text-xs font-medium text-[#64748B]">{item.subtitle}</div>
+                      <div className="mt-0.5 text-[11px] font-medium leading-snug text-[#64748B] sm:mt-1 sm:text-xs">
+                        {item.subtitle}
+                      </div>
                     </div>
                   </div>
                 );
@@ -408,21 +413,25 @@ export default async function VisaPrepHomePage() {
               <span className="hidden h-px max-w-[130px] flex-1 bg-gradient-to-l from-transparent to-[#93C5FD] sm:block" />
             </div>
 
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#DBEAFE]">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#DBEAFE]">
               {WHY_CHOOSE_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="flex flex-col items-center px-4 text-center lg:px-6"
+                    className="flex flex-col items-center rounded-2xl border border-[#DCE8F8]/90 bg-white/90 p-3.5 text-center shadow-2xs sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:px-4 sm:shadow-none lg:px-6"
                   >
                     <span
-                      className={`flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-b from-[#EFF6FF] to-[#DBEAFE] text-[#2563EB] shadow-[0_10px_24px_-8px_rgba(37,99,235,0.32)] ring-1 ring-[#BFDBFE]/80`}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#EFF6FF] to-[#DBEAFE] text-[#2563EB] shadow-[0_10px_24px_-8px_rgba(37,99,235,0.32)] ring-1 ring-[#BFDBFE]/80 sm:h-13 sm:w-13 sm:rounded-2xl"
                     >
-                      <Icon className="h-6 w-6" />
+                      <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                     </span>
-                    <h3 className="mt-3.5 text-[15px] font-extrabold text-[#0F172A]">{item.title}</h3>
-                    <p className="mt-1.5 max-w-[235px] text-xs leading-5 text-[#64748B]">{item.desc}</p>
+                    <h3 className="mt-2.5 text-[13.5px] font-extrabold leading-snug text-[#0F172A] sm:mt-3.5 sm:text-[15px]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 max-w-[235px] text-[11.5px] leading-[1.45] text-[#64748B] sm:mt-1.5 sm:text-xs sm:leading-5">
+                      {item.desc}
+                    </p>
                   </div>
                 );
               })}
@@ -540,17 +549,17 @@ export default async function VisaPrepHomePage() {
 
         {/* 10. Verifiable Privacy & Support Reassurance Row */}
         <section className="border-b border-[#E2E8F0]/70 bg-white py-6">
-          <div className="mx-auto grid max-w-[1240px] gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-4 px-4 sm:gap-6 sm:px-6 lg:grid-cols-4 lg:px-8">
             {REASSURANCE_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.title} className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
-                    <Icon className="h-5 w-5" />
+                <div key={item.title} className="flex flex-col items-start gap-2 rounded-2xl border border-slate-100 bg-[#F8FAFC]/70 p-3 sm:flex-row sm:gap-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] sm:h-10 sm:w-10">
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </span>
-                  <div>
-                    <div className="text-sm font-bold text-[#0F172A]">{item.title}</div>
-                    <div className="mt-0.5 text-xs leading-5 text-[#64748B]">{item.desc}</div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold leading-snug text-[#0F172A] sm:text-sm">{item.title}</div>
+                    <div className="mt-0.5 text-[11px] leading-4 text-[#64748B] sm:text-xs sm:leading-5">{item.desc}</div>
                   </div>
                 </div>
               );
@@ -624,7 +633,7 @@ export default async function VisaPrepHomePage() {
                 </div>
                 <Link
                   href="/register"
-                  className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#2563EB] shadow-md transition hover:bg-blue-50"
+                  className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#2563EB] shadow-md transition hover:bg-blue-50 sm:w-auto"
                 >
                   Create Free Account
                   <ArrowRight className="h-4 w-4" />

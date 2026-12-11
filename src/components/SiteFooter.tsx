@@ -45,10 +45,10 @@ export function SiteFooter() {
         }}
       />
 
-      <div className="relative mx-auto max-w-[1240px] px-4 pt-20 pb-10 sm:px-6 lg:px-8 lg:pt-24">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+      <div className="relative mx-auto max-w-[1240px] px-4 pt-12 pb-8 sm:px-6 sm:pt-18 sm:pb-10 lg:px-8 lg:pt-24">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           {/* Brand Summary */}
-          <div className="lg:col-span-4">
+          <div className="col-span-2 lg:col-span-4">
             <VisaPrepLogo size="sm" inverted />
             <p className="mt-4 max-w-sm text-sm leading-7 text-slate-300">
               AI-powered voice interview preparation for international visa applicants, students,
@@ -63,7 +63,7 @@ export function SiteFooter() {
           </div>
 
           {/* Visa Preparation Column */}
-          <div className="lg:col-span-2">
+          <div className="col-span-1 lg:col-span-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
               Visa Preparation
             </h3>
@@ -80,7 +80,7 @@ export function SiteFooter() {
           </div>
 
           {/* Resources Column */}
-          <div className="lg:col-span-3">
+          <div className="col-span-1 lg:col-span-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
               Resources &amp; Practice
             </h3>
@@ -95,7 +95,7 @@ export function SiteFooter() {
           </div>
 
           {/* Legal & Access Column */}
-          <div className="lg:col-span-3">
+          <div className="col-span-2 sm:col-span-1 lg:col-span-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">
               Company &amp; Support
             </h3>

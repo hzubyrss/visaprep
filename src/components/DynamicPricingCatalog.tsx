@@ -159,10 +159,10 @@ export function DynamicPricingCatalog({
       <section>
         {/* Top Currency Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
             <span className="text-xs font-semibold text-[#64748B]">Choose Currency:</span>
             <div
-              className="inline-flex rounded-full border border-[#DBEAFE] bg-white p-1 shadow-2xs"
+              className="flex w-full rounded-full border border-[#DBEAFE] bg-white p-1 shadow-2xs sm:inline-flex sm:w-auto"
               role="group"
               aria-label="Pricing display currency"
             >
@@ -174,14 +174,14 @@ export function DynamicPricingCatalog({
                     type="button"
                     onClick={() => setCurrency(pill.code)}
                     aria-pressed={active}
-                    className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${
+                    className={`inline-flex min-h-[36px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 text-xs font-bold transition sm:min-h-[34px] sm:flex-initial sm:px-3 ${
                       active
                         ? "bg-[#2563EB] text-white shadow-2xs"
                         : "text-[#0F172A] hover:bg-[#F8FAFC]"
                     }`}
                   >
-                    <CountryFlag country={pill.flag} circular className="h-4 w-4" />
-                    <span>{pill.label}</span>
+                    <CountryFlag country={pill.flag} circular className="h-4 w-4 shrink-0" />
+                    <span className="whitespace-nowrap">{pill.label}</span>
                   </button>
                 );
               })}
@@ -225,9 +225,9 @@ export function DynamicPricingCatalog({
               return (
                 <div
                   key={plan.slug}
-                  className={`relative flex h-full flex-col rounded-[22px] border p-6 transition sm:p-7 ${
+                  className={`relative flex h-full flex-col rounded-[22px] border p-5 transition sm:p-7 ${
                     isHighlighted
-                      ? "border-[#2563EB] bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF] pt-8 shadow-[0_24px_56px_-14px_rgba(37,99,235,0.34)] ring-2 ring-[#2563EB] lg:-translate-y-1.5"
+                      ? "mt-2 border-[#2563EB] bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF] pt-8 shadow-[0_24px_56px_-14px_rgba(37,99,235,0.34)] ring-2 ring-[#2563EB] sm:mt-0 lg:-translate-y-1.5"
                       : "border-[#BFDBFE]/80 bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.1)] hover:border-[#2563EB]/60 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.18)]"
                   }`}
                 >

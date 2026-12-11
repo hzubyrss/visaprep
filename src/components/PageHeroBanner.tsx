@@ -28,7 +28,7 @@ export function PageHeroBanner({
   highlights,
 }: PageHeroBannerProps) {
   return (
-    <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-white pt-24 pb-14 sm:pt-28 sm:pb-20">
+    <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-white pt-10 pb-10 sm:pt-24 sm:pb-18 lg:pt-28 lg:pb-20">
       <HeroBackgroundBackdrop />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -59,18 +59,18 @@ export function PageHeroBanner({
               <span>{badge}</span>
             </div>
 
-            <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl lg:text-[2.85rem] lg:leading-[1.1]">
+            <h1 className="mt-3.5 text-[27px] font-extrabold leading-[1.18] tracking-tight text-[#0F172A] sm:mt-4 sm:text-4xl lg:text-[2.85rem] lg:leading-[1.1]">
               {title}
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-7 text-[#475569] sm:text-[17px]">
+            <p className="mt-3.5 max-w-xl text-[15px] leading-relaxed text-[#475569] sm:mt-4 sm:text-[17px] sm:leading-7">
               {description}
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href={primaryCta.href}
-                className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-6px_rgba(37,99,235,0.45)] transition hover:-translate-y-0.5 hover:bg-[#1D4ED8]"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-6px_rgba(37,99,235,0.45)] transition hover:-translate-y-0.5 hover:bg-[#1D4ED8] sm:w-auto"
               >
                 {primaryCta.label}
                 <ArrowRight className="h-4 w-4" />
@@ -78,7 +78,7 @@ export function PageHeroBanner({
               {secondaryCta && (
                 <Link
                   href={secondaryCta.href}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white/95 px-5 py-3.5 text-sm font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB]/40 hover:bg-white"
+                  className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#CBD5E1] bg-white/95 px-5 py-3.5 text-sm font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB]/40 hover:bg-white sm:w-auto"
                 >
                   {secondaryCta.label}
                 </Link>

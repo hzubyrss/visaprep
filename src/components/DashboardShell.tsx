@@ -160,7 +160,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top header */}
-        <header className="flex h-15 items-center justify-between border-b border-[#DCE8F8] bg-white px-4 lg:hidden">
+        <header className="sticky top-0 z-30 flex h-15 items-center justify-between border-b border-[#DCE8F8] bg-white/95 px-4 backdrop-blur-md lg:hidden">
           <VisaPrepLogo size="sm" showSubtitle={false} />
           <div className="flex items-center gap-2">
             <Link
@@ -181,7 +181,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
         </header>
 
         {mobileOpen && (
-          <div className="border-b border-[#DCE8F8] bg-white px-4 py-3 shadow-sm lg:hidden">
+          <div className="sticky top-15 z-30 border-b border-[#DCE8F8] bg-white px-4 py-3 shadow-md lg:hidden">
             <div className="grid grid-cols-2 gap-1.5">
               {allMobileItems.map((item) => {
                 const Icon = item.icon;
@@ -191,17 +191,35 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold ${
+                    className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold ${
                       active
                         ? "bg-[#EFF6FF] text-[#2563EB] ring-1 ring-[#BFDBFE]"
                         : "text-slate-700 hover:bg-slate-100"
                     }`}
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </Link>
                 );
               })}
+            </div>
+            <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
+              <div className="min-w-0 pr-3">
+                <div className="truncate text-xs font-bold text-[#0F172A]">{user.name}</div>
+                <div className="truncate text-[11px] text-[#64748B]">{user.email}</div>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  setMobileOpen(false);
+                  await logout();
+                  router.push("/");
+                }}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Log out
+              </button>
             </div>
           </div>
         )}

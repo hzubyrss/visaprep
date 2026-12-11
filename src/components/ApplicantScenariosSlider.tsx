@@ -114,7 +114,7 @@ export function ApplicantScenariosSlider() {
       onTouchEnd={handleTouchEnd}
       aria-roledescription="carousel"
       aria-label="Sample applicant preparation scenarios"
-      className="relative overflow-hidden rounded-[28px] border border-[#DBEAFE] bg-gradient-to-br from-[#EAF2FF] via-[#E5F0FF] to-[#F3F8FF] px-5 py-6 shadow-[0_16px_42px_-16px_rgba(37,99,235,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:px-7 lg:py-8"
+      className="relative overflow-hidden rounded-[24px] border border-[#DBEAFE] bg-gradient-to-br from-[#EAF2FF] via-[#E5F0FF] to-[#F3F8FF] px-4 py-5 shadow-[0_16px_42px_-16px_rgba(37,99,235,0.14)] focus:outline-none focus:ring-2 focus:ring-[#2563EB] sm:rounded-[28px] sm:px-7 sm:py-6 lg:py-8"
     >
       {/* Subtle Photo & Wave Background Texture Matching Mockup */}
       <div
@@ -129,19 +129,19 @@ export function ApplicantScenariosSlider() {
         className="pointer-events-none absolute bottom-0 right-0 h-28 w-auto max-w-[70%] object-contain opacity-[0.08]"
       />
 
-      <div className="relative grid items-center gap-6 lg:grid-cols-12 lg:gap-4">
-        <div className="lg:col-span-3">
-          <Quote className="h-9 w-9 fill-[#2563EB]/20 text-[#2563EB]" aria-hidden="true" />
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[26px] sm:leading-[1.18]">
+      <div className="relative grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-4">
+        <div className="min-w-0 lg:col-span-3">
+          <Quote className="h-8 w-8 fill-[#2563EB]/20 text-[#2563EB] sm:h-9 sm:w-9" aria-hidden="true" />
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#0F172A] sm:mt-1.5 sm:text-[26px] sm:leading-[1.18]">
             Sample Prep
             <br className="hidden lg:inline" /> Scenarios
           </h2>
-          <p className="mt-2 text-xs leading-5 text-[#64748B] sm:text-[13px]">
+          <p className="mt-1.5 text-xs leading-5 text-[#64748B] sm:mt-2 sm:text-[13px]">
             Illustrative workflows for applicants from Pakistan &amp; India. Sample previews only.
           </p>
         </div>
 
-        <div className="relative flex items-center gap-2 lg:col-span-9">
+        <div className="relative flex min-w-0 items-center gap-2 lg:col-span-9">
           <button
             type="button"
             onClick={prev}
@@ -162,9 +162,9 @@ export function ApplicantScenariosSlider() {
               {TRACK_ITEMS.map((item, idx) => (
                 <div
                   key={`${item.id}-${idx}`}
-                  className="w-full shrink-0 px-2 md:w-1/2 xl:w-1/3"
+                  className="w-full shrink-0 px-0.5 sm:px-2 md:w-1/2 xl:w-1/3"
                 >
-                  <article className="flex h-full min-h-[214px] flex-col justify-between rounded-[20px] border border-white/90 bg-white/95 p-4.5 shadow-[0_12px_30px_-14px_rgba(15,23,42,0.14)] backdrop-blur-xs">
+                  <article className="flex h-full min-h-[196px] flex-col justify-between rounded-[20px] border border-white/90 bg-white/95 p-4 shadow-[0_12px_30px_-14px_rgba(15,23,42,0.14)] backdrop-blur-xs sm:min-h-[214px] sm:p-4.5">
                     <div>
                       {/* Portrait Photo + Candidate Role + Origin Country Flag */}
                       <div className="flex items-start justify-between gap-2">

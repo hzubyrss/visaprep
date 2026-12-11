@@ -28,17 +28,17 @@ export function MobilePracticeShowcase() {
               on any smartphone with your saved profile and synced reports.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href="/register"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] sm:w-auto"
               >
                 Open Mobile Web App
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/demo"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-50"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-50 sm:w-auto"
               >
                 Try Interactive Demo
               </Link>
@@ -46,9 +46,9 @@ export function MobilePracticeShowcase() {
           </div>
 
           {/* Center Twin Sleek Realistic Phone UI Mockups */}
-          <div className="flex items-center justify-center gap-3 sm:gap-5 lg:col-span-4">
+          <div className="flex max-w-full items-center justify-center gap-2.5 overflow-hidden py-2 sm:gap-5 lg:col-span-4">
             {/* Phone 1: AI Interview Practice */}
-            <div className="w-[152px] -rotate-2 rounded-[26px] border-[3px] border-slate-800 bg-white p-2.5 shadow-[0_22px_50px_-14px_rgba(37,99,235,0.28)] sm:w-[172px]">
+            <div className="w-[138px] -rotate-2 rounded-[24px] border-[3px] border-slate-800 bg-white p-2.5 shadow-[0_22px_50px_-14px_rgba(37,99,235,0.28)] sm:w-[172px] sm:rounded-[26px]">
               <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
               <div className="scale-90 origin-left">
                 <VisaPrepLogo size="sm" showSubtitle={false} href="" />
@@ -71,7 +71,7 @@ export function MobilePracticeShowcase() {
             </div>
 
             {/* Phone 2: Rubric Progress Gauge */}
-            <div className="mt-7 w-[152px] rotate-2 rounded-[26px] border-[3px] border-slate-800 bg-white p-3 shadow-[0_22px_50px_-14px_rgba(15,23,42,0.2)] sm:w-[172px]">
+            <div className="mt-6 w-[138px] rotate-2 rounded-[24px] border-[3px] border-slate-800 bg-white p-2.5 shadow-[0_22px_50px_-14px_rgba(15,23,42,0.2)] sm:mt-7 sm:w-[172px] sm:rounded-[26px] sm:p-3">
               <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-slate-200" />
               <div className="text-center text-xs font-extrabold text-[#0F172A]">
                 Your Progress

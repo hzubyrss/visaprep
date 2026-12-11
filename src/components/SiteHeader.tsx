@@ -246,21 +246,29 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             </Link>
           </div>
 
-          {/* Mobile Hamburger Trigger */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileOpen}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#0F172A] transition hover:bg-[#EFF6FF] lg:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile Quick CTA + Hamburger Trigger */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <Link
+              href={user ? "/dashboard" : "/register"}
+              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-[#2563EB] px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#1D4ED8]"
+            >
+              {user ? "Dashboard" : "Start Free"}
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileOpen}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#DBEAFE] bg-white text-[#0F172A] transition hover:bg-[#EFF6FF]"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="mb-3 rounded-2xl border border-[#DBEAFE] bg-white p-4 shadow-xl lg:hidden">
+          <div className="mb-3 max-h-[calc(100dvh-78px)] overflow-y-auto overscroll-contain rounded-2xl border border-[#DBEAFE] bg-white p-4 shadow-xl lg:hidden">
             <nav className="flex flex-col gap-1.5" aria-label="Mobile navigation">
               <Link
                 href="/"
@@ -327,7 +335,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
               </div>
 
               {/* Mobile Currency Toggle */}
-              <div className="flex items-center justify-between border-t border-slate-100 px-3 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-2 pt-3">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
                   <Globe className="h-3.5 w-3.5 text-[#2563EB]" />
                   Display Currency

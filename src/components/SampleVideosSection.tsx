@@ -98,32 +98,32 @@ export function SampleVideosSection() {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/80 via-[#0F172A]/15 to-transparent" />
 
                 {/* Top Badges */}
-                <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0F172A]/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
+                <div className="absolute top-2.5 left-2.5 inline-flex max-w-[70%] items-center gap-1.5 rounded-full border border-white/25 bg-[#0F172A]/75 px-2.5 py-1 text-[10.5px] font-semibold text-white backdrop-blur sm:top-3.5 sm:left-3.5 sm:gap-2 sm:px-3 sm:text-[11px]">
                   <img
                     src={item.speakerAvatar}
                     alt={item.speaker}
-                    className="h-4 w-4 rounded-full object-cover object-top"
+                    className="h-4 w-4 shrink-0 rounded-full object-cover object-top"
                   />
-                  <span>{item.speaker}</span>
+                  <span className="truncate">{item.speaker}</span>
                 </div>
-                <span className="absolute top-3.5 right-3.5 rounded-full bg-[#0F172A]/80 px-3 py-1 font-mono text-xs font-bold text-white backdrop-blur">
+                <span className="absolute top-2.5 right-2.5 rounded-full bg-[#0F172A]/80 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur sm:top-3.5 sm:right-3.5 sm:px-3 sm:text-xs">
                   {item.duration}
                 </span>
 
                 {/* Large Prominent Center Play Trigger */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <span
-                    className={`flex h-16 w-16 items-center justify-center rounded-full text-white shadow-xl ring-4 ring-white/60 transition group-hover:scale-110 ${item.badgeColor}`}
+                    className={`flex h-13 w-13 items-center justify-center rounded-full text-white shadow-xl ring-4 ring-white/60 transition group-hover:scale-110 sm:h-16 sm:w-16 ${item.badgeColor}`}
                   >
-                    <Play className="ml-1 h-7 w-7 fill-current" />
+                    <Play className="ml-0.5 h-6 w-6 fill-current sm:ml-1 sm:h-7 sm:w-7" />
                   </span>
                 </div>
 
                 {/* Bottom Overlay Title + Expand Hint */}
-                <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold text-white sm:text-base">{item.title}</h3>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur transition group-hover:bg-white/30">
-                    <Maximize2 className="h-3 w-3" />
+                <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 sm:bottom-3.5 sm:left-4 sm:right-4">
+                  <h3 className="min-w-0 truncate text-xs font-bold text-white sm:text-base">{item.title}</h3>
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur transition group-hover:bg-white/30 sm:gap-1.5 sm:py-1 sm:text-[11px]">
+                    <Maximize2 className="h-3 w-3 shrink-0" />
                     <span>Sample &bull; CC</span>
                   </span>
                 </div>
