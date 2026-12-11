@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Gift, Loader2, Share2, Sparkles } from "lucide-react";
+import { Banknote, Check, Copy, DollarSign, Gift, Loader2, Lock, Share2, Sparkles, Users } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { apiFetch, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -13,7 +13,20 @@ interface ReferralSummary {
   enabled: boolean;
   code: string;
   share_url: string;
+  reward_type: string;
   reward_unit: string;
+  currency: string;
+  commission_percent: number;
+  payout_threshold_cents: number;
+  payout_threshold_dollars: number;
+  total_signups: number;
+  pending_commission_cents: number;
+  total_commission_cents: number;
+  available_commission_cents: number;
+  pending_payout_cents: number;
+  paid_out_cents: number;
+  threshold_progress_percent: number;
+  can_request_payout: boolean;
   referrer_reward_amount: number;
   referred_reward_amount: number;
   successful_referrals: number;
@@ -33,9 +46,28 @@ interface ReferralHistoryItem {
   id: string;
   referred_display_name: string;
   status: string;
+  reward_type?: string;
   reward_amount: number;
+  commission_cents?: number;
   reward_unit: string;
   created_at: string | null;
+}
+
+interface ReferralPayoutItem {
+  id: string;
+  amount_cents: number;
+  currency: string;
+  payout_method: string;
+  payout_details: string;
+  status: string;
+  paid_reference: string | null;
+  admin_notes: string | null;
+  processed_at: string | null;
+  created_at: string | null;
+}
+
+function formatUsd(cents: number): string {
+  return `$${(Number(cents || 0) / 100).toFixed(2)}`;
 }
 
 export default function ReferralsDashboardPage() {
@@ -43,6 +75,7 @@ export default function ReferralsDashboardPage() {
   const activeApp: ReferralAppId = "visaprep";
   const [summary, setSummary] = useState<ReferralSummary | null>(null);
   const [history, setHistory] = useState<ReferralHistoryItem[]>([]);
+  const [payouts, setPayouts] = useState<ReferralPayoutItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
@@ -50,23 +83,41 @@ export default function ReferralsDashboardPage() {
   const [applying, setApplying] = useState(false);
   const [applyFeedback, setApplyFeedback] = useState<string | null>(null);
 
+  const [payoutMethod, setPayoutMethod] = useState("bank_transfer");
+  const [payoutDetails, setPayoutDetails] = useState("");
+  const [submittingPayout, setSubmittingPayout] = useState(false);
+  const [payoutFeedback, setPayoutFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   const fetchReferralData = useCallback(async (appId: ReferralAppId) => {
-    const [meRes, histRes] = await Promise.all([
+    const [meRes, histRes, payRes] = await Promise.all([
       apiFetch<{ data: ReferralSummary }>(`/${appId}/referrals/me`),
       apiFetch<{ data: ReferralHistoryItem[] }>(`/${appId}/referrals/history`),
+      apiFetch<{ data: ReferralPayoutItem[] }>(`/${appId}/referrals/payouts`),
     ]);
-    return { me: meRes.data, hist: histRes.data || [] };
+    return {
+      me: meRes.data,
+      hist: histRes.data || [],
+      pays: payRes.data || [],
+    };
   }, []);
+
+  const refreshData = useCallback(async () => {
+    const { me, hist, pays } = await fetchReferralData(activeApp);
+    setSummary(me);
+    setHistory(hist);
+    setPayouts(pays);
+  }, [activeApp, fetchReferralData]);
 
   useEffect(() => {
     if (!user) return;
     let active = true;
     fetchReferralData(activeApp)
-      .then(({ me, hist }) => {
+      .then(({ me, hist, pays }) => {
         if (!active) return;
         setError(null);
         setSummary(me);
         setHistory(hist);
+        setPayouts(pays);
         const pending = loadPendingReferral(activeApp);
         if (pending?.code && me.can_apply_code) {
           setManualCode(pending.code);
@@ -97,7 +148,7 @@ export default function ReferralsDashboardPage() {
 
   const handleShare = async () => {
     if (!summary) return;
-    const text = `Join me on ${summary.app_name} with invite code ${summary.code}: ${summary.share_url}`;
+    const text = `Prepare for your visa interview on ${summary.app_name}. Join using my link: ${summary.share_url}`;
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title: `${summary.app_name} Invite`, text, url: summary.share_url });
@@ -129,20 +180,47 @@ export default function ReferralsDashboardPage() {
     }
   };
 
+  const handleRequestPayout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!payoutDetails.trim()) return;
+    setSubmittingPayout(true);
+    setPayoutFeedback(null);
+    try {
+      const res = await apiFetch<{ message: string; summary: ReferralSummary }>(`/${activeApp}/referrals/payouts`, {
+        method: "POST",
+        body: JSON.stringify({
+          payout_method: payoutMethod,
+          payout_details: payoutDetails.trim(),
+        }),
+      });
+      setSummary(res.summary);
+      setPayoutDetails("");
+      setPayoutFeedback({ type: "success", text: res.message });
+      await refreshData();
+    } catch (err) {
+      setPayoutFeedback({
+        type: "error",
+        text: err instanceof ApiError ? err.message : "Unable to submit payout request.",
+      });
+    } finally {
+      setSubmittingPayout(false);
+    }
+  };
+
   return (
     <DashboardShell>
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Refer &amp; Earn</h1>
+          <h1 className="text-2xl font-bold text-[#0F172A]">Affiliate &amp; Referrals</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Invite friends to VisaPrep AI and earn interview credits after their first verified purchase.
+            Track your referred signups, earn commission on verified purchases, and request payouts once you reach the threshold.
           </p>
         </div>
       </div>
 
       {loading ? (
         <div className="mt-8 flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-12 text-sm text-slate-500">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading referral program...
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading affiliate &amp; referral stats...
         </div>
       ) : error || !summary ? (
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
@@ -152,22 +230,23 @@ export default function ReferralsDashboardPage() {
         <div className="mt-6 space-y-6">
           {!summary.enabled && (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-              The <strong>{summary.app_name}</strong> referral campaign is currently paused while awaiting administrator activation. You can still inspect your invite code and past referral ledger.
+              The <strong>{summary.app_name}</strong> referral campaign is currently paused while awaiting administrator activation. You can still inspect your invite code and past ledger.
             </div>
           )}
 
+          {/* Top Share Hero */}
           <div className="rounded-3xl border border-slate-200 bg-white p-6">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                  <Gift className="h-3.5 w-3.5" /> {summary.app_name}
+                  <Gift className="h-3.5 w-3.5" /> {summary.commission_percent}% Partner Commission
                 </span>
                 <h2 className="mt-3 text-xl font-bold text-slate-900">
-                  Invite Friends. Earn Interview Credits.
+                  Earn {summary.commission_percent}% on Every Qualified Referral
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  You earn <strong>{summary.referrer_reward_amount} {summary.reward_unit}</strong> and your friend receives{" "}
-                  <strong>{summary.referred_reward_amount} {summary.reward_unit}</strong> after their first verified paid purchase.
+                  Share your link below. Request a payout anytime your available commission reaches{" "}
+                  <strong>{formatUsd(summary.payout_threshold_cents)}</strong>.
                 </p>
               </div>
 
@@ -186,39 +265,151 @@ export default function ReferralsDashboardPage() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => handleCopy("link", summary.share_url)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {copied === "link" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied === "link" ? "Link Copied" : "Copy Link"}
+                </button>
+                <button
+                  type="button"
                   onClick={handleShare}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-3 text-xs font-semibold text-white hover:bg-blue-700"
                 >
                   <Share2 className="h-3.5 w-3.5" />
-                  Share Invite
+                  Share
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-4">
+          {/* KPI Strip */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="text-xs font-medium text-slate-500">Successful Referrals</div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">{summary.successful_referrals}</div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="text-xs font-medium text-slate-500">Pending Rewards</div>
-              <div className="mt-2 text-2xl font-bold text-amber-600">
-                {summary.pending_rewards_amount} <span className="text-sm font-normal">{summary.reward_unit}</span>
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Signups Tracked</span>
+                <Users className="h-4 w-4 text-slate-400" />
+              </div>
+              <div className="mt-2 text-2xl font-bold text-slate-900">{summary.total_signups}</div>
+              <div className="mt-1 text-xs text-slate-500">
+                {summary.successful_referrals} paid • {summary.pending_referrals} pending
               </div>
             </div>
+
             <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="text-xs font-medium text-slate-500">Total Earned</div>
-              <div className="mt-2 text-2xl font-bold text-emerald-600">
-                {summary.total_earned} <span className="text-sm font-normal">{summary.reward_unit}</span>
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Available for Payout</span>
+                <DollarSign className="h-4 w-4 text-blue-600" />
               </div>
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="text-xs font-medium text-slate-500">Active Bonus Balance</div>
               <div className="mt-2 text-2xl font-bold text-blue-600">
-                {summary.active_bonus_balance} <span className="text-sm font-normal">{summary.reward_unit}</span>
+                {formatUsd(summary.available_commission_cents)}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">
+                Threshold: {formatUsd(summary.payout_threshold_cents)}
               </div>
             </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Total Earned</span>
+                <Banknote className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div className="mt-2 text-2xl font-bold text-emerald-600">
+                {formatUsd(summary.total_commission_cents)}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">
+                Pending hold: {formatUsd(summary.pending_commission_cents)}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+                <span>Paid Out</span>
+                <Check className="h-4 w-4 text-teal-600" />
+              </div>
+              <div className="mt-2 text-2xl font-bold text-slate-900">
+                {formatUsd(summary.paid_out_cents)}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">
+                In payout queue: {formatUsd(summary.pending_payout_cents)}
+              </div>
+            </div>
+          </div>
+
+          {/* Payout Threshold Progress + Request Payout */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Commission Payout</h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  Progress toward {formatUsd(summary.payout_threshold_cents)} minimum payout threshold:{" "}
+                  <strong className="text-slate-900">{summary.threshold_progress_percent}%</strong>
+                </p>
+              </div>
+              <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                {formatUsd(summary.available_commission_cents)} / {formatUsd(summary.payout_threshold_cents)}
+              </span>
+            </div>
+
+            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-blue-600 transition-all duration-300"
+                style={{ width: `${summary.threshold_progress_percent}%` }}
+              />
+            </div>
+
+            <form onSubmit={handleRequestPayout} className="mt-5 grid gap-3 sm:grid-cols-12">
+              <div className="sm:col-span-3">
+                <label className="block text-xs font-semibold text-slate-600">Payout Method</label>
+                <select
+                  value={payoutMethod}
+                  onChange={(e) => setPayoutMethod(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-600"
+                >
+                  <option value="bank_transfer">Bank Transfer</option>
+                  <option value="payoneer">Payoneer</option>
+                  <option value="wise">Wise</option>
+                  <option value="paypal">PayPal</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div className="sm:col-span-6">
+                <label className="block text-xs font-semibold text-slate-600">Account / Payout Email or IBAN</label>
+                <input
+                  type="text"
+                  value={payoutDetails}
+                  onChange={(e) => setPayoutDetails(e.target.value)}
+                  placeholder="Enter your payout account email, IBAN, or bank details"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-blue-600"
+                />
+              </div>
+              <div className="flex items-end sm:col-span-3">
+                <button
+                  type="submit"
+                  disabled={!summary.can_request_payout || submittingPayout || !payoutDetails.trim()}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                >
+                  {submittingPayout ? <Loader2 className="h-4 w-4 animate-spin" /> : <Banknote className="h-4 w-4" />}
+                  Request Payout
+                </button>
+              </div>
+            </form>
+
+            {!summary.can_request_payout && (
+              <p className="mt-2 text-xs text-slate-500">
+                Payout request unlocks once your available balance reaches{" "}
+                <strong>{formatUsd(summary.payout_threshold_cents)}</strong>.
+              </p>
+            )}
+            {payoutFeedback && (
+              <p
+                className={`mt-2 text-xs font-medium ${
+                  payoutFeedback.type === "success" ? "text-emerald-700" : "text-rose-600"
+                }`}
+              >
+                {payoutFeedback.text}
+              </p>
+            )}
           </div>
 
           {summary.can_apply_code && (
@@ -226,7 +417,7 @@ export default function ReferralsDashboardPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex-1">
                   <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Have a friend&apos;s referral code?
+                    Have a partner&apos;s referral code?
                   </label>
                   <input
                     type="text"
@@ -249,44 +440,91 @@ export default function ReferralsDashboardPage() {
             </form>
           )}
 
+          {/* Anonymous Signups & Payout History */}
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="text-sm font-bold text-slate-900">Referral History</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-slate-900">Referred Signups &amp; Commissions</h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+                  <Lock className="h-3 w-3" /> Names &amp; Emails Hidden
+                </span>
+              </div>
               {history.length === 0 ? (
-                <p className="mt-4 text-sm text-slate-500">No invited friends have registered yet.</p>
+                <p className="mt-4 text-sm text-slate-500">No referred signups tracked yet.</p>
               ) : (
                 <div className="mt-4 divide-y divide-slate-100">
-                  {history.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between py-3 text-sm">
-                      <div>
-                        <div className="font-semibold text-slate-900">{item.referred_display_name}</div>
-                        <div className="text-xs text-slate-500 capitalize">{item.status.replace("_", " ")}</div>
+                  {history.map((item) => {
+                    const earnedCents = item.commission_cents ?? item.reward_amount ?? 0;
+                    return (
+                      <div key={item.id} className="flex items-center justify-between py-3 text-sm">
+                        <div>
+                          <div className="font-semibold text-slate-900">{item.referred_display_name}</div>
+                          <div className="text-xs text-slate-500 capitalize">
+                            {item.status.replace(/_/g, " ")}
+                            {item.created_at ? ` • ${new Date(item.created_at).toLocaleDateString()}` : ""}
+                          </div>
+                        </div>
+                        <div className="font-semibold text-emerald-700">
+                          {earnedCents > 0 ? `+${formatUsd(earnedCents)}` : "Signed Up"}
+                        </div>
                       </div>
-                      <div className="font-semibold text-slate-900">
-                        {item.reward_amount > 0 ? `+${item.reward_amount} ${item.reward_unit}` : "—"}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="text-sm font-bold text-slate-900">How It Works &amp; Terms</h3>
-              <ol className="mt-3 space-y-2 text-sm text-slate-600">
-                {summary.how_it_works.map((stepText, idx) => (
-                  <li key={idx} className="flex gap-2.5">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">
-                      {idx + 1}
-                    </span>
-                    <span>{stepText}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-500">
-                {summary.terms_text}
-              </p>
+              <h3 className="text-sm font-bold text-slate-900">Payout Requests</h3>
+              {payouts.length === 0 ? (
+                <p className="mt-4 text-sm text-slate-500">
+                  No payout requests yet. Requests appear here once your balance reaches {formatUsd(summary.payout_threshold_cents)}.
+                </p>
+              ) : (
+                <div className="mt-4 divide-y divide-slate-100">
+                  {payouts.map((p) => (
+                    <div key={p.id} className="flex items-center justify-between py-3 text-sm">
+                      <div>
+                        <div className="font-semibold capitalize text-slate-900">
+                          {p.payout_method.replace(/_/g, " ")} • {formatUsd(p.amount_cents)}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {p.paid_reference ? `Ref: ${p.paid_reference}` : p.payout_details}
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                          p.status === "paid"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : p.status === "rejected"
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-amber-50 text-amber-800"
+                        }`}
+                      >
+                        {p.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+            <h3 className="text-sm font-bold text-slate-900">How It Works &amp; Terms</h3>
+            <ol className="mt-3 space-y-2 text-sm text-slate-600">
+              {summary.how_it_works.map((stepText, idx) => (
+                <li key={idx} className="flex gap-2.5">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">
+                    {idx + 1}
+                  </span>
+                  <span>{stepText}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-500">
+              {summary.terms_text}
+            </p>
           </div>
         </div>
       )}
