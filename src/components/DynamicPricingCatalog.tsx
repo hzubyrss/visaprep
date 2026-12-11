@@ -7,6 +7,7 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
+import { normalizeVisaCatalogPlans } from "@/lib/plans";
 
 export interface CatalogPlan {
   id: number;
@@ -45,7 +46,7 @@ function formatUsdExact(cents: number, currency = "USD"): string {
 }
 
 function formatCadence(interval: string, priceCents: number): string {
-  if (priceCents <= 0) return "/ starter";
+  if (priceCents <= 0) return "/ account";
   if (interval === "yearly") return "/ year";
   if (interval === "monthly") return "/ month";
   if (interval === "one_time") return "one-time";
@@ -65,7 +66,9 @@ export function DynamicPricingCatalog({
 }: DynamicPricingCatalogProps) {
   const { user } = useAuth();
   const { currency, setCurrency, formatDisplayPrice, isEstimatedCurrency } = useCurrency();
-  const [visaPlans, setVisaPlans] = useState<CatalogPlan[]>(initialPlans);
+  const [visaPlans, setVisaPlans] = useState<CatalogPlan[]>(() =>
+    normalizeVisaCatalogPlans(initialPlans)
+  );
   const [loading, setLoading] = useState(initialPlans.length === 0);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +76,7 @@ export function DynamicPricingCatalog({
     const visaRes = await apiFetch<{ data: CatalogPlan[] }>(
       "/plans?app_scope=visa_interview"
     );
-    return visaRes.data || [];
+    return normalizeVisaCatalogPlans(visaRes.data || []);
   }, []);
 
   const loadPlans = useCallback(async () => {
@@ -305,7 +308,7 @@ export function DynamicPricingCatalog({
                     {plan.price_cents <= 0
                       ? user
                         ? "My Account"
-                        : "Join Free"
+                        : "Create Free Account"
                       : `Get ${plan.name} →`}
                   </Link>
                 </div>

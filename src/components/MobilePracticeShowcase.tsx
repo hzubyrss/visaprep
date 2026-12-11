@@ -3,9 +3,9 @@ import { ArrowRight, Check, Download, Mic, Smartphone } from "lucide-react";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
 
 const MOBILE_BULLETS = [
-  "Full interview practice on mobile web & Android",
-  "Realistic spoken feedback and clear rubric tips",
-  "All major visa tracks: US, Canada, UK & Schengen",
+  "Full voice interview practice on any mobile browser",
+  "Realistic spoken follow-ups and clear rubric tips",
+  "All major visa tracks: US, Canada, UK, Australia & Schengen",
   "Shared credits & saved profiles via Email OTP",
 ];
 
@@ -18,14 +18,14 @@ export function MobilePracticeShowcase() {
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1D4ED8] shadow-2xs">
               <Smartphone className="h-3.5 w-3.5 text-[#2563EB]" />
-              Mobile-Friendly Web &amp; Android APK
+              Mobile-Friendly Web Experience
             </div>
             <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[36px] sm:leading-[1.15]">
               Practice on Mobile
             </h2>
             <p className="mt-3.5 max-w-md text-base leading-7 text-[#64748B]">
-              Take your visa interview preparation anywhere. Fast, responsive web access plus our
-              signed Android APK synced to your account.
+              Take your visa interview preparation anywhere. Practice directly in Chrome or Safari
+              on any smartphone with your saved profile and synced reports.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -33,15 +33,14 @@ export function MobilePracticeShowcase() {
                 href="/register"
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
               >
-                Mobile Web App
+                Open Mobile Web App
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/downloads"
+                href="/demo"
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:bg-slate-50"
               >
-                <Download className="h-4 w-4 text-[#0D9488]" />
-                Android APK
+                Try Interactive Demo
               </Link>
             </div>
           </div>

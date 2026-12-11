@@ -19,11 +19,13 @@ const geistMono = Geist_Mono({
 const ORG_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "VisaPrep",
+  name: "VisaPrepAI",
+  alternateName: "VisaPrep",
   url: SITE_URL,
+  logo: `${SITE_URL}/icon-192.png`,
   email: SUPPORT_EMAIL,
   description:
-    "Independent AI voice interview simulator for international visa interviews, job hiring panels, and university admissions readiness.",
+    "Independent AI voice interview simulator for international visa interviews, career hiring panels, and university admissions readiness.",
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
@@ -34,18 +36,18 @@ const ORG_SCHEMA = {
 const WEBSITE_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "VisaPrep",
+  name: "VisaPrepAI",
   url: SITE_URL,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "VisaPrepAI — Practice Your Visa Interview with AI Confidence",
-    template: "%s | VisaPrep",
+    default: "VisaPrepAI — AI Visa Interview Preparation",
+    template: "%s | VisaPrepAI",
   },
   description:
-    "Rehearse realistic US B1/B2, F-1 Student, Work, Tourist, UK, Canada & Schengen visa interviews with an AI Consular Officer. Get instant structured feedback, follow-up drills & readiness scores.",
+    "Practice US B1/B2, F-1 Student, UK, Canada, Schengen, and Australia visa interviews out loud with an AI interviewer, realistic follow-ups, and rubric feedback.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -54,40 +56,6 @@ export const metadata: Metadata = {
     ],
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  openGraph: {
-    type: "website",
-    siteName: "VisaPrepAI",
-    url: "https://visaprepai.com/",
-    title: "VisaPrepAI — AI Visa Interview Preparation",
-    description:
-      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
-    images: [
-      {
-        url: "https://visaprepai.com/og-image-v2.webp",
-        width: 1200,
-        height: 630,
-        type: "image/webp",
-        alt: "VisaPrepAI — Practice Your Visa Interview with AI for Visa, Student, Work & Tourist Visas",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "VisaPrepAI — AI Visa Interview Preparation",
-    description:
-      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
-    images: ["https://visaprepai.com/og-image-v2.webp"],
   },
 };
 

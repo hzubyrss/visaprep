@@ -13,6 +13,7 @@ import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CURATED_JOB_ROLES, getCuratedJobRole } from "@/lib/job-roles";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -27,24 +28,15 @@ export async function generateMetadata({
   const { slug } = await params;
   const role = getCuratedJobRole(slug);
   if (!role) return { title: "Job Interview Practice" };
-  return {
-    title: role.title,
+  return buildPageMetadata({
+    title: role.seoTitle,
     description: role.summary,
-    alternates: { canonical: `/job-interview/${slug}` },
-    openGraph: {
-      title: role.title,
-      description: role.summary,
-      url: `${SITE_URL}/job-interview/${slug}`,
-      images: [
-        {
-          url: `${SITE_URL}${role.heroImage}`,
-          width: 1280,
-          height: 720,
-          alt: `${role.title} voice preparation session`,
-        },
-      ],
-    },
-  };
+    path: `/job-interview/${slug}`,
+    image: role.heroImage,
+    imageWidth: 1280,
+    imageHeight: 720,
+    imageAlt: `${role.title} voice preparation session`,
+  });
 }
 
 export default async function JobRoleLandingPage({
@@ -87,7 +79,7 @@ export default async function JobRoleLandingPage({
     name: role.title,
     provider: {
       "@type": "Organization",
-      name: "VisaPrep",
+      name: "VisaPrepAI",
       url: SITE_URL,
     },
     serviceType: "AI Job Interview Simulation",

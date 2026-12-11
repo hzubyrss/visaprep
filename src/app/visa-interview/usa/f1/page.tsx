@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { VisaTrackLanding } from "@/components/VisaTrackLanding";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "US F-1 Student Visa Interview Preparation — I-20 & Academic Plan",
+export const metadata: Metadata = buildPageMetadata({
+  title: "F-1 Visa Interview Questions & Practice",
   description:
-    "Practice realistic US F-1 student visa interviews out loud. Rehearse university selection, degree coherence, Form I-20 funding breakdown, and post-graduation home-country goals.",
-  alternates: { canonical: "/visa-interview/usa/f1" },
-};
+    "Practice US F-1 student visa interviews out loud. Rehearse university fit, Form I-20 funding breakdown, and post-graduation home career goals.",
+  path: "/visa-interview/usa/f1",
+  image: "/hero/practice-f1-student.jpg",
+  imageAlt: "University applicant rehearsing US F-1 student visa questions out loud",
+});
 
 export default function UsF1Page() {
   return (
@@ -22,7 +25,7 @@ export default function UsF1Page() {
       title="US F-1 Student Visa Interview Preparation"
       description="Practice articulating why you selected your U.S. university, how your degree advances your background, and how your Form I-20 tuition and living costs are funded—naturally and concisely out loud."
       primaryCta={{
-        label: "Start Free F-1 Practice",
+        label: "Practice F-1 Interview",
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Df1",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}

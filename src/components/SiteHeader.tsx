@@ -18,6 +18,11 @@ interface NavDropdownItem {
 
 const VISA_PREP_ITEMS: NavDropdownItem[] = [
   {
+    href: "/visa-interview/usa",
+    label: "US Visa Hub (All Tracks)",
+    desc: "Overview of B1/B2, F-1, J-1 & H-1B interviews",
+  },
+  {
     href: "/visa-interview/usa/b1-b2",
     label: "US B1/B2 Visitor Visa",
     desc: "Tourism, family visit & business travel prep",
@@ -35,40 +40,40 @@ const VISA_PREP_ITEMS: NavDropdownItem[] = [
   {
     href: "/visa-interview/canada",
     label: "Canada Visa Interview",
-    desc: "Study Permit & Visitor (TRV) eligibility",
+    desc: "Study Permit, Visitor (TRV) & CBSA border",
+  },
+  {
+    href: "/visa-interview/australia",
+    label: "Australia Visa Interview",
+    desc: "Subclass 500 Genuine Student & Subclass 600",
   },
   {
     href: "/visa-interview/schengen",
-    label: "Schengen & Australia",
-    desc: "Type C short-stay & genuine stay prep",
+    label: "Schengen Visa Interview",
+    desc: "Type C short-stay itinerary & embassy calls",
   },
   {
     href: "/visa-interview",
-    label: "All Visa Guides",
-    desc: "Browse every supported destination track",
+    label: "Compare All Visa Tracks",
+    desc: "Browse every supported destination side by side",
   },
 ];
 
 const RESOURCES_ITEMS: NavDropdownItem[] = [
   {
     href: "/how-it-works",
-    label: "How VisaPrep Works",
+    label: "How VisaPrepAI Works",
     desc: "3 simple steps from profile setup to rubric feedback",
   },
   {
     href: "/demo",
     label: "Interactive Demo & Videos",
-    desc: "Preview sample AI visa questions & responses",
+    desc: "Watch subtitled walkthroughs & transcripts",
   },
   {
     href: "/blog",
     label: "Visa Preparation Blog",
-    desc: "Practical consular tips, funding & F-1 guides",
-  },
-  {
-    href: "/guides",
-    label: "Preparation Guides",
-    desc: "Step-by-step checklists for visa, job & panel interviews",
+    desc: "Consular guides, checklists & sample answers",
   },
   {
     href: "/faqs",
@@ -76,14 +81,14 @@ const RESOURCES_ITEMS: NavDropdownItem[] = [
     desc: "Answers on credits, privacy & Email OTP sign-in",
   },
   {
+    href: "/editorial-policy",
+    label: "Editorial & Review Policy",
+    desc: "How our visa & interview guides are researched",
+  },
+  {
     href: "/contact",
     label: "Contact & Support",
     desc: "Get help with credits, accounts & partnerships",
-  },
-  {
-    href: "/downloads",
-    label: "Android Mobile App",
-    desc: "Download VisaPrep APK & sync your web credits",
   },
 ];
 
@@ -107,11 +112,10 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const isPricing = pathname === "/pricing";
   const isResourceActive =
     pathname === "/how-it-works" ||
-    pathname === "/guides" ||
     pathname === "/faqs" ||
     pathname === "/contact" ||
     pathname === "/demo" ||
-    pathname === "/downloads" ||
+    pathname === "/editorial-policy" ||
     pathname === "/blog" ||
     pathname?.startsWith("/blog/");
 
@@ -276,7 +280,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                   Visa Preparation
                 </Link>
                 <div className="mt-2 grid grid-cols-1 gap-1 pl-1">
-                  {VISA_PREP_ITEMS.slice(0, 5).map((item) => (
+                  {VISA_PREP_ITEMS.slice(0, 7).map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}

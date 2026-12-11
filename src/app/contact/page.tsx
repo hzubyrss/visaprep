@@ -5,14 +5,15 @@ import { HeroBackgroundBackdrop } from "@/components/HeroBackgroundBackdrop";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
-import { INSTITUTION_EMAIL, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { buildPageMetadata } from "@/lib/seo";
+import { INSTITUTION_EMAIL, SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Contact VisaPrep — Support & Institutional Partnerships",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact VisaPrepAI Support & Partnerships",
   description:
-    "Reach VisaPrep support for OTP account access, billing credits, privacy data requests, or university career center partnerships.",
-  alternates: { canonical: "/contact" },
-};
+    "Contact VisaPrepAI support for Email OTP access, practice credits, privacy data requests, or university advising partnerships.",
+  path: "/contact",
+});
 
 const CONTACT_BREADCRUMB_SCHEMA = {
   "@context": "https://schema.org",
@@ -86,8 +87,9 @@ export default function ContactPage() {
                   </a>
                 </p>
                 <p className="mt-2 text-xs leading-5 text-slate-600">
-                  Account data export or deletion requests, Email OTP delivery help, billing credit
-                  inquiries, and failed-connection checks.
+                  Account data export or permanent deletion requests, Email OTP delivery help,
+                  billing credit inquiries, affiliate payout questions, and failed-connection checks.
+                  Support coverage: Monday–Saturday, 09:00–18:00 UTC (typical reply under 24 hours).
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap gap-2.5">
@@ -156,8 +158,8 @@ export default function ContactPage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/downloads" className="text-[#2563EB] hover:underline">
-                    Get Android App (APK v1.6.0) &rarr;
+                  <Link href="/editorial-policy" className="text-[#2563EB] hover:underline">
+                    Read Editorial &amp; Research Policy &rarr;
                   </Link>
                 </li>
               </ul>
@@ -166,11 +168,12 @@ export default function ContactPage() {
             <div className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
               <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
                 <ShieldCheck className="h-4 w-4 text-[#0D9488]" />
-                Data Export &amp; Deletion
+                Data Export &amp; Deletion Steps
               </div>
               <p className="mt-2 text-xs leading-5 text-slate-600">
-                VisaPrep never stores passport numbers or financial bank details. Manage transcript
-                retention or delete your account anytime inside Privacy Settings.
+                VisaPrepAI ({SITE_DOMAIN}) never asks for passport numbers or bank account details.
+                To export your JSON data or permanently delete your account immediately, sign in and
+                open Privacy &amp; Settings—or email {SUPPORT_EMAIL} from your registered address.
               </p>
               <Link
                 href="/login?next=/dashboard/settings"

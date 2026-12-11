@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms of Service & Billing Policy",
   description:
-    "VisaPrep terms of service covering educational simulation scope, credit ledger billing, automatic failure refunds, acceptable use, and fair usage limits.",
-  alternates: { canonical: "/legal/terms" },
-};
+    "VisaPrepAI terms governing educational AI mock interviews, Pro and Premium subscriptions, credit packs, cancellation, refunds, and affiliate payouts.",
+  path: "/legal/terms",
+});
 
 const BREADCRUMB_SCHEMA = {
   "@context": "https://schema.org",
@@ -33,7 +34,14 @@ export default function TermsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_SCHEMA) }}
       />
       <SiteHeader />
-      <main id="main-content" className="mx-auto max-w-3xl flex-1 px-4 py-16 sm:px-6 lg:px-8">
+
+      <main id="main-content" className="mx-auto max-w-3xl flex-1 px-4 py-14 sm:px-6 lg:px-8">
+        <nav className="mb-4 flex items-center gap-1.5 text-xs text-[#64748B]" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-[#2563EB] hover:underline">Home</Link>
+          <span className="text-slate-300">/</span>
+          <span className="font-semibold text-[#0F172A]">Terms of Service</span>
+        </nav>
+
         <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
           Legal &amp; Platform Rules
         </div>
@@ -41,61 +49,192 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="mt-2 text-xs text-slate-500">
-          Governing use of VisaPrep ({SITE_DOMAIN}) web and mobile interview simulators.
+          Effective Date: December 11, 2026 &bull; Governing use of VisaPrepAI ({SITE_DOMAIN}) web
+          and mobile interview simulators.
         </p>
 
-        <div className="mt-8 space-y-6 text-sm leading-7 text-slate-600">
+        <div className="mt-8 space-y-8 text-sm leading-7 text-slate-700">
           <section>
-            <h2 className="text-base font-bold text-slate-900">
-              1. Educational Practice Scope Only
+            <h2 className="text-lg font-bold text-slate-900">
+              1. Independent Educational Practice Scope (No Government Affiliation)
             </h2>
-            <p className="mt-1">
-              VisaPrep is an independent AI-powered communication simulator. It is not affiliated
-              with any government agency, embassy, consulate, university, or employer, does not
-              provide legal immigration counsel, and does not predict or guarantee visa approval or
-              hiring outcomes.
+            <p className="mt-2">
+              VisaPrepAI is an independent AI-powered communication and interview-readiness
+              simulator. We are <strong>not affiliated with, endorsed by, or connected to</strong>{" "}
+              the U.S. Department of State, U.S. Embassies or Consulates, UK Visas and Immigration
+              (UKVI), Immigration, Refugees and Citizenship Canada (IRCC), the Canada Border Services
+              Agency (CBSA), the Australian Department of Home Affairs, any Schengen member-state
+              embassy, VFS Global, TLScontact, or any university or employer.
+            </p>
+            <p className="mt-2">
+              All simulated interviewers, readiness rubric scores, and sample answer upgrades are for
+              educational speaking practice only. Nothing on {SITE_DOMAIN} constitutes legal
+              immigration advice, and practicing on VisaPrepAI does not predict, influence, or
+              guarantee visa issuance, admission, or employment.
             </p>
           </section>
 
           <section>
-            <h2 className="text-base font-bold text-slate-900">
-              2. Credits, Subscriptions &amp; Automatic Refunds
+            <h2 className="text-lg font-bold text-slate-900">
+              2. Eligibility (18+) &amp; Email OTP Account Security
             </h2>
-            <p className="mt-1">
-              Interview credits are tracked in an immutable account ledger and reserved when an
-              interview begins. Sessions that terminate due to verified provider failure before
-              live conversation starts are refunded automatically. You may manage or cancel active
-              subscriptions at any time inside{" "}
-              <Link href="/dashboard/billing" className="font-semibold text-[#2563EB] hover:underline">
-                Billing Settings
-              </Link>
-              .
+            <p className="mt-2">
+              You must be at least 18 years old to register an account or purchase credits. Accounts
+              are authenticated via passwordless 6-digit Email OTP sent to your verified email
+              address. Accounts are strictly for individual applicant use (unless provisioned under a
+              Business &amp; Institutions plan) and may not be shared, resold, or accessed via
+              automated scripts.
             </p>
           </section>
 
           <section>
-            <h2 className="text-base font-bold text-slate-900">
-              3. Acceptable &amp; Fair Usage Limits
+            <h2 className="text-lg font-bold text-slate-900">
+              3. Plans, Credits, Subscriptions &amp; Currency Display
             </h2>
-            <p className="mt-1">
-              Session length caps, concurrency protections, and fair-use rate limits apply according
-              to your selected plan tier. Users agree not to automate bulk scraping, probe backend
-              credentials, or submit unlawful or sensitive government document numbers.
+            <ul className="mt-2 list-disc space-y-2 pl-5">
+              <li>
+                <strong>Free Account Registration:</strong> Creating a VisaPrepAI account via Email
+                OTP is free and lets you configure and save your preparation profile, explore written
+                guides, and watch sample walkthroughs. Live AI voice interview sessions require an
+                active paid subscription (such as Pro or Premium) or a one-time Credit Pack.
+              </li>
+              <li>
+                <strong>Checkout Currency:</strong> All web checkouts are priced and billed in United
+                States Dollars (<strong>USD</strong>) via Stripe, unless processed in local currency
+                through Google Play Billing on Android. Reference display toggles in PKR or INR on{" "}
+                <Link href="/pricing" className="font-semibold text-[#2563EB] hover:underline">
+                  Pricing
+                </Link>{" "}
+                are approximate estimates for convenience only.
+              </li>
+              <li>
+                <strong>Recurring Renewal &amp; Cancellation:</strong> Monthly subscriptions renew
+                automatically at the end of each billing cycle unless cancelled beforehand. You can
+                cancel recurring renewal at any time in{" "}
+                <Link
+                  href="/dashboard/billing"
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Dashboard &rarr; Subscriptions &amp; Credits
+                </Link>{" "}
+                (or inside Google Play Subscriptions for mobile purchases) and retain access to your
+                remaining period allowance through the end of the paid billing cycle.
+              </li>
+              <li>
+                <strong>Promotional &amp; Discount Codes:</strong> Admin-issued promo codes apply
+                only to eligible plans during valid dates, may not be combined or redeemed for cash,
+                and are subject to per-user redemption limits.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold text-slate-900">
+              4. Credit Ledger, Connection Safeguards &amp; Refund Policy
+            </h2>
+            <p className="mt-2">
+              Interview credits are recorded in an auditable account ledger and reserved when a live
+              AI session starts. If a live voice connection drops or fails due to a verified system
+              or provider error before spoken interview interaction begins, the reserved credit is
+              automatically restored to your balance.
+            </p>
+            <p className="mt-2">
+              If you experience a billing error or duplicate charge, contact{" "}
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="font-semibold text-[#2563EB] hover:underline"
+              >
+                {SUPPORT_EMAIL}
+              </a>{" "}
+              within 7 days of the transaction with your account email. Refunds on unused first-time
+              web purchases are evaluated in good faith; digital credits already consumed in
+              completed AI voice sessions are non-refundable.
             </p>
           </section>
 
           <section>
-            <h2 className="text-base font-bold text-slate-900">4. Support Contact</h2>
-            <p className="mt-1">
-              Questions regarding billing or account terms may be directed to{" "}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-[#2563EB] hover:underline">
+            <h2 className="text-lg font-bold text-slate-900">
+              5. Affiliate &amp; Referral Commission Program
+            </h2>
+            <p className="mt-2">
+              When the VisaPrepAI referral program is active, registered members receive a personal
+              referral code and link. Referrers earn the configured percentage commission (default{" "}
+              <strong>10%</strong> in USD) on a referred new user&apos;s first verified paid purchase
+              completed after Email OTP registration, subject to program fairness caps and anti-fraud
+              checks:
+            </p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+              <li>
+                Self-referrals, duplicate accounts, misleading advertising, or impersonating official
+                embassy/government websites strictly forfeit commissions.
+              </li>
+              <li>
+                To protect applicant privacy, referred users&apos; names and email addresses remain
+                permanently hidden from referrers.
+              </li>
+              <li>
+                Verified available commissions can be requested for payout once your balance reaches
+                the configured minimum payout threshold (default <strong>$100.00 USD</strong>).
+                Commissions from refunded, charged-back, or fraudulent transactions are automatically
+                reversed.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold text-slate-900">
+              6. Acceptable Use &amp; Truthful Preparation
+            </h2>
+            <p className="mt-2">
+              VisaPrepAI is designed to help applicants articulate their <strong>truthful</strong>{" "}
+              personal, academic, professional, and financial facts clearly and concisely. You agree
+              not to use the platform to fabricate fraudulent immigration claims, enter sensitive
+              government ID or banking numbers, probe or disrupt API endpoints, or reverse-engineer
+              voice models.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold text-slate-900">
+              7. Disclaimer of Warranties &amp; Limitation of Liability
+            </h2>
+            <p className="mt-2">
+              THE SERVICE IS PROVIDED &ldquo;AS IS&rdquo; AND &ldquo;AS AVAILABLE&rdquo; WITHOUT
+              WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. TO THE MAXIMUM EXTENT PERMITTED BY
+              APPLICABLE LAW, VISAPREPAI SHALL NOT BE LIABLE FOR ANY VISA REFUSAL, ADMINISTRATIVE
+              PROCESSING DELAY, TRAVEL LOSS, ADMISSION DECISION, OR INDIRECT DAMAGES ARISING FROM USE
+              OF THE SIMULATOR, AND OUR AGGREGATE LIABILITY SHALL NOT EXCEED THE AMOUNT YOU PAID TO
+              VISAPREPAI IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold text-slate-900">8. Contact &amp; Related Policies</h2>
+            <p className="mt-2">
+              Questions about these Terms or billing can be sent to{" "}
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="font-semibold text-[#2563EB] hover:underline"
+              >
                 {SUPPORT_EMAIL}
               </a>
+              . Please also review our{" "}
+              <Link href="/legal/privacy" className="font-semibold text-[#2563EB] hover:underline">
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link
+                href="/editorial-policy"
+                className="font-semibold text-[#2563EB] hover:underline"
+              >
+                Editorial Policy
+              </Link>
               .
             </p>
           </section>
         </div>
       </main>
+
       <SiteFooter />
     </div>
   );

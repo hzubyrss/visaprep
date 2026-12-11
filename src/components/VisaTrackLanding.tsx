@@ -131,7 +131,7 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
     url: canonicalUrl,
     provider: {
       "@type": "Organization",
-      name: "VisaPrep",
+      name: "VisaPrepAI",
       url: SITE_URL,
     },
     areaServed: "Worldwide",

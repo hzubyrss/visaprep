@@ -18,6 +18,7 @@ export interface JobRoleFaq {
 
 export interface JobRoleData {
   title: string;
+  seoTitle: string;
   field: string;
   summary: string;
   heroImage: string;
@@ -33,9 +34,10 @@ export interface JobRoleData {
 export const CURATED_JOB_ROLES: Record<string, JobRoleData> = {
   "software-engineer": {
     title: "Software Engineer Interview Practice",
+    seoTitle: "Software Engineer Interview Practice",
     field: "Software Development and IT",
     summary:
-      "Rehearse system design trade-offs, production debugging walkthroughs, API architecture, and STAR behavioral engineering stories with an adaptive AI hiring manager.",
+      "Rehearse system design trade-offs, production debugging walkthroughs, API architecture, and STAR behavioral stories with an AI hiring manager.",
     heroImage: "/hero/practice-software-interview.webp",
     aeoDirectAnswer:
       "In spoken software engineering interviews, hiring managers evaluate how clearly you reason through technical trade-offs, diagnose production failures, and take individual ownership under ambiguity. Strong candidates avoid reciting buzzwords or hiding behind vague team statements; instead, they define the constraint, compare two viable architectural options, justify their choice with concrete latency, reliability, or maintainability metrics, and explain post-incident safeguards calmly. Disciplined pacing lets interviewers probe your technical depth naturally.",
@@ -122,9 +124,10 @@ export const CURATED_JOB_ROLES: Record<string, JobRoleData> = {
   },
   nurse: {
     title: "Registered Nurse Interview Practice",
+    seoTitle: "Registered Nurse Interview Practice",
     field: "Healthcare and Nursing",
     summary:
-      "Prepare for clinical triage scenarios, patient-safety protocols, empathetic family communication, and interdisciplinary hospital team interviews.",
+      "Prepare for clinical triage scenarios, patient-safety protocols, empathetic family communication, and hospital panel interviews out loud.",
     heroImage: "/hero/practice-nurse-interview.webp",
     aeoDirectAnswer:
       "During registered nurse interviews, nurse managers evaluate safe clinical prioritization, disciplined adherence to escalation protocols, and calm communication with patients, families, and physicians. Rather than offering general statements about caring deeply, strong candidates walk step-by-step through assessment cues, ABC or acuity triage decisions, closed-loop handoff checks, and patient stabilization outcomes. Practicing aloud helps you keep a steady, reassuring tone while structuring high-pressure ward scenarios in clear English.",
@@ -211,9 +214,10 @@ export const CURATED_JOB_ROLES: Record<string, JobRoleData> = {
   },
   "digital-marketing": {
     title: "Digital Marketing & SEO Specialist Interview Practice",
+    seoTitle: "Digital Marketing & SEO Interview Prep",
     field: "Sales and Marketing",
     summary:
-      "Practice technical SEO root-cause audits, search intent strategy, content attribution, and proving marketing ROI to stakeholders.",
+      "Practice technical SEO root-cause audits, search intent strategy, content attribution, and proving marketing ROI to hiring stakeholders.",
     heroImage: "/hero/practice-finance-marketing.webp",
     aeoDirectAnswer:
       "Hiring managers interviewing digital marketing and SEO candidates look for structured diagnostic thinking, commercial prioritization, and honest attribution reasoning. Instead of listing generic tactics or vanity impressions, strong candidates systematically isolate crawling, indexing, intent mismatch, and conversion bottlenecks, then connect experiments to qualified leads, pipeline velocity, or customer acquisition efficiency. Spoken practice sharpens how you defend organic roadmaps to executives and align smoothly with engineering and content teams.",
@@ -300,9 +304,10 @@ export const CURATED_JOB_ROLES: Record<string, JobRoleData> = {
   },
   "financial-analyst": {
     title: "Financial Analyst (FP&A) Interview Practice",
+    seoTitle: "Financial Analyst (FP&A) Interview Prep",
     field: "Banking and Finance",
     summary:
-      "Practice variance analysis explanations, three-statement modeling discussions, sensitivity assumptions, and executive storytelling.",
+      "Practice variance analysis explanations, three-statement modeling discussions, sensitivity assumptions, and executive FP&A storytelling.",
     heroImage: "/hero/practice-finance-marketing.webp",
     aeoDirectAnswer:
       "In Financial Analyst and FP&A interviews, hiring managers test whether you understand how operational drivers flow through the three financial statements and whether you can turn numbers into crisp business decisions. Strong candidates avoid reading spreadsheet formulas aloud; instead, they decompose variances into price, volume, and mix effects, trace working-capital cash impacts accurately, and frame forecast risks for non-finance leads. Practicing spoken delivery helps you stay concise and credible under rapid follow-up probing.",

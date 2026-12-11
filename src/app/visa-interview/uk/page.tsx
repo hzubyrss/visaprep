@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { VisaTrackLanding } from "@/components/VisaTrackLanding";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "UK Visa Interview Preparation — Student Route Credibility & Visitor",
+export const metadata: Metadata = buildPageMetadata({
+  title: "UK Student & Visitor Visa Interview Prep",
   description:
-    "Practice UK Student Route credibility interviews and Standard Visitor visa questions out loud. Rehearse CAS course modules, UKVI funding, and genuine temporary intent with instant AI feedback.",
-  alternates: { canonical: "/visa-interview/uk" },
-};
+    "Practice UK Student Route credibility interviews and Standard Visitor questions out loud. Rehearse CAS modules, UKVI funds, and return ties.",
+  path: "/visa-interview/uk",
+  image: "/hero/practice-uk-visa.jpg",
+  imageAlt: "Applicant preparing for a UKVI Student Route credibility interview",
+});
 
 export default function UkVisaPage() {
   return (
@@ -21,7 +24,7 @@ export default function UkVisaPage() {
       title="UK Visa Interview Preparation (Student Route & Visitor)"
       description="Prepare for UK Visas and Immigration (UKVI) Student Route credibility checks and Standard Visitor questions with realistic AI voice conversations covering CAS course logic, finances, and home ties."
       primaryCta={{
-        label: "Start Free UK Visa Practice",
+        label: "Practice UK Visa Interview",
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Duk-student",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
@@ -149,9 +152,9 @@ export default function UkVisaPage() {
           desc: "DLI course logic & proof of funds prep",
         },
         {
-          href: "/visa-interview/schengen",
-          label: "Schengen & Australia Prep",
-          desc: "Short-stay & GTE interview rehearsals",
+          href: "/visa-interview/australia",
+          label: "Australia Visa Prep (500 & 600)",
+          desc: "Genuine Student (GS) & Visitor phone checks",
         },
       ]}
       relatedArticles={[

@@ -1,11 +1,88 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Briefcase, Globe, GraduationCap, MessageSquare, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  FileText,
+  Globe,
+  GraduationCap,
+  MessageSquare,
+  ShieldCheck,
+} from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { InteractiveInterviewDemo } from "@/components/InteractiveInterviewDemo";
 import { useAuth } from "@/lib/auth-context";
+
+const VIDEO_TRANSCRIPTS = [
+  {
+    badge: "Walkthrough 1 • 0:43 • US B1/B2 Consular Track",
+    title: "US B1/B2 Business & Visitor Visa Simulation (Sample Score: 89/100)",
+    context:
+      "Demonstrates how a salaried applicant answers purpose, corporate sponsorship, and home-country employment ties in under 30 seconds without contradicting their DS-160.",
+    turns: [
+      {
+        time: "00:00",
+        speaker: "AI Consular Officer (Marcus Vance)",
+        line: "Good morning. What is the main purpose of your trip to the United States, and who is funding your travel?",
+      },
+      {
+        time: "00:05",
+        speaker: "Sample Applicant",
+        line: "Attending a 5-day supply chain conference in Chicago in October, employer-funded with approved leave.",
+      },
+      {
+        time: "00:15",
+        speaker: "AI Consular Officer (Marcus Vance)",
+        line: "How long have you worked at your current company, and what ties bring you back home?",
+      },
+      {
+        time: "00:20",
+        speaker: "Sample Applicant",
+        line: "Senior operations manager for 4 years; family and full-time role at home; returning October 18.",
+      },
+      {
+        time: "00:30",
+        speaker: "VisaPrepAI Rubric Summary",
+        line: "89/100 — Strong consistency & concise 2-sentence pacing. Educational practice simulation only; not an embassy guarantee.",
+      },
+    ],
+  },
+  {
+    badge: "Walkthrough 2 • 0:48 • Senior Engineering Hiring Track",
+    title: "Software Engineering STAR Panel Simulation (Sample Score: 91/100)",
+    context:
+      "Shows how first-person technical ownership and quantified latency metrics outperform vague team generalizations during behavioral probing.",
+    turns: [
+      {
+        time: "00:00",
+        speaker: "AI Hiring Partner (Maya Chen)",
+        line: "Tell me about a challenging technical project you led and the measurable impact it delivered.",
+      },
+      {
+        time: "00:08",
+        speaker: "Sample Candidate",
+        line: "Profiled checkout queries, added Redis caching & read replicas — cut latency by 62% at 3x peak load.",
+      },
+      {
+        time: "00:20",
+        speaker: "AI Hiring Partner (Maya Chen)",
+        line: "What qualifications make you a strong fit for this senior role, and where do you see your career growing next?",
+      },
+      {
+        time: "00:27",
+        speaker: "Sample Candidate",
+        line: "6 years backend & cloud reliability experience; aiming to mentor engineers & scale distributed systems.",
+      },
+      {
+        time: "00:37",
+        speaker: "VisaPrepAI Rubric Summary",
+        line: "91/100 — Clear Situation-Action-Result metrics; recommended polish: add brief cross-team rollout coordination detail.",
+      },
+    ],
+  },
+];
 
 export function DemoClient() {
   const { user } = useAuth();
@@ -20,14 +97,15 @@ export function DemoClient() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#1E3A8A]/10 px-3 py-1 text-xs font-semibold text-[#1E3A8A]">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Interactive &amp; Recorded VisaPrep Demonstrations
+            Interactive &amp; Recorded VisaPrepAI Demonstrations
           </div>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] sm:text-4xl">
             Watch Realistic Voice Interviews &amp; Try a Live Preview
           </h1>
-          <p className="mt-3 text-base text-slate-600">
-            Explore real subtitled Visa &amp; Job walkthroughs, test an interactive sample interview
-            before creating an account, or upgrade anytime for full live practice.
+          <p className="mt-3 text-base leading-7 text-slate-600">
+            Explore subtitled US B1/B2 visa and career hiring walkthroughs, inspect full word-for-word
+            transcripts and rubric scores, or test an interactive sample turn right in your browser
+            before creating a free account.
           </p>
         </div>
 
@@ -35,13 +113,62 @@ export function DemoClient() {
           <InteractiveInterviewDemo showVideos />
         </div>
 
+        {/* Full Accessible Video Transcripts & Rubric Commentary */}
+        <section className="mt-14">
+          <div className="max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+              <FileText className="h-3.5 w-3.5" />
+              Accessible Spoken Transcripts
+            </span>
+            <h2 className="mt-1.5 text-2xl font-extrabold text-[#0F172A]">
+              Full Video Transcripts &amp; Why Each Sample Answer Scored Well
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Read the complete dialogue from both sample recordings above to see how direct,
+              two-sentence answers compare against unfocused replies. All sample personas and scores
+              are simulated educational examples.
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            {VIDEO_TRANSCRIPTS.map((vid) => (
+              <article
+                key={vid.title}
+                className="flex flex-col rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-7"
+              >
+                <span className="w-fit rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                  {vid.badge}
+                </span>
+                <h3 className="mt-3 text-lg font-bold text-[#0F172A]">{vid.title}</h3>
+                <p className="mt-1.5 text-xs leading-5 text-slate-600">{vid.context}</p>
+
+                <div className="mt-5 space-y-3 border-t border-[#E2E8F0] pt-4">
+                  {vid.turns.map((turn) => (
+                    <div
+                      key={`${vid.title}-${turn.time}`}
+                      className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 text-xs leading-5"
+                    >
+                      <div className="flex items-center justify-between gap-2 font-bold text-[#0F172A]">
+                        <span>{turn.speaker}</span>
+                        <span className="font-mono text-[11px] text-[#2563EB]">{turn.time}</span>
+                      </div>
+                      <p className="mt-1 text-slate-700">&ldquo;{turn.line}&rdquo;</p>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="mt-14 rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-7 sm:p-10">
           <h2 className="text-2xl font-bold text-[#0F172A]">
             Jump Directly Into a Full Interview Track
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Sign in instantly with a 6-digit Email verification code — save your applicant profile and
-            upgrade whenever you&apos;re ready to run live interviews.
+            Create your free account with a 6-digit Email OTP code — save your applicant profile once
+            and choose a Pro, Premium, or Credit Pack plan whenever you&apos;re ready for live AI
+            voice sessions.
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -55,7 +182,7 @@ export function DemoClient() {
                 </div>
                 <div className="mt-1.5 text-lg font-bold">US B1/B2 &amp; Consular Visas</div>
                 <div className="mt-1 text-xs text-blue-100">
-                  6-step country setup + tap profile
+                  6-step country setup + reusable tap profile
                 </div>
               </div>
               <ArrowRight className="h-5 w-5 shrink-0" />
@@ -69,7 +196,7 @@ export function DemoClient() {
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-teal-100">
                   <GraduationCap className="h-3.5 w-3.5" /> Student Credibility
                 </div>
-                <div className="mt-1.5 text-lg font-bold">US F-1, UK &amp; Canada Study</div>
+                <div className="mt-1.5 text-lg font-bold">US F-1, UK, Canada &amp; Australia</div>
                 <div className="mt-1 text-xs text-teal-50">
                   University rationale, funding &amp; career ties
                 </div>

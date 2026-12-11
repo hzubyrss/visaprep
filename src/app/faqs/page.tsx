@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions — VisaPrep AI Interview Simulator",
+export const metadata: Metadata = buildPageMetadata({
+  title: "VisaPrepAI FAQs: Credits, Privacy & Practice",
   description:
-    "Answers to common questions about VisaPrep live AI voice realism, US/UK/Canada visa practice, data privacy, custom job interviews, multilingual coaching, and credit billing.",
-  alternates: { canonical: "/faqs" },
-};
+    "Clear answers about VisaPrepAI voice mock interviews, US/UK/Canada/Australia tracks, Email OTP privacy, credit billing, and cancellation.",
+  path: "/faqs",
+});
 
 const FAQ_GROUPS = [
   {
@@ -58,12 +59,16 @@ const FAQ_GROUPS = [
         a: "Never. VisaPrep enforces strict data minimization and explicitly asks users not to enter passport numbers, national IDs, or bank credentials.",
       },
       {
-        q: "Do Web and Android App share the same credits and reports?",
-        a: `Yes. Sign in on ${SITE_DOMAIN} or the VisaPrep Android app using the same Email OTP account—your credits and reports sync automatically.`,
+        q: "Is creating an account free, or are there free interview minutes?",
+        a: "Creating an Email OTP account is free so you can save your reusable visa profile, read all destination guides, and test our interactive sample demo. Live two-way AI voice interviews require purchasing a Pro ($19.99/mo) or Premium ($49.99/mo) plan or a one-time Credit Pack.",
+      },
+      {
+        q: "How does mobile practice work?",
+        a: `You can practice immediately in Chrome or Safari on any smartphone at ${SITE_DOMAIN} using your Email OTP account, with full credit and report sync across devices.`,
       },
       {
         q: "What happens if a session fails to connect due to a technical error?",
-        a: "Interview credits are tracked in an immutable ledger and automatically refunded if a session fails before conversation begins.",
+        a: "Interview credits are tracked in an auditable ledger and automatically restored to your balance if a session fails to connect before live conversation begins.",
       },
     ],
   },
@@ -109,7 +114,7 @@ export default function FaqsPage() {
           badge="Help & Documentation"
           title="Frequently Asked Questions"
           description="Clear answers on how VisaPrep voice simulations work, what rubrics measure, how your privacy is safeguarded, and how web + mobile credits stay in sync."
-          primaryCta={{ label: "Start Free Practice", href: "/register" }}
+          primaryCta={{ label: "Create Free Account", href: "/register" }}
           secondaryCta={{ label: "Contact Support", href: "/contact" }}
           imageSrc="/hero/practice-f1-student.jpg"
           imageAlt="Applicant reviewing VisaPrep guides and practicing interview answers"

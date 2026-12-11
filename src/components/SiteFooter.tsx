@@ -68,12 +68,14 @@ export function SiteFooter() {
               Visa Preparation
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-slate-300">
+              <li><Link href="/visa-interview/usa" className="hover:text-white">US Visa Hub</Link></li>
               <li><Link href="/visa-interview/usa/b1-b2" className="hover:text-white">US Visa (B1/B2)</Link></li>
               <li><Link href="/visa-interview/usa/f1" className="hover:text-white">US F-1 Student</Link></li>
               <li><Link href="/visa-interview/canada" className="hover:text-white">Canada Visa</Link></li>
               <li><Link href="/visa-interview/uk" className="hover:text-white">UK Visa</Link></li>
-              <li><Link href="/visa-interview/schengen" className="hover:text-white">Australia &amp; Schengen</Link></li>
-              <li><Link href="/visa-interview" className="hover:text-white">All Visa Guides</Link></li>
+              <li><Link href="/visa-interview/australia" className="hover:text-white">Australia Visa</Link></li>
+              <li><Link href="/visa-interview/schengen" className="hover:text-white">Schengen Visa</Link></li>
+              <li><Link href="/visa-interview" className="hover:text-white">All Visa Tracks</Link></li>
             </ul>
           </div>
 
@@ -85,11 +87,10 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3 text-sm text-slate-300">
               <li><Link href="/how-it-works" className="hover:text-white">How It Works</Link></li>
               <li><Link href="/demo" className="hover:text-white">Interactive Demo</Link></li>
-              <li><Link href="/guides" className="hover:text-white">Preparation Guides</Link></li>
               <li><Link href="/blog" className="hover:text-white">Visa &amp; Career Blog</Link></li>
-              <li><Link href="/job-interview" className="hover:text-white">Job Interview Tracks</Link></li>
+              <li><Link href="/job-interview" className="hover:text-white">Job &amp; Custom Interviews</Link></li>
               <li><Link href="/academic-interview" className="hover:text-white">Academic Panels</Link></li>
-              <li><Link href="/other-interviews" className="hover:text-white">Custom Interview Studio</Link></li>
+              <li><Link href="/editorial-policy" className="hover:text-white">Editorial Policy</Link></li>
             </ul>
           </div>
 
@@ -102,7 +103,6 @@ export function SiteFooter() {
               <li><Link href="/pricing" className="hover:text-white">Pricing &amp; Plans</Link></li>
               <li><Link href="/faqs" className="hover:text-white">Frequently Asked Questions</Link></li>
               <li><Link href="/contact" className="hover:text-white">Contact Support</Link></li>
-              <li><Link href="/downloads" className="hover:text-white">Android App (APK)</Link></li>
               <li><Link href="/legal/privacy" className="hover:text-white">Privacy Policy</Link></li>
               <li><Link href="/legal/terms" className="hover:text-white">Terms &amp; Cancellation</Link></li>
             </ul>
@@ -119,7 +119,7 @@ export function SiteFooter() {
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
             <div className="flex flex-wrap items-center gap-4">
-              <span>&copy; {new Date().getFullYear()} VisaPrep ({SITE_DOMAIN}). All rights reserved.</span>
+              <span>&copy; {new Date().getFullYear()} VisaPrepAI ({SITE_DOMAIN}). All rights reserved.</span>
               <Link href="/legal/privacy" className="hover:text-white">Privacy</Link>
               <Link href="/legal/terms" className="hover:text-white">Terms</Link>
             </div>

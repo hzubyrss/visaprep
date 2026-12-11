@@ -18,7 +18,10 @@ export interface BlogPost {
   slug: string;
   category: "US Visas" | "UK & Canada Visas" | "Career Interviews" | "Academic";
   title: string;
+  seoTitle: string;
   description: string;
+  authorName: string;
+  authorRole: string;
   featuredImage: string;
   featuredImageAlt: string;
   publishedAt: string;
@@ -26,6 +29,7 @@ export interface BlogPost {
   readingMinutes: number;
   ctaLabel: string;
   ctaHref: string;
+  relatedTracks?: { label: string; href: string }[];
   officialSource?: { label: string; url: string };
   keyTakeaways: string[];
   sections: BlogSection[];
@@ -49,18 +53,26 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "us-b1-b2-visa-interview-questions-and-sample-answers",
     category: "US Visas",
     title: "US B1/B2 Visitor Visa Interview Questions & How to Answer Concisely",
+    seoTitle: "B1/B2 Visa Interview Questions & Sample Answers",
     description:
-      "Prepare for U.S. B1/B2 tourist and business visa interviews with structured 2-to-3 sentence answers covering travel purpose, itinerary, funding clarity, and home ties.",
+      "Prepare for U.S. B1/B2 tourist and business visa interviews with concise 2-to-3 sentence sample answers covering itinerary, funds, and home ties.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
     featuredImage: "/images/blog/us-b1-b2-visa-interview-prep.webp",
     featuredImageAlt:
       "Applicant practicing concise spoken answers for a U.S. B1/B2 visitor visa interview on a laptop in a quiet study space",
     publishedAt: "2026-12-08",
-    updatedAt: "2026-12-10",
-    readingMinutes: 6,
+    updatedAt: "2026-12-11",
+    readingMinutes: 10,
     ctaLabel: "Practice US B1/B2 Questions Out Loud",
     ctaHref: "/visa-interview/usa/b1-b2",
+    relatedTracks: [
+      { label: "US B1/B2 Simulator", href: "/visa-interview/usa/b1-b2" },
+      { label: "US Visa Hub", href: "/visa-interview/usa" },
+      { label: "Schengen Type C Prep", href: "/visa-interview/schengen" },
+    ],
     officialSource: {
-      label: "U.S. Department of State — Visitor Visas",
+      label: "U.S. Department of State — Visitor Visas (B-1/B-2)",
       url: "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
     },
     keyTakeaways: [
@@ -128,6 +140,73 @@ export const BLOG_POSTS: BlogPost[] = [
             "Replaces a vague reassurance with concrete leave dates, named operational coverage, and a clear return-to-work commitment.",
         },
       },
+      {
+        heading: "Section 214(b) & What Strong Home-Country Ties Sound Like by Applicant Profile",
+        paragraphs: [
+          "Under Section 214(b) of the U.S. Immigration and Nationality Act, every B1/B2 visitor visa applicant starts with a statutory presumption of immigrant intent until they satisfy the consular officer that their visit is temporary and that strong social, economic, and professional ties compel their departure after a brief stay.",
+          "Because consular officers rarely look at thick binders of paper deeds or bank printouts during a two-minute window interview, your ties are evaluated primarily through how coherently your spoken occupation, income, travel budget, and family circumstances fit together. What counts as a persuasive tie varies significantly by life stage:",
+        ],
+        bullets: [
+          "Salaried Professionals: Emphasize multi-year tenure, specific team or client responsibilities, monthly salary proportionate to your trip cost, and formal HR-approved annual leave dates.",
+          "Self-Employed Business Owners: State what your registered firm sells or manufactures, how many staff you employ, active domestic contracts requiring your oversight, and annual tax-reported turnover.",
+          "Parents Visiting Adult Children in the U.S.: Clarify your U.S. child's legal status (H-1B, F-1, LPR, or U.S. citizen), specify a bounded 3-to-6 week visit rather than an open-ended six-month stay, and highlight ongoing commitments back home (other children, active pension/business management, or medical/community obligations).",
+          "Young Early-Career Travelers: Keep trip duration modest (7 to 14 days), tie travel to a concrete event (conference, marathon, graduation, or group holiday), and ensure trip expenditure does not consume 80% of your total savings.",
+        ],
+        examplePair: {
+          vague:
+            "I want to stay with my son in Dallas for five or six months to help look after my new grandchild while my son and daughter-in-law go back to their jobs.",
+          strong:
+            "I am visiting my son, who works as a software engineer in Dallas on an H-1B visa, for four weeks in November to spend time with our family for Thanksgiving. My husband manages our pharmacy business in Lahore, and we both return on December 6 to oversee year-end inventory.",
+          whyItWorks:
+            "Avoids describing full-time unpaid childcare—which consular rules treat as unauthorized work displacing local caregivers—while grounding the visit in a clear four-week family holiday and an active business return date.",
+        },
+      },
+      {
+        heading: "12 High-Frequency US B1/B2 Questions Grouped by Consular Theme",
+        paragraphs: [
+          "Rather than memorizing fifty disconnected flashcards, group your spoken practice into the four investigative buckets consular officers cycle through on screen while reading your DS-160:",
+        ],
+        bullets: [
+          "1. 'Why are you going to the United States right now?' — Lead with the single primary occasion, city, and exact travel dates.",
+          "2. 'How long do you plan to stay, and why that specific duration?' — Match your DS-160 intended length of stay and tie it to approved vacation days.",
+          "3. 'Which cities will you visit, and where will you stay?' — Name 1–3 realistic cities and your hotel or host's neighborhood without overloading minor stops.",
+          "4. 'What do you do for a living, and what are your day-to-day duties?' — Explain your role in plain operational language rather than internal corporate acronyms.",
+          "5. 'How much do you earn per month or year?' — State your truthful gross or net figure consistently in local currency (and approximate USD equivalent if helpful).",
+          "6. 'Who is paying for this trip, and what is your total estimated budget?' — Break down flights, accommodation, and daily spending so the math matches your savings.",
+          "7. 'Do you have any relatives or friends in the United States?' — Answer truthfully matching your DS-160 family disclosure, even if you are not visiting that city.",
+          "8. 'What is your U.S. host's immigration status and occupation?' — Know whether your host holds H-1B, F-1, Green Card, or U.S. citizenship and where they work.",
+          "9. 'Have you traveled outside your home country before?' — Summarize compliant trips to the UK, Schengen area, UAE, Malaysia, Turkey, or East Asia with year and duration.",
+          "10. 'Who will manage your business or job responsibilities while you are away?' — Name the deputy manager, partner, or team coverage workflow.",
+          "11. 'Are you married, and is your spouse or family traveling with you?' — Clarify clearly who is accompanying you and which immediate family members remain home.",
+          "12. 'You were refused a U.S. visa previously under 214(b)—what has changed since then?' — Point to concrete, verifiable changes (new promotion, higher income, completed international travel, or clearer bounded purpose) rather than arguing that the prior officer made a mistake.",
+        ],
+      },
+      {
+        heading: "B1 Business Visitor Boundaries: Meetings & Conferences vs. Productive Work",
+        paragraphs: [
+          "Applicants attending U.S. trade fairs, client negotiations, board meetings, or short corporate training sessions must distinguish permissible B1 business visitor activities from hands-on productive employment (which requires an H-1B, L-1, or work petition).",
+          "Under U.S. Department of State Foreign Affairs Manual guidance (9 FAM 402.2-5), legitimate B1 activities include consulting with business associates, attending scientific or professional conventions, negotiating contracts, and observing headquarters workflows—while your salary continues to be paid exclusively by your foreign employer outside the United States.",
+        ],
+        examplePair: {
+          vague:
+            "Our U.S. client hired me to come to their Austin office for three weeks to write code and deploy their new billing module.",
+          strong:
+            "I am a Solutions Architect employed by TechBridge Karachi, and I am visiting our client's Austin headquarters for five days of requirements workshops and contract scoping. I remain on my Pakistani payroll, do no hands-on U.S. engineering delivery, and fly back on May 16.",
+          whyItWorks:
+            "Clearly separates permissible B1 requirements consultation on foreign payroll from unauthorized hands-on technical labor inside the United States.",
+        },
+      },
+      {
+        heading: "Appointment-Week DS-160 Alignment Checklist",
+        paragraphs: [
+          "Two days before your embassy appointment, re-read your saved DS-160 confirmation summary alongside your appointment letter. Small accidental mismatches between what a travel assistant typed months ago and what you say at the window are one of the most preventable causes of consular skepticism.",
+        ],
+        bullets: [
+          "Confirm your exact job title, employer address, employment start year, and monthly income entered on the DS-160 Work/Education page.",
+          "Check your listed U.S. point of contact, hotel or host street city, and intended arrival date—if dates moved due to appointment wait times, prepare one calm sentence explaining the updated window.",
+          "Carry only essential supporting records in a slim transparent folder (passport, DS-160 confirmation, appointment sheet, employer Leave NOC, and conference or host letter) and hand documents through the slot only when requested.",
+        ],
+      },
     ],
     faqs: [
       {
@@ -152,18 +231,26 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "us-f1-student-visa-interview-complete-guide",
     category: "US Visas",
     title: "US F-1 Student Visa Interview Guide: I-20, University Fit & Return Plans",
+    seoTitle: "F-1 Visa Interview Guide: Questions & Answers",
     description:
-      "Learn how to articulate why you chose your U.S. university, how your tuition on Form I-20 is funded, and how your degree connects to career opportunities at home.",
+      "Prepare for your U.S. F-1 student visa interview: explain university fit, Form I-20 funding math, study gaps, and post-graduation career plans.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
     featuredImage: "/images/blog/us-f1-student-visa-interview.webp",
     featuredImageAlt:
       "University applicant reviewing Form I-20 details and rehearsing spoken F-1 student visa answers out loud",
     publishedAt: "2026-12-08",
-    updatedAt: "2026-12-10",
-    readingMinutes: 6,
+    updatedAt: "2026-12-11",
+    readingMinutes: 10,
     ctaLabel: "Practice US F-1 Interview Track",
     ctaHref: "/visa-interview/usa/f1",
+    relatedTracks: [
+      { label: "US F-1 Simulator", href: "/visa-interview/usa/f1" },
+      { label: "US Visa Hub", href: "/visa-interview/usa" },
+      { label: "Academic & Scholarship Panels", href: "/academic-interview" },
+    ],
     officialSource: {
-      label: "U.S. Department of State — Student Visas",
+      label: "U.S. Department of State — Student Visas (F & M)",
       url: "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
     },
     keyTakeaways: [
@@ -218,6 +305,67 @@ export const BLOG_POSTS: BlogPost[] = [
             "Names a realistic target role, concrete domestic industry demand, and specific coursework rather than open-ended migration language.",
         },
       },
+      {
+        heading: "12 Core F-1 Student Visa Questions & What Officers Actually Test",
+        paragraphs: [
+          "Most F-1 student interviews last between two and four minutes and consist of four to seven rapid spoken questions. Every prompt tests one of three statutory criteria: bona fide academic capability, verifiable first-year liquidity plus ongoing funding sustainability, and non-immigrant ties outside the United States:",
+        ],
+        bullets: [
+          "1. 'Why did you choose this specific university?' — Test of personal academic research versus agent-selected generic admits.",
+          "2. 'How many universities did you apply to, and which ones accepted or rejected you?' — Test of transparent application breadth and rational shortlist selection.",
+          "3. 'Why this major, and how does it connect to your undergraduate degree or job?' — Test of academic progression and technical readiness.",
+          "4. 'What did you do after graduating from high school or university?' — Check for unexplained multi-year study or employment gaps.",
+          "5. 'Can you name two courses or professors in your first-semester curriculum?' — Fast filter separating genuine students from scripted applicants.",
+          "6. 'What is the total annual cost on your Form I-20, and how is it funded?' — Exact recall of tuition, living expenses, scholarships, and liquid funds.",
+          "7. 'What does your financial sponsor do, and what is their annual income?' — Verification that funding does not strain your family's actual livelihood.",
+          "8. 'Are you taking an education loan? What are the collateral and repayment terms?' — Assessment of realistic debt-to-home-market-salary math.",
+          "9. 'Did you take the GRE, GMAT, SAT, IELTS, or TOEFL, and why were any scores waived?' — Check of academic preparedness and spoken English fluency.",
+          "10. 'Do you have siblings or close relatives living in the United States?' — DS-160 honesty check and test of whether a U.S. relative influenced campus choice.",
+          "11. 'Where will you live when you arrive on campus?' — Practical arrival readiness check (dormitory hall, university housing portal, or off-campus lease plan).",
+          "12. 'What are your exact career plans after completing this degree?' — Section 214(b) evaluation of non-immigrant home-country career trajectory.",
+        ],
+      },
+      {
+        heading: "Explaining Scholarships, Graduate Assistantships & Education Loans Cleanly",
+        paragraphs: [
+          "Many strong F-1 admits combine multiple funding streams—such as a partial university scholarship, parental savings, and a sanctioned bank or NBFC education loan. Confusion happens when an applicant names only the loan amount without stating how liquid family savings cover initial travel, housing deposits, or second-year tuition.",
+          "Organize multi-source Form I-20 math from largest guaranteed offset to personal family backing in three crisp clauses: (1) Total Form I-20 first-year figure, (2) University scholarship or RA/TA stipend deducted on the I-20, and (3) Exact split between liquid parental savings and sanctioned education loan.",
+        ],
+        examplePair: {
+          vague:
+            "I took an education loan from Prodigy/bank for my tuition, and my uncle or father can send extra money if expenses go higher.",
+          strong:
+            "My Form I-20 lists $46,800 for year one. The university awarded an $8,000 dean's scholarship, reducing my net requirement to $38,800. We hold $24,000 in matured parental savings for year-one living costs, backed by a sanctioned $35,000 HDFC education loan and my mother's $52,000 annual medical practice income.",
+          whyItWorks:
+            "Accounts for every dollar on Form I-20 cleanly, pairs loan financing with real liquid family reserves, and avoids vague third-party promises.",
+        },
+      },
+      {
+        heading: "Handling Study Gaps, Field Transitions & Re-Applying After a 214(b) Refusal",
+        paragraphs: [
+          "Having a two-year gap after graduation, switching from Mechanical Engineering to Data Analytics, or returning after an earlier Section 214(b) refusal is not an automatic bar to an F-1 visa—provided you address it directly without defensiveness.",
+          "If re-applying after a refusal, never say 'Last time the officer didn't listen to me or check my bank statement.' Instead, focus on substantive updates since your prior interview—such as switching to a thesis track better aligned with your employer, securing an updated merit scholarship, or articulating your post-study home-country role with sharper precision.",
+        ],
+        examplePair: {
+          vague:
+            "After my 2023 graduation I stayed home preparing for exams and helping my dad, and during my last F-1 interview the officer rejected me in one minute without reading my papers.",
+          strong:
+            "Since graduating in June 2023, I completed a six-month cloud engineering internship at Systems Ltd followed by 14 months as a Junior Backend Developer. Since my prior interview, I earned an AWS Solutions Architect certification and accepted admission to Northeastern's MS Computer Systems program with a $6,000 merit award.",
+          whyItWorks:
+            "Turns an apparent timeline gap and prior refusal into verifiable professional growth and concrete academic progression.",
+        },
+      },
+      {
+        heading: "F-1 Appointment Morning Folder & SEVIS Consistency Audit",
+        paragraphs: [
+          "Before walking into the U.S. Embassy or Consulate queue, verify that your SEVIS ID (`N00...`) on your signed Form I-20 matches your I-901 SEVIS fee receipt and DS-160 confirmation page character for character.",
+        ],
+        bullets: [
+          "Sign and date the Student Attestation block at the bottom of page 1 of your printed Form I-20 in blue or black ink (parents co-sign only if the applicant is under 18).",
+          "Know your university's exact city, state, reporting date, and program completion date printed on Form I-20.",
+          "Organize supporting records cleanly—passport, DS-160 confirmation, appointment letter, Form I-20, I-901 receipt, original transcripts/test reports, and sponsor income/bank statements—while keeping your eyes on the officer and presenting papers only when asked.",
+        ],
+      },
     ],
     faqs: [
       {
@@ -242,16 +390,23 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "uk-student-route-credibility-interview-guide",
     category: "UK & Canada Visas",
     title: "UK Student Route Credibility Interview Guide: What UKVI Checks",
+    seoTitle: "UK Student Visa Credibility Interview Guide",
     description:
-      "Understand what UK Visas and Immigration (UKVI) evaluates during Student Route credibility interviews—including CAS verification, course knowledge, and maintenance funds.",
+      "Understand what UKVI evaluates in UK Student Route credibility interviews—including CAS modules, tuition deposits, living funds, and career plans.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
     featuredImage: "/images/blog/uk-student-route-credibility.webp",
     featuredImageAlt:
       "Prospective UK university student practicing spoken UKVI credibility interview responses over a video-style microphone setup",
     publishedAt: "2026-12-09",
-    updatedAt: "2026-12-10",
+    updatedAt: "2026-12-11",
     readingMinutes: 6,
     ctaLabel: "Practice UK Visa Credibility Track",
     ctaHref: "/visa-interview/uk",
+    relatedTracks: [
+      { label: "UK Visa Simulator", href: "/visa-interview/uk" },
+      { label: "Australia Genuine Student Prep", href: "/visa-interview/australia" },
+    ],
     officialSource: {
       label: "GOV.UK — Student & Visitor Visas",
       url: "https://www.gov.uk/browse/visas-immigration",
@@ -338,16 +493,23 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "canada-study-permit-trv-interview-preparation",
     category: "UK & Canada Visas",
     title: "Canada Study Permit & Visitor Visa (TRV) Interview Readiness Checklist",
+    seoTitle: "Canada Study Permit & TRV Interview Checklist",
     description:
-      "Prepare for IRCC clarification interviews and CBSA Port-of-Entry border questions with aligned study plans, Letter of Acceptance details, and proof-of-funds clarity.",
+      "Prepare for IRCC clarification interviews and CBSA Port-of-Entry border questions with aligned study plans, LOA details, and GIC funding proof.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
     featuredImage: "/images/blog/canada-study-permit-trv-interview.webp",
     featuredImageAlt:
       "Applicant rehearsing Canada Study Permit and CBSA Port-of-Entry spoken interview questions cleanly from a calm study desk",
     publishedAt: "2026-12-09",
-    updatedAt: "2026-12-10",
+    updatedAt: "2026-12-11",
     readingMinutes: 6,
     ctaLabel: "Practice Canada Visa Interview",
     ctaHref: "/visa-interview/canada",
+    relatedTracks: [
+      { label: "Canada Study & TRV Simulator", href: "/visa-interview/canada" },
+      { label: "US F-1 Student Simulator", href: "/visa-interview/usa/f1" },
+    ],
     officialSource: {
       label: "IRCC Canada — Visit & Study Guidance",
       url: "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html",
@@ -433,16 +595,29 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "star-method-job-interview-answers-with-examples",
     category: "Career Interviews",
     title: "How to Structure Clear STAR Method Answers Without Sounding Scripted",
+    seoTitle: "STAR Method Answers: Natural Spoken Examples",
     description:
-      "Master behavioral and technical follow-up questions across Software Engineering, Nursing, Finance, and Marketing using focused Situation-Task-Action-Result storytelling.",
+      "Structure clear 90-second STAR method behavioral answers for Software Engineering, Nursing, Finance, and Marketing interviews without sounding scripted.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
     featuredImage: "/images/blog/star-method-job-interview.webp",
     featuredImageAlt:
       "Working professional practicing structured STAR method job interview answers in front of a laptop camera",
     publishedAt: "2026-12-07",
-    updatedAt: "2026-12-10",
+    updatedAt: "2026-12-11",
     readingMinutes: 6,
     ctaLabel: "Practice Career Interviews",
     ctaHref: "/job-interview",
+    relatedTracks: [
+      { label: "Software Engineer Prep", href: "/job-interview/software-engineer" },
+      { label: "Registered Nurse Prep", href: "/job-interview/nurse" },
+      { label: "Digital Marketing & SEO", href: "/job-interview/digital-marketing" },
+      { label: "Financial Analyst (FP&A)", href: "/job-interview/financial-analyst" },
+    ],
+    officialSource: {
+      label: "U.S. Office of Personnel Management (OPM) — Structured Interviews",
+      url: "https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/",
+    },
     keyTakeaways: [
       "Spend 20% of your time on Situation & Task, 60% on concrete personal Actions, and 20% on measurable Results.",
       "Speak in first-person ('I designed', 'I reconciled') rather than vague 'we did everything' phrasing.",
@@ -521,16 +696,28 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "university-admissions-scholarship-interview-guide",
     category: "Academic",
     title: "Preparing for University Admissions & Scholarship Panel Interviews",
+    seoTitle: "University & Scholarship Panel Interview Guide",
     description:
-      "Communicate academic motivation, research curiosity, community leadership, and long-term impact clearly in undergraduate, graduate, and fellowship panels.",
+      "Communicate academic motivation, research curiosity, leadership, and local impact clearly in university admissions and scholarship panel interviews.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
     featuredImage: "/images/blog/university-admissions-scholarship-panel.webp",
     featuredImageAlt:
       "Graduate applicant practicing university admissions and scholarship panel answers aloud in a quiet library setting",
     publishedAt: "2026-12-09",
-    updatedAt: "2026-12-10",
+    updatedAt: "2026-12-11",
     readingMinutes: 6,
     ctaLabel: "Practice Academic & Panel Tracks",
     ctaHref: "/academic-interview",
+    relatedTracks: [
+      { label: "University & Scholarship Simulator", href: "/academic-interview" },
+      { label: "US F-1 Student Visa", href: "/visa-interview/usa/f1" },
+      { label: "UK Student Credibility", href: "/visa-interview/uk" },
+    ],
+    officialSource: {
+      label: "EducationUSA (U.S. Department of State) — University Preparation",
+      url: "https://educationusa.state.gov/",
+    },
     keyTakeaways: [
       "Explain genuine intellectual curiosity using concrete books, labs, projects, or clinical cases you have pursued.",
       "Connect scholarship funding directly to measurable skills you will apply after graduating.",

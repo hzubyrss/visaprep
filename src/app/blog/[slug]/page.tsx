@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, ExternalLink, ShieldAlert } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpenCheck,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  ShieldAlert,
+} from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { BLOG_POSTS, formatBlogDate, getBlogPost } from "@/lib/blog-posts";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -20,27 +29,18 @@ export async function generateMetadata({
   const post = getBlogPost(slug);
   if (!post) return { title: "Preparation Guide Not Found" };
 
-  return {
-    title: post.title,
+  return buildPageMetadata({
+    title: post.seoTitle,
     description: post.description,
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: "article",
-      title: post.title,
-      description: post.description,
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
-      url: `${SITE_URL}/blog/${post.slug}`,
-      images: [
-        {
-          url: `${SITE_URL}${post.featuredImage}`,
-          width: 1280,
-          height: 720,
-          alt: post.featuredImageAlt,
-        },
-      ],
-    },
-  };
+    path: `/blog/${post.slug}`,
+    image: post.featuredImage,
+    imageWidth: 1280,
+    imageHeight: 720,
+    imageAlt: post.featuredImageAlt,
+    type: "article",
+    publishedTime: post.publishedAt,
+    modifiedTime: post.updatedAt,
+  });
 }
 
 export default async function BlogArticlePage({
@@ -63,14 +63,25 @@ export default async function BlogArticlePage({
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
     author: {
-      "@type": "Organization",
-      name: "VisaPrep Editorial Team",
-      url: SITE_URL,
+      "@type": "Person",
+      name: post.authorName,
+      jobTitle: post.authorRole,
+      url: `${SITE_URL}/editorial-policy#editorial-team`,
+    },
+    reviewedBy: {
+      "@type": "Person",
+      name: "Nadia Siddiqui",
+      jobTitle: "Lead Interview & Consular Research Editor",
+      url: `${SITE_URL}/editorial-policy#editorial-team`,
     },
     publisher: {
       "@type": "Organization",
-      name: "VisaPrep",
+      name: "VisaPrepAI",
       url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/favicon.webp`,
+      },
     },
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -84,7 +95,7 @@ export default async function BlogArticlePage({
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
       { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
-      { "@type": "ListItem", position: 3, name: post.title, item: `${SITE_URL}/blog/${post.slug}` },
+      { "@type": "ListItem", position: 3, name: post.seoTitle, item: `${SITE_URL}/blog/${post.slug}` },
     ],
   };
 
@@ -147,6 +158,39 @@ export default async function BlogArticlePage({
             {post.title}
           </h1>
           <p className="mt-3 text-base leading-7 text-slate-600">{post.description}</p>
+
+          {/* Named Author & Editorial Verification Byline (YMYL E-E-A-T) */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs text-slate-600">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] text-xs font-extrabold text-[#1E3A8A]">
+                NS
+              </span>
+              <div>
+                <div className="font-bold text-[#0F172A]">
+                  By {post.authorName}{" "}
+                  <span className="font-normal text-slate-500">&bull; {post.authorRole}</span>
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  Fact-checked against official published guidance &bull;{" "}
+                  <Link href="/editorial-policy#editorial-team" className="font-semibold text-[#2563EB] hover:underline">
+                    Editorial Review Standards
+                  </Link>
+                </div>
+              </div>
+            </div>
+            {post.officialSource && (
+              <a
+                href={post.officialSource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-[#BFDBFE] bg-white px-3 py-1 font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]"
+              >
+                <BookOpenCheck className="h-3.5 w-3.5" />
+                Primary Source
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
 
           <figure className="mt-6 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
             <img
@@ -228,7 +272,7 @@ export default async function BlogArticlePage({
                 Ready to Rehearse This Interview Out Loud?
               </h2>
               <p className="mt-1 text-sm text-slate-600">
-                Practice real spoken questions out loud with structured rubric feedback across 11 languages.
+                Practice realistic spoken follow-ups with structured rubric feedback across 11 languages.
               </p>
             </div>
             <Link
@@ -239,6 +283,21 @@ export default async function BlogArticlePage({
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+
+          {post.relatedTracks && post.relatedTracks.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#BFDBFE]/70 pt-4 text-xs">
+              <span className="font-semibold text-slate-600">Related Practice Simulators:</span>
+              {post.relatedTracks.map((track) => (
+                <Link
+                  key={track.href}
+                  href={track.href}
+                  className="rounded-full border border-[#BFDBFE] bg-white px-3 py-1 font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]"
+                >
+                  {track.label} &rarr;
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         {post.faqs.length > 0 && (
@@ -264,7 +323,7 @@ export default async function BlogArticlePage({
                 <a
                   href={post.officialSource.url}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-0.5 font-semibold underline"
                 >
                   {post.officialSource.label}

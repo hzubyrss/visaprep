@@ -11,14 +11,17 @@ import {
 import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Academic & University Admission Interview Practice",
+export const metadata: Metadata = buildPageMetadata({
+  title: "University & Scholarship Interview Prep",
   description:
-    "Prepare for university admissions, scholarship panels, F-1/Student Route credibility interviews, and graduate thesis discussions with VisaPrep AI voice coaching.",
-  alternates: { canonical: "/academic-interview" },
-};
+    "Prepare for university admissions, scholarship panels, student credibility interviews, and graduate thesis defenses with AI voice coaching.",
+  path: "/academic-interview",
+  image: "/hero/practice-f1-student.jpg",
+  imageAlt: "Graduate student preparing university admissions and scholarship panel answers online",
+});
 
 const ACADEMIC_TOPICS = [
   {
@@ -160,7 +163,7 @@ export default function AcademicInterviewPage() {
             label: "Start Academic Practice",
             href: "/dashboard/start?category=academic",
           }}
-          secondaryCta={{ label: "Try Free Demo", href: "/demo" }}
+          secondaryCta={{ label: "Watch Sample Demo", href: "/demo" }}
           imageSrc="/hero/practice-f1-student.jpg"
           imageAlt="Graduate student preparing university admissions and scholarship panel answers online"
           imageBadge="Admissions & Fellowship Panels"

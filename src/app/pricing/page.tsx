@@ -5,16 +5,17 @@ import { DynamicPricingCatalog } from "@/components/DynamicPricingCatalog";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getLiveVisaPlans } from "@/lib/plans";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Pricing — Simple Visa Interview Preparation Plans",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Pricing & Visa Interview Practice Plans",
   description:
-    "Transparent VisaPrep visa interview preparation pricing synced live from our catalog: create a free account and choose Pro, Premium, or a Credit Pack.",
-  alternates: { canonical: "/pricing" },
-};
+    "Transparent VisaPrepAI pricing in USD with PKR and INR estimates: create a free account and choose Pro, Premium, or a one-time Credit Pack.",
+  path: "/pricing",
+});
 
 const PRICING_BREADCRUMB_SCHEMA = {
   "@context": "https://schema.org",
@@ -50,38 +51,38 @@ const PRICING_FAQ_SCHEMA = {
 
 const COMPARISON_ROWS = [
   {
-    feature: "Visa Interview Categories (US B1/B2, F-1, UK, Canada, Schengen)",
-    free: "Included",
+    feature: "Visa Guides & Saved Applicant Profile (US, UK, Canada, AU, Schengen)",
+    free: "Included Free",
     pro: "All Categories",
     premium: "All Categories",
   },
   {
-    feature: "AI Voice Interview Practice",
-    free: "Upgrade via Pro/Packs",
-    pro: "Monthly Plan Credits",
-    premium: "Expanded Monthly Credits",
+    feature: "Live Two-Way AI Voice Mock Interviews",
+    free: "Requires Pro / Credit Pack",
+    pro: "16 Monthly Credits (15 min)",
+    premium: "50 Monthly Credits (30 min)",
   },
   {
-    feature: "Instant Feedback & Readiness Rubric",
-    free: "Included",
+    feature: "Instant Feedback & 4-Pillar Readiness Rubric",
+    free: "Interactive Sample Preview",
+    pro: "Full Evidence Reports",
+    premium: "Full Reports + Probing Mode",
+  },
+  {
+    feature: "11 Live Practice Languages & Mid-Call Switching",
+    free: " — ",
     pro: "Included",
     premium: "Included",
   },
   {
-    feature: "11 Live Practice Languages",
-    free: "Included",
-    pro: "Included",
-    premium: "Included",
-  },
-  {
-    feature: "Web & Android App Sync (Email OTP)",
-    free: "Included",
-    pro: "Included",
+    feature: "Custom Job Description & Scenario Studio",
+    free: " — ",
+    pro: "Standard Roles",
     premium: "Included",
   },
   {
     feature: "Auto Credit Refund on Connection Failure",
-    free: "Included",
+    free: " — ",
     pro: "Included",
     premium: "Included",
   },
@@ -197,41 +198,48 @@ export default async function PricingPage() {
             </div>
           </div>
 
-          {/* Concise Trust Footer Box */}
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <HelpCircle className="h-4 w-4 text-[#2563EB]" />
-                How do practice credits work?
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
-                Each plan includes credits synced live from your billing balance. If a live voice
-                session ever fails to connect before speaking begins, the system automatically
-                refunds your credit.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                <ShieldCheck className="h-4 w-4 text-[#0D9488]" />
-                Ready to try your first mock visa interview?
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
-                Verify your email in seconds and start practicing US B1/B2, F-1, UK, Canada, or
-                Schengen visa interviews right away.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-3">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8]"
-                >
-                  Create Free Account
-                </Link>
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
-                >
-                  Try Demo
-                </Link>
+          {/* Billing, Cancellation & Refund Clarity Section (Second H2) */}
+          <div className="mt-10 rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
+            <h2 className="text-lg font-bold text-[#0F172A]">
+              Billing, Cancellation &amp; Credit Protection Policy
+            </h2>
+            <div className="mt-4 grid gap-5 sm:grid-cols-2">
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                  <HelpCircle className="h-4 w-4 text-[#2563EB]" />
+                  How credits, currencies &amp; promo codes work
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
+                  All web plans are billed in USD via Stripe (PKR and INR toggles show approximate
+                  display estimates). Have a partner discount code? Apply it directly on your
+                  dashboard billing screen before checkout. If a voice call fails to connect before
+                  speaking starts, your reserved credit is restored automatically.
+                </p>
+              </div>
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                  <ShieldCheck className="h-4 w-4 text-[#0D9488]" />
+                  Cancel anytime or buy non-recurring Credit Packs
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
+                  Cancel monthly Pro or Premium auto-renewal anytime in one click inside Dashboard
+                  &rarr; Subscriptions &amp; Credits, or choose a one-time 10-Credit or 30-Credit
+                  Pack with zero recurring billing.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8]"
+                  >
+                    Create Free Account
+                  </Link>
+                  <Link
+                    href="/demo"
+                    className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  >
+                    Watch Sample Demo
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

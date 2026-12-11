@@ -15,14 +15,17 @@ import { CountryFlag } from "@/components/CountryFlag";
 import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "All Visa Interview Guides — US B1/B2, F-1, UK, Canada & Schengen",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Visa Interview Practice: US, UK, Canada",
   description:
-    "Browse all AI visa interview practice tracks on VisaPrep. Compare US B1/B2, US F-1 Student, UK Student Route, Canada Study Permit & TRV, and Schengen Type C interviews side by side.",
-  alternates: { canonical: "/visa-interview" },
-};
+    "Compare AI visa interview practice tracks for US B1/B2, US F-1, UK Student Route, Canada Study & TRV, Australia, and Schengen short-stay visas.",
+  path: "/visa-interview",
+  image: "/hero/practice-us-b1b2.jpg",
+  imageAlt: "Applicant preparing for global consular visa interviews on VisaPrepAI",
+});
 
 const DESTINATIONS = [
   {
@@ -69,17 +72,31 @@ const DESTINATIONS = [
     ],
   },
   {
-    country: "Schengen & Australia",
+    country: "Australia (Subclass 500 & 600)",
+    flag: "au" as const,
+    href: "/visa-interview/australia",
+    secondaryHref: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
+    secondaryLabel: "Practice Australia",
+    badge: "GS & Visitor",
+    format: "Home Affairs Telephone Verification Calls",
+    visas: [
+      "Subclass 500 Genuine Student (GS) Requirement",
+      "CoE Tuition, OSHC & Living Cost Verification",
+      "Subclass 600 Tourist & Sponsored Family Stream",
+    ],
+  },
+  {
+    country: "European Schengen (29 States)",
     flag: "eu" as const,
     href: "/visa-interview/schengen",
     secondaryHref: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
-    secondaryLabel: "Practice Multi-Region",
-    badge: "Multi-Region",
-    format: "Itinerary Verification Calls & GTE Checks",
+    secondaryLabel: "Practice Schengen",
+    badge: "Type C Short-Stay",
+    format: "Consular Verification Calls & Desk Checks",
     visas: [
-      "Schengen Type C Short-Stay Business & Tourism",
-      "Australia Subclass 600 & 500 Prep",
-      "Main Destination Night Split & Leave NOC",
+      "Schengen Type C Short-Stay Tourism & Business",
+      "Main-Destination Night Split & Hotel Timeline",
+      "Employer Leave NOC, Invitations & Insurance",
     ],
   },
 ];
@@ -114,10 +131,17 @@ const COMPARISON_MATRIX = [
     href: "/visa-interview/canada",
   },
   {
-    track: "Schengen Type C & Australia",
-    format: "Embassy verification phone / desk",
+    track: "Australia Subclass 500 & 600",
+    format: "Home Affairs verification phone call",
+    duration: "5 – 15 min",
+    focus: "Genuine Student (GS) logic, CoE funds & return incentives",
+    href: "/visa-interview/australia",
+  },
+  {
+    track: "Schengen Type C Short-Stay",
+    format: "Consular phone / counter review",
     duration: "2 – 8 min",
-    focus: "Multi-city night split, leave approval, temporary intent",
+    focus: "Main-destination night split, leave NOC & €30k insurance",
     href: "/visa-interview/schengen",
   },
 ];
@@ -413,6 +437,38 @@ export default function VisaInterviewHubPage() {
                   <p className="mt-2 text-sm leading-6 text-[#475569]">{faq.a}</p>
                 </article>
               ))}
+            </div>
+
+            <div className="mt-8 rounded-2xl border border-[#DBEAFE] bg-white p-6">
+              <h3 className="text-base font-bold text-[#0F172A]">
+                In-Depth Editorial Visa Interview Guides
+              </h3>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2 text-sm">
+                <Link
+                  href="/blog/us-b1-b2-visa-interview-questions-and-sample-answers"
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  US B1/B2 Visa Interview Questions &amp; Sample Answers &rarr;
+                </Link>
+                <Link
+                  href="/blog/us-f1-student-visa-interview-complete-guide"
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  US F-1 Student Visa Complete Interview Guide &rarr;
+                </Link>
+                <Link
+                  href="/blog/uk-student-route-credibility-interview-guide"
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  UK Student Route Credibility Interview Guide &rarr;
+                </Link>
+                <Link
+                  href="/blog/canada-study-permit-trv-interview-preparation"
+                  className="font-semibold text-[#2563EB] hover:underline"
+                >
+                  Canada Study Permit &amp; TRV Preparation Checklist &rarr;
+                </Link>
+              </div>
             </div>
 
             <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs leading-5 text-amber-950">

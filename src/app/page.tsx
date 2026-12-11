@@ -31,10 +31,22 @@ import { SITE_DOMAIN, SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "VisaPrepAI — AI Visa Interview Preparation",
+  title: {
+    absolute: "AI Visa Interview Practice & Feedback | VisaPrepAI",
+  },
   description:
-    "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+    "Practice US, Canada, UK, Australia, and Schengen visa interviews with an AI interviewer, realistic follow-ups, and instant feedback in 11 languages.",
   alternates: { canonical: "https://visaprepai.com/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
     siteName: "VisaPrepAI",
@@ -66,7 +78,7 @@ const TRUST_CAPABILITIES = [
     icon: ShieldCheck,
     accent: "bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_8px_18px_-4px_rgba(37,99,235,0.45)]",
     title: "Visa-Focused Practice",
-    subtitle: "US, Canada, UK & Schengen",
+    subtitle: "US, Canada, UK, AU & Schengen",
   },
   {
     icon: BarChart3,
@@ -111,7 +123,7 @@ const DESTINATION_CARDS = [
     flagCode: "au" as const,
     name: "Australia Visa",
     sub: "(Visit & Study)",
-    href: "/visa-interview/schengen",
+    href: "/visa-interview/australia",
   },
 ];
 
@@ -217,24 +229,27 @@ const HOME_FAQS: HomeFaqItem[] = [
   },
   {
     q: "Can I use VisaPrep on mobile?",
-    a: "Yes. VisaPrep works smoothly across mobile web browsers (Chrome, Safari, Edge) and offers a signed Android APK (/downloads) with synced credits and reports.",
+    a: "Yes. VisaPrep works smoothly across mobile web browsers (Chrome, Safari, Edge) on Android and iOS, with your preparation profile, credits, and readiness reports synced automatically via Email OTP.",
   },
 ];
 
 const SCHEMA_SOFTWARE = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "VisaPrep",
+  name: "VisaPrepAI",
   applicationCategory: "EducationalApplication",
-  operatingSystem: "Web, Android",
+  operatingSystem: "Web",
   url: SITE_URL,
   description:
-    "AI-powered voice interview practice simulator focused on visa interview preparation (US B1/B2, F-1, UK, Canada, Schengen) with instant rubric feedback. Educational practice tool only; does not guarantee visa approval.",
+    "AI-powered voice interview practice simulator focused on visa interview preparation (US B1/B2, F-1, UK, Canada, Australia, Schengen) with instant rubric feedback. Educational practice tool only; does not guarantee visa approval.",
   offers: {
-    "@type": "Offer",
-    price: "15.00",
+    "@type": "AggregateOffer",
+    lowPrice: "15.00",
+    highPrice: "49.99",
+    offerCount: 4,
     priceCurrency: "USD",
-    description: "Free Email OTP account registration; paid interview packs & subscriptions unlock live AI voice sessions",
+    description:
+      "Free Email OTP account registration; paid Credit Packs ($15-$39) and Monthly Pro/Premium plans ($19.99-$49.99) unlock live AI voice interview sessions",
   },
 };
 

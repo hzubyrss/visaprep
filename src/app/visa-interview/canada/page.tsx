@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { VisaTrackLanding } from "@/components/VisaTrackLanding";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Canada Visa Interview Prep — Study Permit, Visitor (TRV) & CBSA",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Canada Visa Interview Practice (Study & TRV)",
   description:
-    "Prepare for Canadian Study Permit clarification calls, Visitor Visa (TRV) screening, and CBSA Port-of-Entry arrival questioning out loud with adaptive AI feedback.",
-  alternates: { canonical: "/visa-interview/canada" },
-};
+    "Prepare for Canadian Study Permit verification calls, Visitor Visa (TRV) checks, and CBSA Port-of-Entry arrival questions with AI feedback.",
+  path: "/visa-interview/canada",
+  image: "/hero/practice-canada-visa.jpg",
+  imageAlt: "Applicant rehearsing Canadian Study Permit and Visitor Visa TRV questions",
+});
 
 export default function CanadaVisaPage() {
   return (
@@ -21,7 +24,7 @@ export default function CanadaVisaPage() {
       title="Canada Visa Interview Preparation (Study Permit, TRV & Border)"
       description="Practice clear, coherent oral explanations for IRCC Study Permit verification, Temporary Resident Visa (TRV) intent, and CBSA Port-of-Entry airport arrival questioning."
       primaryCta={{
-        label: "Start Free Canada Visa Practice",
+        label: "Practice Canada Interview",
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dcanada",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { VisaTrackLanding } from "@/components/VisaTrackLanding";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "US B1/B2 Visitor Visa Interview Practice & Sample Questions",
+export const metadata: Metadata = buildPageMetadata({
+  title: "B1/B2 Visa Interview Questions & Practice",
   description:
-    "Prepare for your US B1/B2 tourist or business visa interview with realistic AI voice practice, DS-160 consistency checks, weak vs. strong answer examples, and AEO FAQs.",
-  alternates: { canonical: "/visa-interview/usa/b1-b2" },
-};
+    "Prepare for your US B1/B2 tourist or business visa interview with realistic AI voice practice, DS-160 consistency checks, and sample answers.",
+  path: "/visa-interview/usa/b1-b2",
+  image: "/hero/practice-us-b1b2.jpg",
+  imageAlt: "Applicant practicing US B1/B2 tourist and business visa answers on VisaPrepAI",
+});
 
 export default function UsB1B2Page() {
   return (
@@ -22,7 +25,7 @@ export default function UsB1B2Page() {
       title="US B1/B2 Visitor Visa Interview Preparation"
       description="Practice a concise, high-clarity US B1/B2 consular conversation out loud. VisaPrep simulates real follow-up questioning on trip purpose, funding, and home-country ties while scoring alignment with your DS-160 profile."
       primaryCta={{
-        label: "Start Free B1/B2 Practice",
+        label: "Practice B1/B2 Interview",
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Db1-b2",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}

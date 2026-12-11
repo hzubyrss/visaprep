@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { VisaTrackLanding } from "@/components/VisaTrackLanding";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "US Visa Interview Preparation — B1/B2, F-1, J-1 & Work Visas",
+export const metadata: Metadata = buildPageMetadata({
+  title: "US Visa Interview Preparation with AI",
   description:
-    "Prepare for U.S. Embassy consular interviews across B1/B2 Visitor, F-1 Student, J-1 Exchange, and H-1B/L-1 work tracks with adaptive AI voice simulations and DS-160 alignment.",
-  alternates: { canonical: "/visa-interview/usa" },
-};
+    "Prepare for U.S. Embassy consular interviews across B1/B2 Visitor, F-1 Student, J-1 Exchange, and H-1B work visas with AI voice feedback.",
+  path: "/visa-interview/usa",
+  image: "/hero/practice-us-b1b2.jpg",
+  imageAlt: "Applicant preparing for U.S. Embassy consular visa interview on VisaPrepAI",
+});
 
 export default function UsaVisaPage() {
   return (
@@ -21,7 +24,7 @@ export default function UsaVisaPage() {
       title="US Visa Interview Preparation (B1/B2, F-1, J-1 & Work)"
       description="Rehearse brief, accurate consular conversations out loud before standing at the U.S. Embassy window. Practice aligning your spoken story smoothly with your DS-160 and supporting documents."
       primaryCta={{
-        label: "Start Free US Visa Practice",
+        label: "Practice US Visa Interview",
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
