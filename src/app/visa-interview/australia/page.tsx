@@ -163,12 +163,12 @@ export default function AustraliaVisaPage() {
       ]}
       relatedArticles={[
         {
-          href: "/blog/uk-student-route-credibility-interview-guide",
-          title: "How Student Credibility Interviews Test Course & Funding Ownership",
+          href: "/blog/australia-genuine-student-gs-and-uk-pre-cas-interview-questions",
+          title: "Australia Subclass 500 Genuine Student (GS) & UK Pre-CAS Interview Questions",
         },
         {
-          href: "/blog/canada-study-permit-trv-interview-preparation",
-          title: "Structuring Study Progression & Temporary Visitor Ties Clearly",
+          href: "/blog/uk-student-route-credibility-interview-guide",
+          title: "How Student Credibility Interviews Test Course & Funding Ownership",
         },
       ]}
       disclaimerText="VisaPrepAI is an independent AI communication practice tool and is not affiliated with the Australian Department of Home Affairs or MARA-registered migration agents. No legal advice or visa approval guarantee is provided."

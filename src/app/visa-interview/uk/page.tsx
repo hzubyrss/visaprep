@@ -159,12 +159,16 @@ export default function UkVisaPage() {
       ]}
       relatedArticles={[
         {
+          href: "/blog/australia-genuine-student-gs-and-uk-pre-cas-interview-questions",
+          title: "UK Pre-CAS & Australia Genuine Student (GS) Credibility Interview Questions",
+        },
+        {
           href: "/blog/uk-student-route-credibility-interview-guide",
           title: "UK Student Route Credibility Interview Preparation Guide",
         },
         {
-          href: "/blog/us-f1-student-visa-interview-complete-guide",
-          title: "How Student Visa Interviews Compare Across US & UK",
+          href: "/blog/us-b1-b2-visitor-visa-interview-guide-for-parents-urdu-hindi-tips",
+          title: "Visitor Visa Interview Guide for Parents Visiting Children Abroad (Urdu & Hindi Tips)",
         },
       ]}
       disclaimerText="VisaPrep is an independent AI educational practice platform and is not affiliated with UK Visas and Immigration (UKVI), the Home Office, or any UK university. We never guarantee visa approval."

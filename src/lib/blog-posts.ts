@@ -794,6 +794,370 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "us-f1-visa-interview-guide-islamabad-karachi-hyderabad-mumbai",
+    category: "US Visas",
+    title: "US F-1 Student Visa Interview Guide for India & Pakistan Applicants (Funding, University & Ties)",
+    seoTitle: "US F-1 Visa Interview Guide for India & Pakistan Students",
+    description:
+      "Prepare for your US F-1 student visa interview in Islamabad, Karachi, Hyderabad, Mumbai, Delhi, or Chennai with practical Form I-20 funding, university choice, and return-tie examples.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
+    featuredImage: "/images/blog/us-f1-consulate-interview-prep-india-pakistan.webp",
+    featuredImageAlt:
+      "South Asian graduate student practicing US F-1 student visa interview answers out loud with a laptop voice simulator and organized Form I-20 funding notes",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readingMinutes: 11,
+    ctaLabel: "Start Live US F-1 Mock Interview",
+    ctaHref: "/visa-interview/usa/f1",
+    relatedTracks: [
+      { label: "US F-1 Student Simulator", href: "/visa-interview/usa/f1" },
+      { label: "US Embassy Track Hub", href: "/visa-interview/usa" },
+      { label: "Pricing & $15 Credit Pack", href: "/pricing" },
+    ],
+    officialSource: {
+      label: "U.S. Department of State — Student Visa (F & M)",
+      url: "https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html",
+    },
+    keyTakeaways: [
+      "Morning F-1 queues at high-volume posts (Hyderabad, Mumbai, New Delhi, Chennai, Islamabad, and Karachi) often decide credibility within 90 to 150 seconds.",
+      "Replace generic university ranking statements with 2 concrete course labs or faculty tracks tied directly to your undergraduate degree or work history.",
+      "Know your exact Form I-20 first-year USD total and explain sponsor income and liquid savings clearly without fumbling currency conversions.",
+    ],
+    sections: [
+      {
+        heading: "What High-Volume South Asian Consular Windows Actually Test",
+        paragraphs: [
+          "During peak Fall (May–August) and Spring (October–December) student intakes across Hyderabad, Mumbai, New Delhi, Chennai, Kolkata, Islamabad, and Karachi, consular officers interview dozens of F-1 applicants every hour. Because the officer already has your DS-160 and SEVIS record open on screen, your spoken interview is not a document reading test—it is a real-time credibility and consistency check.",
+          "Officers evaluate three core pillars almost simultaneously: whether you are a bona fide student who genuinely researched your academic program, whether you have reliable liquid funding to cover first-year expenses without unauthorized work, and whether you maintain credible post-graduation plans outside the United States.",
+        ],
+        bullets: [
+          "Keep every initial answer between 20 and 40 seconds—lead with the direct fact first, then stop and let the officer ask the next follow-up.",
+          "Never recite coaching-center templates word-for-word; identical opening lines heard ten times in the same morning immediately trigger deeper probing.",
+          "Ensure the university list, test scores, work dates, and sponsor details you state aloud match your submitted DS-160 entries.",
+        ],
+      },
+      {
+        heading: "Sample Comparison: 'Why Did You Choose This University?'",
+        paragraphs: [
+          "Across both Indian and Pakistani student forums, 'Why this university and why this major?' remains the single most decisive opening question. Compare a memorized brochure answer with a specific academic rationale:",
+        ],
+        examplePair: {
+          vague:
+            "I chose this university because it is well-ranked in the United States, offers practical exposure, and has a very supportive international faculty.",
+          strong:
+            "I chose Northeastern's MS in Information Systems because its Cloud Computing and Data Engineering concentration aligns directly with my two years building enterprise APIs at a software firm in Lahore. Of the four universities I applied to, its curriculum offered the strongest match for distributed systems architecture.",
+          whyItWorks:
+            "Connects two concrete curriculum areas to verifiable prior work experience and mentions application context naturally without sounding rehearsed.",
+        },
+      },
+      {
+        heading: "Explaining Form I-20 Funding in PKR / INR and USD Clearly",
+        paragraphs: [
+          "Financial hesitation is one of the fastest ways to lose confidence at the window. Applicants often know their family's savings in lakhs or crores of rupees, yet freeze when asked how that translates against the USD amount printed on their Form I-20.",
+          "Before interview day, memorize both the exact USD figures on your Form I-20 (tuition & fees, living expenses, scholarship/assistantship deduction, and net first-year total) and your sponsor's annual income plus liquid bank or education-loan coverage in USD equivalents.",
+        ],
+        bullets: [
+          "Family Sponsor Clarity: State your sponsor's exact profession or business type, years in operation, annual income in USD terms, and total liquid savings earmarked for your degree.",
+          "Education Loan Transparency (Common for Indian STEM Admits): Name the regulated lender (such as SBI, HDFC Credila, ICICI, or Prodigy/MPOWER), sanctioned amount, whether it is disbursed or ready for disbursement, and collateral/co-borrower backing.",
+          "Scholarship & Assistantship Precision: If you received a $10,000 merit scholarship, state both the gross I-20 cost and your reduced net payable balance clearly.",
+        ],
+      },
+      {
+        heading: "Handling Study Gaps, Major Switches & Post-Graduation Career Ties",
+        paragraphs: [
+          "A gap after graduation or a pivot from mechanical/electrical engineering into data science or business analytics is not an automatic disqualification—provided you own the timeline honestly in two sentences. Account for freelance work, family business responsibilities, exam preparation, or full-time employment truthfully without inventing unverifiable titles.",
+          "When asked about your plans after graduation, avoid vague promises like 'I just want to serve my country.' Instead, name two realistic target employers or industry sectors growing in Bengaluru, Hyderabad, Mumbai, Gurugram, Karachi, Lahore, or Islamabad where your specialized graduate skillset commands strong demand.",
+        ],
+        bullets: [
+          "Run 3 to 5 live spoken rehearsals standing up so your voice stays calm when an officer interrupts mid-sentence.",
+          "If English phrasing feels stiff at first, clarify your talking points in Urdu, Hindi, or Punjabi during practice, then drill your final concise English delivery.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "How many universities should I mention if the officer asks where else I applied?",
+        a: "Answer honestly with the exact number of universities you applied to, separating admits from rejections, and explain briefly why your I-20 university stood out academically.",
+      },
+      {
+        q: "Will a consular officer ask to see every bank statement during a US F-1 interview?",
+        a: "Officers decide primarily from your DS-160 and spoken answers, often without inspecting paper folders. Carry organized originals of your I-20, SEVIS receipt, admission letter, and financial proof in case requested, but make sure your spoken funding explanation stands on its own.",
+      },
+      {
+        q: "Can I mention Optional Practical Training (OPT) if asked about post-study plans?",
+        a: "Always focus primarily on your long-term career trajectory in your home country. If asked directly about short-term practical training, answer honestly that any authorized training would strictly follow F-1 regulations before returning home to pursue your career.",
+      },
+      {
+        q: "How can I rehearse rapid F-1 follow-up questions before my embassy appointment?",
+        a: "Use VisaPrepAI's US F-1 simulator to practice live voice follow-ups tailored to your actual university, major, and funding profile, with instant 4-pillar rubric feedback after each call.",
+      },
+    ],
+  },
+  {
+    slug: "how-to-prepare-after-section-214b-us-visa-refusal",
+    category: "US Visas",
+    title: "How to Prepare After a Section 214(b) US Visa Refusal: Spoken Consistency & Reapplication Checklist",
+    seoTitle: "Prepare After a Section 214(b) Visa Refusal — Interview Guide",
+    description:
+      "Understand what an INA Section 214(b) refusal means for US F-1 and B1/B2 applicants, how to diagnose weak spoken answers, and how to prepare for a reapplication interview.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
+    featuredImage: "/images/blog/section-214b-visa-refusal-recovery-interview-guide.webp",
+    featuredImageAlt:
+      "Visa applicant auditing previous interview answers against a structured readiness scorecard on a laptop before a US reapplication interview",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readingMinutes: 10,
+    ctaLabel: "Practice Reapplication Questions with AI",
+    ctaHref: "/visa-interview/usa",
+    relatedTracks: [
+      { label: "US F-1 Student Simulator", href: "/visa-interview/usa/f1" },
+      { label: "US B1/B2 Visitor Simulator", href: "/visa-interview/usa/b1-b2" },
+      { label: "One-Time $15 Practice Pack", href: "/pricing" },
+    ],
+    officialSource: {
+      label: "U.S. Department of State — Visa Denials (INA Section 214(b))",
+      url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-denials.html",
+    },
+    keyTakeaways: [
+      "A Section 214(b) refusal is not a permanent ban, but reapplying immediately with identical facts and the same rehearsed answers rarely changes the decision.",
+      "In a second interview, your #1 expected question is 'What has changed since your last visa interview?'—prepare a factual, composed 25-second answer.",
+      "Write down the exact questions and answers from your previous appointment immediately so you can spot where vague phrasing or DS-160 gaps created doubt.",
+    ],
+    sections: [
+      {
+        heading: "What INA Section 214(b) Actually Means at the Window",
+        paragraphs: [
+          "Under Section 214(b) of the U.S. Immigration and Nationality Act, every nonimmigrant B1/B2 or F-1 applicant must satisfy the consular officer that they qualify for the visa category and intend to depart the United States after their authorized temporary stay. When an officer hands over a 214(b) slip, it means the combination of your DS-160 form and spoken interview answers did not establish sufficient academic, financial, or home-country credibility during that brief conversation.",
+          "Crucially, consular officers record concise case notes from your first interview. When you return for a subsequent appointment, the new officer sees your prior refusal history—making honesty, composure, and clear articulation essential.",
+        ],
+        bullets: [
+          "Never blame or argue about the previous consular officer; treat a follow-up interview as a fresh opportunity to communicate your facts clearly.",
+          "Audit your previous DS-160 line by line before submitting a new form—unfinished job descriptions, missing travel history, or unclear sponsor entries often trigger doubts before you even speak.",
+          "Wait to reapply until you can either demonstrate a meaningful update in your circumstances or clearly articulate critical facts you failed to communicate under stress.",
+        ],
+      },
+      {
+        heading: "Sample Comparison: 'What Has Changed Since Your Previous Refusal?'",
+        paragraphs: [
+          "Reapplicants frequently panic when asked directly about their prior 214(b) refusal. Compare a defensive answer with a composed, factual response:",
+        ],
+        examplePair: {
+          vague:
+            "Nothing really changed, the last officer only asked me two questions and did not check my bank statements or property papers at all.",
+          strong:
+            "Since my interview last semester, I completed a six-month cloud engineering role at Systems Limited, secured a $8,000 merit scholarship from my university that lowered my first-year I-20 balance, and organized my funding breakdown much more clearly.",
+          whyItWorks:
+            "Stays respectful, highlights concrete professional and financial improvements, and avoids complaining about the prior adjudication.",
+        },
+      },
+      {
+        heading: "5-Point Spoken Diagnostic Before Booking Another Slot",
+        paragraphs: [
+          "Before paying another non-refundable MRV fee, reconstruct the exact 3 to 6 questions asked in your previous interview and record yourself answering them aloud on your phone or inside an AI voice simulator. Listen critically for these five common failure modes:",
+        ],
+        bullets: [
+          "1. Delayed Opening Fact: Did you spend 20 seconds on background filler before answering the officer's actual question?",
+          "2. DS-160 Mismatch: Did your spoken monthly income, trip length, or sponsor relationship differ slightly from your submitted DS-160?",
+          "3. Unclear Sponsor Logic: If a distant uncle or third party funded your trip or degree, could you explain why they are investing that sum?",
+          "4. Overstated Stay Duration (B1/B2): Did you request a 4-month tourism stay while claiming full-time salaried employment back home?",
+          "5. Memorized Coaching Tone (F-1): Did your university and post-study answers sound copied from a WhatsApp or Telegram template?",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "How soon can I reapply after a Section 214(b) refusal?",
+        a: "There is no mandatory statutory waiting period to reapply after a 214(b) denial, but U.S. Department of State guidance recommends reapplying when you can present new evidence of significant changes or compelling facts not previously presented.",
+      },
+      {
+        q: "Should I disclose my previous US visa refusal on my new DS-160?",
+        a: "Yes, always. Consular systems retain complete prior application records, and failing to disclose a past refusal accurately on a new DS-160 creates serious misrepresentation risk.",
+      },
+      {
+        q: "Does practicing with an AI interviewer guarantee approval on my second attempt?",
+        a: "No—visa decisions rest solely with official consular officers based on your factual eligibility. Spoken AI practice helps you eliminate nervous rambling, DS-160 contradictions, and unclear explanations so your genuine profile comes across accurately.",
+      },
+    ],
+  },
+  {
+    slug: "australia-genuine-student-gs-and-uk-pre-cas-interview-questions",
+    category: "UK & Canada Visas",
+    title: "Australia Subclass 500 Genuine Student (GS) & UK Pre-CAS Credibility Interview Questions & Sample Answers",
+    seoTitle: "Australia Genuine Student (GS) & UK Pre-CAS Interview Guide",
+    description:
+      "Prepare for UK university Pre-CAS video interviews and Australia Subclass 500 Genuine Student (GS) verification calls with module, living-cost, and career ROI answers.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
+    featuredImage: "/images/blog/australia-genuine-student-uk-pre-cas-interview-questions.webp",
+    featuredImageAlt:
+      "International student wearing a headset speaking calmly during a UK Pre-CAS and Australia Genuine Student mock credibility call on a laptop",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readingMinutes: 11,
+    ctaLabel: "Practice UK & Australia Credibility Calls",
+    ctaHref: "/visa-interview/australia",
+    relatedTracks: [
+      { label: "Australia Subclass 500 GS Track", href: "/visa-interview/australia" },
+      { label: "UK Pre-CAS & Student Route Track", href: "/visa-interview/uk" },
+      { label: "Pricing & Credit Packs", href: "/pricing" },
+    ],
+    officialSource: {
+      label: "Australian Department of Home Affairs — Genuine Student Requirement",
+      url: "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500/genuine-student-requirement",
+    },
+    keyTakeaways: [
+      "Unlike 2-minute US window interviews, UK Pre-CAS video assessments and Australia GS phone checks often run 15 to 25 minutes and probe deep into course modules and living budgets.",
+      "Know at least 3 core modules, credit structure, campus city accommodation costs, and exact visa work-hour limits without reading off screen.",
+      "Compare local home-country degree options honestly against your UK or Australian program and explain realistic post-graduation career return on investment.",
+    ],
+    sections: [
+      {
+        heading: "How UK Pre-CAS & Australia Genuine Student (GS) Calls Differ from Embassy Windows",
+        paragraphs: [
+          "Students applying from Pakistan and India to British and Australian universities frequently face two layers of spoken screening: first, a university compliance or Pre-CAS / Pre-CoE video interview before their final confirmation document is issued; and second, potential UKVI credibility interviews or unannounced telephone verification calls regarding their Australian Subclass 500 Genuine Student (GS) application.",
+          "Because these sessions last 15 to 25 minutes, compliance interviewers specifically watch for eye movements indicating on-screen script reading, coached pauses, or inability to explain your written GS answers in spontaneous everyday English.",
+        ],
+        bullets: [
+          "Practice answering with your notes closed—compliance teams routinely reject recorded or live Pre-CAS sessions if an applicant appears to read off a second monitor.",
+          "Keep your phone reachable and quiet space ready once your Subclass 500 file is lodged, and know every figure in your submitted GS statements and financial documents.",
+          "Be ready to compare 2 other universities (and at least 1 domestic option in India or Pakistan) that you researched before choosing your institution.",
+        ],
+      },
+      {
+        heading: "Sample Comparison: Course Modules & Return on Investment",
+        paragraphs: [
+          "Compliance officers routinely ask: 'Why not study a similar Master's degree in your home country for a fraction of the cost?' Compare a generic prestige answer with an evidence-backed career comparison:",
+        ],
+        examplePair: {
+          vague:
+            "An international degree from Australia or the UK has global recognition and better teaching quality than local universities, which will help my future.",
+          strong:
+            "While local universities in Islamabad and Delhi offer general MBA programs, my chosen MSc Supply Chain & Logistics program includes dedicated modules in Maritime Port Analytics, ERP Simulation, and Sustainable Procurement. With regional e-commerce and export logistics expanding rapidly at home, multi-national logistics employers specifically recruit specialists trained on those enterprise frameworks.",
+          whyItWorks:
+            "Names concrete modules, respects domestic universities while identifying a specific curriculum gap, and ties tuition investment to a clear home-country career path.",
+        },
+      },
+      {
+        heading: "Financial, Accommodation & Student Visa Rule Questions You Must Know Cold",
+        paragraphs: [
+          "Both UK Pre-CAS teams and Australian GS assessments test whether you realistically understand day-to-day living costs so you will not rely on unauthorized work hours.",
+        ],
+        bullets: [
+          "Exact Tuition & Deposit Math: Total tuition fee, deposit already paid, remaining installment schedule, and any bursary/scholarship applied.",
+          "Statutory Living-Cost Benchmarks: Know the current official annual maintenance requirement for your UK location (London vs. outside London) or Australian Subclass 500 living-cost figure, plus realistic weekly rent near your campus.",
+          "Sponsor Income Verification: Who funds your studies, how their income is generated and taxed, and confirm those funds remain genuinely available for your living costs.",
+          "Permitted Work-Hour Limits: Understand that student visas are strictly for full-time study, know the permitted part-time term-time hour cap, and never frame part-time wages as how you plan to pay tuition.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Can I clarify tough UK CAS or Australia GS questions in Urdu, Hindi, or Punjabi while practicing?",
+        a: "Yes. Inside VisaPrepAI, you can clarify what an interviewer is testing in Urdu, Hindi, Punjabi, or 11 supported languages during practice, then immediately record your final answer in clear English.",
+      },
+      {
+        q: "What happens if I fail a university Pre-CAS credibility interview?",
+        a: "Most UK universities allow at most one re-interview or withhold CAS issuance if credibility concerns remain unresolved, which makes realistic full-length spoken rehearsal before your first Pre-CAS slot critical.",
+      },
+      {
+        q: "What did Australia's Genuine Student (GS) requirement replace?",
+        a: "Australia replaced the older 300-word Genuine Temporary Entrant (GTE) essay with targeted Genuine Student (GS) questions focused on current circumstances, course research, career benefit, and study history.",
+      },
+    ],
+  },
+  {
+    slug: "us-b1-b2-visitor-visa-interview-guide-for-parents-urdu-hindi-tips",
+    category: "US Visas",
+    title: "US B1/B2 & Visitor Visa Interview Guide for Parents Visiting Children Abroad (Urdu, Hindi & English Tips)",
+    seoTitle: "US B1/B2 Visa Interview Guide for Parents (Urdu & Hindi Tips)",
+    description:
+      "Helping your parents prepare for a US B1/B2, UK, or Canada visitor visa interview? Learn essential DS-160 consistency checks, Urdu/Hindi language tips, and sample answers.",
+    authorName: "Nadia Siddiqui",
+    authorRole: "Lead Interview & Consular Research Editor",
+    featuredImage: "/images/blog/parents-us-b1-b2-visitor-visa-interview-urdu-hindi-guide.webp",
+    featuredImageAlt:
+      "South Asian mother and father practicing spoken visitor visa interview questions comfortably together on a tablet in a bright living room",
+    publishedAt: "2026-12-11",
+    updatedAt: "2026-12-11",
+    readingMinutes: 9,
+    ctaLabel: "Help Parents Practice in Urdu, Hindi or English",
+    ctaHref: "/visa-interview/usa/b1-b2",
+    relatedTracks: [
+      { label: "US B1/B2 Visitor Simulator", href: "/visa-interview/usa/b1-b2" },
+      { label: "Canada TRV Visitor Track", href: "/visa-interview/canada" },
+      { label: "UK Standard Visitor Track", href: "/visa-interview/uk" },
+    ],
+    officialSource: {
+      label: "U.S. Department of State — Visitor Visas (B-1/B-2)",
+      url: "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+    },
+    keyTakeaways: [
+      "Parents do not need advanced corporate English to succeed at a US B1/B2 interview—requesting Urdu, Hindi, or regional language assistance politely is completely normal when needed.",
+      "Both parents must know their overseas child's exact city, employer/university, job title, and current immigration status (F-1, H-1B, Green Card, or Citizen).",
+      "Keep requested stay durations realistic (such as 3 to 6 weeks for a graduation or family holiday) and highlight genuine home-country routines and family ties.",
+    ],
+    sections: [
+      {
+        heading: "Should Parents Interview in Simple English, Urdu, or Hindi?",
+        paragraphs: [
+          "One of the biggest anxieties for overseas professionals in the United States, United Kingdom, and Canada inviting their parents from Karachi, Lahore, Islamabad, Mumbai, Hyderabad, Delhi, or Gujarat is language nervousness at the consular counter. Parents who rarely speak English professionally often worry that hesitating over English grammar will hurt their application.",
+          "At U.S. embassies and consulates across Pakistan and India, visitor visa interviews focus on factual honesty, not English proficiency. Parents who feel comfortable in basic everyday English can answer in simple short sentences; parents who think far more naturally in Urdu, Hindi, Punjabi, Gujarati, Telugu, or Tamil can politely greet the officer and request local-language interpretation where available.",
+        ],
+        bullets: [
+          "Never force parents to memorize complicated English paragraphs written by their children—stumbling over unfamiliar English words creates unnecessary stress.",
+          "Practice answering the same 8 core questions out loud in calm, natural Urdu, Hindi, or simple English until names, dates, and durations roll off the tongue effortlessly.",
+          "If both parents attend the window together, designate who answers primary details while ensuring both know the trip dates and child's profile.",
+        ],
+      },
+      {
+        heading: "Sample Comparison: Purpose of Visit & Duration of Stay",
+        paragraphs: [
+          "Well-meaning parents sometimes accidentally say they are traveling for six months 'to take care of our grandchild while our son and daughter-in-law go to office,' which can raise unauthorized domestic caregiving concerns, or leave return dates open-ended. Compare an unfocused answer with a clear family-visit reply:",
+        ],
+        examplePair: {
+          vague:
+            "We are going to stay with our son in Texas for five or six months to help around the house and see whatever places he takes us.",
+          strong:
+            "We are visiting our daughter in Seattle for four weeks in May to attend her Master's graduation at the University of Washington and spend family vacation time together before returning home to Lahore on June 10.",
+          whyItWorks:
+            "States a clear milestone, a realistic 4-week family visit, exact city, and a definite return date aligned with home-country commitments.",
+        },
+      },
+      {
+        heading: "8 Facts Overseas Sponsors Should Review With Their Parents",
+        paragraphs: [
+          "Because overseas children frequently fill out the DS-160 on their parents' behalf, small gaps happen when parents are never briefed on what was typed into the form. Walk through these eight facts out loud over two or three 15-minute mock calls before appointment week:",
+        ],
+        bullets: [
+          "1. Overseas Child's Exact Visa Status: Whether the child is on F-1 / STEM OPT, H-1B, L-1, Permanent Resident (Green Card), or U.S. Citizen—and when they first moved abroad.",
+          "2. Child's Employer / University & City: Exact company or university name, role title, and residential city/state.",
+          "3. Who Pays for Flights & Stay: Whether parents are self-funding from retirement/business savings, or the overseas child is sponsoring flights and accommodation (or sharing both).",
+          "4. Other Children & Immediate Family: Where siblings live—especially children, grandchildren, or elderly parents living in Pakistan or India.",
+          "5. Father's / Mother's Current Occupation or Retirement Income: Business registration, pension, rental income, agricultural land, or active professional practice.",
+          "6. Exact Intended Travel Dates & Stay Length: Matching the DS-160 travel plan.",
+          "7. Prior International Travel: Short, accurate recall of previous trips to the UAE, Saudi Arabia (Umrah/Hajj), UK, Europe, Malaysia, or Turkey.",
+          "8. Any Prior Visa Refusals: Honest disclosure if ever refused earlier.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Can my parents practice visitor visa questions in Urdu or Hindi on VisaPrepAI from their phone?",
+        a: "Yes. Parents can open VisaPrepAI on any mobile browser (or Android device), choose Urdu, Hindi, Punjabi, or English, and speak naturally out loud with the AI interviewer—no typing required.",
+      },
+      {
+        q: "Is a formal notarized sponsorship affidavit required for a US B1/B2 parent visit?",
+        a: "Per U.S. Department of State visitor visa guidance, applicants are evaluated primarily on their own ties and interview credibility rather than notarized letters of invitation, though parents must clearly explain who is funding the trip and their child's legal status.",
+      },
+      {
+        q: "Can an overseas son or daughter purchase a VisaPrepAI Credit Pack for parents back home?",
+        a: "Yes. Overseas sponsors frequently create an account or purchase a One-Time Credit Pack or Pro plan using their international card (use code DIASPORA15 for 15% off), and parents sign in easily via 6-digit Email OTP.",
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string): BlogPost | undefined {

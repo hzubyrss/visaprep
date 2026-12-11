@@ -171,12 +171,16 @@ export default function UsB1B2Page() {
       ]}
       relatedArticles={[
         {
-          href: "/blog/us-b1-b2-visa-interview-questions-and-sample-answers",
-          title: "Top US B1/B2 Visa Interview Questions & Sample Answers",
+          href: "/blog/us-b1-b2-visitor-visa-interview-guide-for-parents-urdu-hindi-tips",
+          title: "US B1/B2 Visitor Visa Guide for Parents Visiting Children Abroad (Urdu & Hindi Tips)",
         },
         {
-          href: "/blog/us-f1-student-visa-interview-complete-guide",
-          title: "Complete Guide to US F-1 Consular Interviews",
+          href: "/blog/how-to-prepare-after-section-214b-us-visa-refusal",
+          title: "How to Prepare After a Section 214(b) US Visa Refusal",
+        },
+        {
+          href: "/blog/us-b1-b2-visa-interview-questions-and-sample-answers",
+          title: "Top US B1/B2 Visa Interview Questions & Sample Answers",
         },
       ]}
       disclaimerText="VisaPrep is an independent AI communication practice platform and is not affiliated with the U.S. Department of State, U.S. Embassies, or any government agency. We provide no legal advice and never guarantee official visa decisions."
