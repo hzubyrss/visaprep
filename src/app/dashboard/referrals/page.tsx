@@ -1,7 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Banknote, Check, Copy, DollarSign, Gift, Loader2, Lock, Share2, Sparkles, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Banknote,
+  Check,
+  ChevronDown,
+  Copy,
+  DollarSign,
+  ExternalLink,
+  Gift,
+  Link2,
+  Loader2,
+  Lock,
+  Share2,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { apiFetch, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -86,6 +100,8 @@ export default function ReferralsDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState<"code" | "link" | null>(null);
+  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement | null>(null);
   const [manualCode, setManualCode] = useState("");
   const [applying, setApplying] = useState(false);
   const [applyFeedback, setApplyFeedback] = useState<string | null>(null);
@@ -147,6 +163,24 @@ export default function ReferralsDashboardPage() {
     };
   }, [user, activeApp, fetchReferralData]);
 
+  useEffect(() => {
+    if (!shareMenuOpen) return;
+    const handlePointerDown = (ev: MouseEvent) => {
+      if (shareMenuRef.current && !shareMenuRef.current.contains(ev.target as Node)) {
+        setShareMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") setShareMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [shareMenuOpen]);
+
   const handleCopy = async (kind: "code" | "link", value: string) => {
     try {
       await navigator.clipboard.writeText(value);
@@ -157,18 +191,39 @@ export default function ReferralsDashboardPage() {
     }
   };
 
-  const handleShare = async () => {
+  const handleNativeShare = async () => {
     if (!summary) return;
-    const text = `Prepare for your visa interview on ${summary.app_name}. Join using my link: ${summary.share_url}`;
+    setShareMenuOpen(false);
+    const text = `Practice real visa interviews with AI on VisaPrepAI. Join using my invite link:`;
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: `${summary.app_name} Invite`, text, url: summary.share_url });
+        await navigator.share({ title: "VisaPrepAI Invite", text, url: summary.share_url });
         return;
       } catch {
-        // Fallback to copy
+        // User dismissed native share dialog
+        return;
       }
     }
     await handleCopy("link", summary.share_url);
+  };
+
+  const openSocialShare = (platform: "whatsapp" | "facebook" | "linkedin" | "twitter" | "telegram") => {
+    if (!summary) return;
+    setShareMenuOpen(false);
+    const encodedUrl = encodeURIComponent(summary.share_url);
+    const inviteMsg = `Practice real US, UK, Canada & Australia visa interviews with AI on VisaPrepAI:`;
+    const encodedMsg = encodeURIComponent(inviteMsg);
+    const encodedFull = encodeURIComponent(`${inviteMsg} ${summary.share_url}`);
+
+    const urls: Record<typeof platform, string> = {
+      whatsapp: `https://api.whatsapp.com/send?text=${encodedFull}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+      twitter: `https://twitter.com/intent/tweet?text=${encodedMsg}&url=${encodedUrl}`,
+      telegram: `https://t.me/share/url?url=${encodedUrl}&text=${encodedMsg}`,
+    };
+
+    window.open(urls[platform], "_blank", "noopener,noreferrer,width=640,height=560");
   };
 
   const handleApplyCode = async (e: React.FormEvent) => {
@@ -246,50 +301,160 @@ export default function ReferralsDashboardPage() {
           )}
 
           {/* Top Share Hero */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xs">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
                   <Gift className="h-3.5 w-3.5" /> {summary.commission_percent}% Partner Commission
                 </span>
-                <h2 className="mt-3 text-xl font-bold text-slate-900">
+                <h2 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900">
                   Earn {summary.commission_percent}% on Every Qualified Referral
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
-                  Share your link below. Request a payout anytime your available commission reaches{" "}
-                  <strong>{formatUsd(summary.payout_threshold_cents)}</strong>.
+                  Share your personal invite link below. Request a payout anytime your available
+                  commission reaches <strong>{formatUsd(summary.payout_threshold_cents)}</strong>.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5">
-                  <div className="text-[10px] font-semibold uppercase text-slate-500">Your Code</div>
-                  <div className="font-mono text-base font-bold text-slate-900">{summary.code}</div>
+              {/* Compact Unified Code Pill (never wraps awkwardly) */}
+              <div className="flex shrink-0 items-center justify-between gap-3 self-start rounded-2xl border border-[#DBEAFE] bg-[#F8FBFF] px-4 py-2.5">
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Your Code
+                  </div>
+                  <div className="font-mono text-base font-extrabold tracking-wider text-[#0F172A]">
+                    {summary.code}
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleCopy("code", summary.code)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-[#2563EB]/50 hover:text-[#2563EB]"
                 >
-                  {copied === "code" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied === "code" ? "Copied Code" : "Copy Code"}
+                  {copied === "code" ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy Code</span>
+                    </>
+                  )}
                 </button>
+              </div>
+            </div>
+
+            {/* Clean Single-Row Referral Link & Aligned Share Controls */}
+            <div className="mt-5 flex flex-col gap-2.5 border-t border-slate-100 pt-5 sm:flex-row sm:items-center">
+              <div className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/90 px-3.5">
+                <Link2 className="h-4 w-4 shrink-0 text-[#2563EB]" />
+                <span className="truncate font-mono text-xs font-semibold text-slate-800 select-all sm:text-sm">
+                  {summary.share_url}
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleCopy("link", summary.share_url)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-slate-400 hover:bg-slate-50 sm:flex-none"
                 >
-                  {copied === "link" ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied === "link" ? "Link Copied" : "Copy Link"}
+                  {copied === "link" ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">Link Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy Link</span>
+                    </>
+                  )}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-3 text-xs font-semibold text-white hover:bg-blue-700"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                  Share
-                </button>
+
+                <div ref={shareMenuRef} className="relative flex-1 sm:flex-none">
+                  <button
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={shareMenuOpen}
+                    onClick={() => setShareMenuOpen((prev) => !prev)}
+                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#2563EB] px-5 text-xs font-bold text-white shadow-[0_8px_20px_-6px_rgba(37,99,235,0.5)] transition hover:bg-[#1D4ED8]"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Share Link</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                        shareMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {shareMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(15,23,42,0.22)]"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => openSocialShare("whatsapp")}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A]"
+                      >
+                        <span>Share on WhatsApp</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => openSocialShare("facebook")}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A]"
+                      >
+                        <span>Share on Facebook</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => openSocialShare("linkedin")}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A]"
+                      >
+                        <span>Share on LinkedIn</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => openSocialShare("twitter")}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A]"
+                      >
+                        <span>Share on X (Twitter)</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => openSocialShare("telegram")}
+                        className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A]"
+                      >
+                        <span>Share on Telegram</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                      </button>
+                      {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={handleNativeShare}
+                          className="mt-1 flex w-full cursor-pointer items-center justify-between border-t border-slate-100 px-3 pt-2.5 pb-2 text-left text-xs font-semibold text-[#2563EB] transition hover:bg-blue-50/60"
+                        >
+                          <span>More Device Options&hellip;</span>
+                          <Share2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
