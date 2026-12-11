@@ -7,6 +7,7 @@ import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
+import { trackBeginCheckout, trackPromoApplied } from "@/lib/analytics";
 import { getStoredUtmAttribution } from "@/lib/utm";
 import type { CatalogPlan } from "@/components/DynamicPricingCatalog";
 
@@ -133,6 +134,7 @@ export default function BillingPage() {
       });
       setAppliedPromo(res.data);
       setPromoInput(res.data.code);
+      trackPromoApplied(res.data.code, res.data.discount_type, res.data.discount_value);
     } catch (err) {
       setAppliedPromo(null);
       setPromoError(err instanceof Error ? err.message : "Invalid discount code.");
@@ -163,6 +165,17 @@ export default function BillingPage() {
     try {
       const idemKey = `chk_${plan.slug}_${crypto.randomUUID()}`;
       const planDiscount = computePlanDiscountCents(plan, appliedPromo);
+      const finalCents = Math.max(0, plan.price_cents - planDiscount);
+      trackBeginCheckout({
+        slug: plan.slug,
+        name: plan.name,
+        priceCents: plan.price_cents,
+        finalCents,
+        currency: plan.currency,
+        credits: plan.monthly_credits,
+        billingInterval: plan.billing_interval,
+        promoCode: appliedPromo && planDiscount > 0 ? appliedPromo.code : null,
+      });
       const utmAttribution = getStoredUtmAttribution();
       const res = await apiFetch<{
         data: { checkout_url: string | null; mode: string };

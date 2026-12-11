@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { trackContactLead } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth-context";
 
 export type ContactCategory =
@@ -139,6 +140,7 @@ export function ContactFormClient() {
         message: res.message,
         replyEmail: cleanEmail,
       });
+      trackContactLead(category, res.reference_id);
       setSubject("");
       setMessage("");
     } catch (err) {

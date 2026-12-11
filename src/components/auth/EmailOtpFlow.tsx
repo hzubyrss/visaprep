@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
+import { trackAuthCompleted, trackOtpRequested } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth-context";
 import { clearPendingReferral, loadPendingReferral } from "@/lib/referral";
 import { SITE_DOMAIN } from "@/lib/site";
@@ -148,6 +149,7 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
 
     try {
       const res = await requestEmailOtp(cleaned, FIXED_SCOPE, honeypot);
+      trackOtpRequested(mode);
       setEmail(cleaned);
       applyTimers(cleaned, res);
       setStep("verify");
@@ -208,6 +210,7 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
 
       clearPendingReferral("visaprep");
       savePending(null);
+      trackAuthCompleted(mode, Boolean(referralCode.trim()));
       didNavigate.current = true;
       router.replace(redirectTarget);
     } catch (err) {
