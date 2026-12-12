@@ -56,10 +56,11 @@ export const metadata: Metadata = {
       "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
     images: [
       {
-        url: "https://visaprepai.com/og-image-v2.webp",
+        url: "https://visaprepai.com/og-image.jpg",
+        secureUrl: "https://visaprepai.com/og-image.jpg",
         width: 1200,
         height: 630,
-        type: "image/webp",
+        type: "image/jpeg",
         alt: "VisaPrepAI — Practice Your Visa Interview with AI for Visa, Student, Work & Tourist Visas",
       },
     ],
@@ -69,7 +70,7 @@ export const metadata: Metadata = {
     title: "VisaPrepAI — AI Visa Interview Preparation",
     description:
       "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
-    images: ["https://visaprepai.com/og-image-v2.webp"],
+    images: ["https://visaprepai.com/og-image.jpg"],
   },
 };
 

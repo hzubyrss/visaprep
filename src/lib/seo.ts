@@ -14,7 +14,7 @@ export interface PageMetadataInput {
   ogTitle?: string;
   /** Optional override for Open Graph / Twitter description. */
   ogDescription?: string;
-  /** Relative or absolute social preview image URL (defaults to `/og-image-v2.webp`). */
+  /** Relative or absolute social preview image URL (defaults to `/og-image.jpg`). */
   image?: string;
   imageWidth?: number;
   imageHeight?: number;
@@ -32,7 +32,7 @@ export function buildPageMetadata({
   absoluteTitle = false,
   ogTitle,
   ogDescription,
-  image = "/og-image-v2.webp",
+  image = "/og-image.jpg",
   imageWidth = 1200,
   imageHeight = 630,
   imageAlt,
@@ -47,7 +47,19 @@ export function buildPageMetadata({
     absoluteTitle || title.includes("VisaPrep") ? title : `${title} | VisaPrepAI`;
   const resolvedOgTitle = ogTitle ?? fullTitle;
   const resolvedOgDesc = ogDescription ?? description;
-  const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`;
+  // Prefer WhatsApp-compatible .jpg sibling for /images/blog/*.webp & root OG .webp files
+  const normalizedOgImage = image
+    .replace(/^\/og-image-v2\.webp$/, "/og-image.jpg")
+    .replace(/^\/visaprepai-og-image\.webp$/, "/og-image.jpg")
+    .replace(/^(\/images\/blog\/[^?#]+)\.webp$/, "$1.jpg");
+  const imageUrl = normalizedOgImage.startsWith("http")
+    ? normalizedOgImage
+    : `${SITE_URL}${normalizedOgImage}`;
+  const imageMime = imageUrl.endsWith(".png")
+    ? "image/png"
+    : imageUrl.endsWith(".webp")
+      ? "image/webp"
+      : "image/jpeg";
   const resolvedAlt =
     imageAlt ?? "VisaPrepAI — AI Visa Interview Preparation & Feedback";
 
@@ -84,8 +96,10 @@ export function buildPageMetadata({
       images: [
         {
           url: imageUrl,
+          secureUrl: imageUrl,
           width: imageWidth,
           height: imageHeight,
+          type: imageMime,
           alt: resolvedAlt,
         },
       ],

@@ -59,6 +59,31 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
+  openGraph: {
+    type: "website",
+    siteName: "VisaPrepAI",
+    url: `${SITE_URL}/`,
+    title: "VisaPrepAI — AI Visa Interview Preparation",
+    description:
+      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+    images: [
+      {
+        url: `${SITE_URL}/og-image.jpg`,
+        secureUrl: `${SITE_URL}/og-image.jpg`,
+        width: 1200,
+        height: 630,
+        type: "image/jpeg",
+        alt: "VisaPrepAI — Practice Your Visa Interview with AI for Visa, Student, Work & Tourist Visas",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "VisaPrepAI — AI Visa Interview Preparation",
+    description:
+      "Practice visa interviews with AI-powered mock interviews, realistic questions, and personalized feedback.",
+    images: [`${SITE_URL}/og-image.jpg`],
+  },
 };
 
 export default function RootLayout({
