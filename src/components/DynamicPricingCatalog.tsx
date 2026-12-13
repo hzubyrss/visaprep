@@ -219,15 +219,19 @@ export function DynamicPricingCatalog({
             No active VisaPrep subscriptions are currently published.
           </div>
         ) : (
-          <div className="mt-5 grid items-stretch gap-5 sm:grid-cols-3 lg:gap-6">
+          <div
+            className={`mt-5 grid items-stretch gap-4 lg:gap-5 ${
+              compactHeader ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-3"
+            }`}
+          >
             {subscriptions.map((plan) => {
               const isHighlighted = hasProSlug ? plan.slug === "starter-monthly" : plan.is_featured;
               return (
                 <div
                   key={plan.slug}
-                  className={`relative flex h-full flex-col rounded-[22px] border p-5 transition sm:p-7 ${
+                  className={`relative flex h-full min-w-0 flex-col rounded-[22px] border p-5 transition xl:p-6 ${
                     isHighlighted
-                      ? "mt-2 border-[#2563EB] bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF] pt-8 shadow-[0_24px_56px_-14px_rgba(37,99,235,0.34)] ring-2 ring-[#2563EB] sm:mt-0 lg:-translate-y-1.5"
+                      ? "mt-2 border-[#2563EB] bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF] pt-8 shadow-[0_24px_56px_-14px_rgba(37,99,235,0.34)] ring-2 ring-[#2563EB] md:mt-0 xl:-translate-y-1.5"
                       : "border-[#BFDBFE]/80 bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.1)] hover:border-[#2563EB]/60 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.18)]"
                   }`}
                 >
@@ -240,10 +244,10 @@ export function DynamicPricingCatalog({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <h3 className="text-lg font-extrabold text-[#0F172A]">{plan.name}</h3>
                     {isHighlighted && (
-                      <span className="rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1D4ED8]">
+                      <span className="shrink-0 rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1D4ED8]">
                         Best Value
                       </span>
                     )}
@@ -254,8 +258,8 @@ export function DynamicPricingCatalog({
                     </p>
                   )}
 
-                  <div className="mt-4 flex flex-nowrap items-baseline gap-1.5">
-                    <span className="whitespace-nowrap text-3xl font-extrabold tracking-tight text-[#0F172A] xl:text-[36px]">
+                  <div className="mt-4 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                    <span className="max-w-full break-words text-[clamp(1.4rem,2vw,1.95rem)] leading-tight font-extrabold tracking-tight text-[#0F172A]">
                       {plan.price_cents <= 0
                         ? formatDisplayPrice(0)
                         : formatDisplayPrice(plan.price_cents)}
@@ -272,7 +276,7 @@ export function DynamicPricingCatalog({
                     </div>
                   )}
 
-                  <div className="mt-2.5 inline-flex w-fit items-center rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                  <div className="mt-2.5 inline-flex max-w-full flex-wrap items-center rounded-2xl bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
                     {plan.price_cents <= 0 || plan.monthly_credits <= 0
                       ? "Free account • Paid interview plans"
                       : `${plan.monthly_credits} credits • ${plan.max_session_minutes} min/session`}
@@ -327,16 +331,16 @@ export function DynamicPricingCatalog({
             Top up credits anytime with zero recurring commitment, or equip a consultancy or
             university advising team.
           </p>
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
+          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {packs.map((p) => (
               <div
                 key={p.slug}
-                className="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] bg-white p-6 shadow-2xs"
+                className="flex min-w-0 flex-col justify-between rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-2xs sm:p-6"
               >
                 <div>
-                  <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h4 className="font-bold text-[#0F172A]">{p.name}</h4>
-                    <span className="text-lg font-extrabold text-[#2563EB]">
+                    <span className="break-words text-lg font-extrabold text-[#2563EB]">
                       {formatDisplayPrice(p.price_cents)}
                       {p.billing_interval === "monthly" ? "/mo" : ""}
                     </span>

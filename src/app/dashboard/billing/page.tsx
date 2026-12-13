@@ -411,7 +411,7 @@ export default function BillingPage() {
                 return (
                   <div
                     key={plan.slug}
-                    className={`flex flex-col justify-between rounded-2xl border bg-white p-5 sm:p-6 ${
+                    className={`flex min-w-0 flex-col justify-between rounded-2xl border bg-white p-5 sm:p-6 ${
                       plan.is_featured
                         ? "border-[#2563EB] shadow-[0_12px_28px_-14px_rgba(37,99,235,0.28)] ring-1 ring-[#2563EB]"
                         : isOneTime && plan.price_cents <= 2000
@@ -432,8 +432,8 @@ export default function BillingPage() {
                           {plan.billing_interval.replace("_", " ")}
                         </span>
                       </div>
-                      <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
-                        <span className="text-3xl font-extrabold text-[#0F172A]">
+                      <div className="mt-2.5 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                        <span className="max-w-full break-words text-[clamp(1.45rem,2.1vw,1.875rem)] leading-tight font-extrabold text-[#0F172A]">
                           {finalCents === 0 ? "Free" : formatDisplayPrice(finalCents)}
                         </span>
                         {hasDiscount && (
