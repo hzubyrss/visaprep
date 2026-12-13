@@ -20,6 +20,7 @@ const STATIC_ROUTES: StaticSitemapRoute[] = [
   { path: "/visa-interview/australia", updatedAt: "2026-12-11", changeFrequency: "monthly", priority: 0.9 },
   { path: "/visa-interview/schengen", updatedAt: "2026-12-11", changeFrequency: "monthly", priority: 0.9 },
   { path: "/pricing", updatedAt: "2026-12-11", changeFrequency: "weekly", priority: 0.85 },
+  { path: "/partners", updatedAt: "2026-12-13", changeFrequency: "weekly", priority: 0.85 },
   { path: "/how-it-works", updatedAt: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
   { path: "/demo", updatedAt: "2026-12-11", changeFrequency: "monthly", priority: 0.8 },
   { path: "/blog", updatedAt: "2026-12-11", changeFrequency: "weekly", priority: 0.85 },

@@ -101,6 +101,7 @@ export function SiteFooter() {
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-slate-300">
               <li><Link href="/pricing" className="hover:text-white">Pricing &amp; Plans</Link></li>
+              <li><Link href="/partners" className="font-semibold text-emerald-300 hover:text-white">Partner &amp; Affiliate Program (10%)</Link></li>
               <li><Link href="/faqs" className="hover:text-white">Frequently Asked Questions</Link></li>
               <li><Link href="/contact" className="hover:text-white">Contact Support</Link></li>
               <li><Link href="/legal/privacy" className="hover:text-white">Privacy Policy</Link></li>
