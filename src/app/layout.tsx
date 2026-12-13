@@ -5,6 +5,7 @@ import { AuthProvider } from "@/lib/auth-context";
 import { CurrencyProvider } from "@/lib/currency-context";
 import { GTM_CONTAINER_ID } from "@/lib/analytics";
 import { GoogleTagManager } from "@/components/GoogleTagManager";
+import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { UtmCaptureTracker } from "@/components/UtmCaptureTracker";
 import { SITE_URL } from "@/lib/site";
 
@@ -109,6 +110,7 @@ export default function RootLayout({
           </noscript>
         )}
         <GoogleTagManager />
+        <MicrosoftClarity />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_SCHEMA) }}
