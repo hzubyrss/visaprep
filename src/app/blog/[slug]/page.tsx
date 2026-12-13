@@ -15,6 +15,53 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { BLOG_POSTS, formatBlogDate, getBlogPost } from "@/lib/blog-posts";
 import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import React from "react";
+
+function renderRichText(text: string): React.ReactNode {
+  const regex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const label = match[1];
+    const href = match[2].trim();
+    const isExternal = href.startsWith("http://") || href.startsWith("https://");
+    if (isExternal) {
+      parts.push(
+        <a
+          key={`${href}-${match.index}`}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-[#1D4ED8] underline decoration-[#93C5FD] underline-offset-2 hover:text-[#1E3A8A]"
+        >
+          {label}
+        </a>
+      );
+    } else {
+      parts.push(
+        <Link
+          key={`${href}-${match.index}`}
+          href={href}
+          className="font-semibold text-[#1D4ED8] underline decoration-[#93C5FD] underline-offset-2 hover:text-[#1E3A8A]"
+        >
+          {label}
+        </Link>
+      );
+    }
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : text;
+}
 
 export function generateStaticParams() {
   return BLOG_POSTS.map((post) => ({ slug: post.slug }));
@@ -208,10 +255,10 @@ export default async function BlogArticlePage({
             Key Preparation Takeaways
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-700">
-            {post.keyTakeaways.map((point) => (
-              <li key={point} className="flex items-start gap-2.5">
+            {post.keyTakeaways.map((point, idx) => (
+              <li key={idx} className="flex items-start gap-2.5">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
-                <span>{point}</span>
+                <span>{renderRichText(point)}</span>
               </li>
             ))}
           </ul>
@@ -222,17 +269,17 @@ export default async function BlogArticlePage({
             <section key={section.heading}>
               <h2 className="text-2xl font-bold text-[#0F172A]">{section.heading}</h2>
               <div className="mt-3 space-y-4 text-base leading-7 text-slate-700">
-                {section.paragraphs.map((p) => (
-                  <p key={p}>{p}</p>
+                {section.paragraphs.map((p, pIdx) => (
+                  <p key={pIdx}>{renderRichText(p)}</p>
                 ))}
               </div>
 
               {section.bullets && (
                 <ul className="mt-4 space-y-2 rounded-2xl border border-[#E2E8F0] bg-white p-5 text-sm leading-6 text-slate-700">
-                  {section.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2.5">
+                  {section.bullets.map((b, bIdx) => (
+                    <li key={bIdx} className="flex items-start gap-2.5">
                       <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#2563EB]" />
-                      <span>{b}</span>
+                      <span>{renderRichText(b)}</span>
                     </li>
                   ))}
                 </ul>
@@ -306,9 +353,47 @@ export default async function BlogArticlePage({
             {post.faqs.map((f) => (
               <div key={f.q} className="rounded-2xl border border-[#E2E8F0] p-5">
                 <h3 className="font-semibold text-[#0F172A]">{f.q}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">{f.a}</p>
+                <p className="mt-1.5 text-sm leading-6 text-slate-600">{renderRichText(f.a)}</p>
               </div>
             ))}
+          </section>
+        )}
+
+        {(post.officialSource || (post.externalSources && post.externalSources.length > 0)) && (
+          <section className="mt-10 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
+            <h2 className="text-base font-bold text-[#0F172A]">
+              Official Sources &amp; External References
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-slate-700">
+              {post.officialSource && (
+                <li className="flex items-start gap-2">
+                  <BookOpenCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" />
+                  <a
+                    href={post.officialSource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    <span>{post.officialSource.label}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  </a>
+                </li>
+              )}
+              {(post.externalSources ?? []).map((src) => (
+                <li key={src.url} className="flex items-start gap-2">
+                  <BookOpenCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4ED8]" />
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    <span>{src.label}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 
