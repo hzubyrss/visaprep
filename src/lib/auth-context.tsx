@@ -66,6 +66,7 @@ export interface VerifyEmailOtpPayload {
   age_confirmed_18_plus?: boolean;
   referral_code?: string;
   referral_source?: string;
+  partner_lead_token?: string;
 }
 
 export interface VerifyEmailOtpResult {
@@ -184,6 +185,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           ...(payload.name?.trim() ? { name: payload.name.trim() } : {}),
           ...(payload.referral_code?.trim() ? { referral_code: payload.referral_code.trim().toUpperCase() } : {}),
           ...(payload.referral_source ? { referral_source: payload.referral_source } : {}),
+          ...(payload.partner_lead_token?.trim() ? { partner_lead_token: payload.partner_lead_token.trim() } : {}),
           accept_terms: payload.accept_terms ?? true,
           age_confirmed_18_plus: payload.age_confirmed_18_plus ?? true,
         }),

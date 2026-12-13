@@ -81,6 +81,7 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
   const [step, setStep] = useState<"email" | "verify">("email");
   const [email, setEmail] = useState("");
   const [referralCode, setReferralCode] = useState("");
+  const [partnerLeadToken, setPartnerLeadToken] = useState("");
   const [honeypot, setHoneypot] = useState("");
 
   const [resendUntilMs, setResendUntilMs] = useState(0);
@@ -99,7 +100,19 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
     const params = new URLSearchParams(window.location.search);
     const nxt = params.get("next");
     const refP = (params.get("ref") || "").trim().toUpperCase();
+    const plead = (params.get("plead") || "").trim();
     if (nxt) setNextParam(nxt);
+    if (plead) {
+      setPartnerLeadToken(plead);
+      try {
+        window.sessionStorage.setItem("vp_partner_lead_token", plead);
+      } catch {}
+    } else {
+      try {
+        const storedLead = window.sessionStorage.getItem("vp_partner_lead_token") || "";
+        if (storedLead) setPartnerLeadToken(storedLead);
+      } catch {}
+    }
 
     if (refP) {
       setReferralCode(refP);
@@ -223,7 +236,12 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
         age_confirmed_18_plus: true,
         referral_code: referralCode.trim() || undefined,
         referral_source: referralSource,
+        partner_lead_token: partnerLeadToken.trim() || undefined,
       });
+
+      try {
+        window.sessionStorage.removeItem("vp_partner_lead_token");
+      } catch {}
 
       clearPendingReferral("visaprep");
       savePending(null);
