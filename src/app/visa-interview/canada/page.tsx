@@ -3,7 +3,7 @@ import { VisaTrackLanding } from "@/components/VisaTrackLanding";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Canada Visa Interview Practice (Study & TRV)",
+  title: "Canada Study & Visitor Visa Interview Prep",
   description:
     "Prepare for Canadian Study Permit verification calls, Visitor Visa (TRV) checks, and CBSA Port-of-Entry arrival questions with AI feedback.",
   path: "/visa-interview/canada",

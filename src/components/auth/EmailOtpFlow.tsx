@@ -215,7 +215,7 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
       const referralSource =
         hasUrlRef || loadPendingReferral("visaprep") ? "web_link" : "manual_code";
 
-      await verifyEmailOtp({
+      const authResult = await verifyEmailOtp({
         email: email.trim().toLowerCase(),
         code,
         appScope: FIXED_SCOPE,
@@ -227,7 +227,10 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
 
       clearPendingReferral("visaprep");
       savePending(null);
-      trackAuthCompleted(mode, Boolean(referralCode.trim()));
+      const isNewSignup =
+        Boolean(authResult?.is_new_user || authResult?.is_new_membership) ||
+        mode === "register";
+      trackAuthCompleted(isNewSignup, Boolean(referralCode.trim()));
       didNavigate.current = true;
       router.replace(redirectTarget);
     } catch (err) {

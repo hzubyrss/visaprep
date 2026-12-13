@@ -3,7 +3,7 @@ import { VisaTrackLanding } from "@/components/VisaTrackLanding";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Australia Visa Interview Practice (500 & 600)",
+  title: "Australia Visa Interview Prep (500 & 600)",
   description:
     "Practice Australia Subclass 500 Genuine Student (GS) and Subclass 600 Visitor visa verification interviews with AI voice coaching and feedback.",
   path: "/visa-interview/australia",

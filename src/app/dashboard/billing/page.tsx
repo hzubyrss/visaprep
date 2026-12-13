@@ -7,7 +7,7 @@ import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
-import { trackBeginCheckout, trackPromoApplied } from "@/lib/analytics";
+import { trackBeginCheckout, trackPromoApplied, trackPurchase } from "@/lib/analytics";
 import { getStoredUtmAttribution } from "@/lib/utm";
 import type { CatalogPlan } from "@/components/DynamicPricingCatalog";
 
@@ -148,6 +148,42 @@ export default function BillingPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
+    const checkoutState = params.get("checkout");
+    const txKey = (params.get("tx") || "").trim();
+    if (checkoutState === "canceled") {
+      setNotice("Checkout was canceled. No charge was made — you can apply CONFIDENT15 (15% off) or try the $5 1-Interview Pack below.");
+    } else if (checkoutState === "success" && txKey) {
+      apiFetch<{
+        data?: {
+          id?: number;
+          public_id?: string;
+          status?: string;
+          amount_cents?: number;
+          currency?: string;
+          discount_code?: string | null;
+          plan?: { slug?: string; name?: string } | null;
+        };
+      }>(`/billing/checkout/${encodeURIComponent(txKey)}`)
+        .then(async (res) => {
+          const tx = res.data;
+          if (tx && ["paid", "succeeded", "completed"].includes(String(tx.status))) {
+            trackPurchase({
+              transactionId: tx.public_id || txKey,
+              slug: tx.plan?.slug || "visa_pack",
+              name: tx.plan?.name || "VisaPrepAI Practice Pack",
+              amountCents: typeof tx.amount_cents === "number" ? tx.amount_cents : 0,
+              currency: tx.currency || "USD",
+              promoCode: tx.discount_code || null,
+            });
+            setNotice("Payment verified! Your VisaPrepAI interview credits are active now.");
+          } else {
+            setNotice("Checkout received — refreshing your credit balance...");
+          }
+          await Promise.all([loadData(), refreshUser()]);
+        })
+        .catch(() => {});
+    }
+
     const urlPromo = (
       params.get("promo") ||
       params.get("discount") ||
@@ -161,7 +197,7 @@ export default function BillingPage() {
       setShowPromoBox(true);
       void validatePromoCode(urlPromo);
     }
-  }, [validatePromoCode]);
+  }, [validatePromoCode, loadData, refreshUser]);
 
   const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,6 +232,8 @@ export default function BillingPage() {
         body: JSON.stringify({
           plan_slug: plan.slug,
           idempotency_key: idemKey,
+          success_path: `/dashboard/billing?checkout=success&tx=${encodeURIComponent(idemKey)}`,
+          cancel_path: "/dashboard/billing?checkout=canceled",
           ...(appliedPromo && planDiscount > 0 ? { discount_code: appliedPromo.code } : {}),
           ...(utmAttribution ? { attribution: utmAttribution } : {}),
         }),
@@ -331,10 +369,40 @@ export default function BillingPage() {
       {loading ? (
         <WorkspaceLoader label="Loading plans &amp; credit packs..." />
       ) : (
-        <section className="mt-5">
+        <section className="mt-4">
+          {/* 1-Click Welcome Discount & South Asia Debit Card Reassurance Strip */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF]/80 px-4 py-3 text-xs text-[#1E3A8A]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 font-extrabold text-[#1D4ED8]">
+                <Sparkles className="h-3.5 w-3.5" />
+                One-Time Packs Available (From $5 &bull; No Monthly Auto-Renewal)
+              </span>
+              <span className="text-slate-600">
+                Works with SadaPay, NayaPay, Meezan, HBL, HDFC, ICICI &amp; SBI Visa/Mastercard debit cards (enable Online/International E-Commerce in bank app).
+              </span>
+            </div>
+            {!appliedPromo && (
+              <button
+                type="button"
+                disabled={promoBusy}
+                onClick={() => void validatePromoCode("CONFIDENT15")}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-2xs transition hover:bg-[#1E40AF] disabled:opacity-60"
+              >
+                <Tag className="h-3 w-3" />
+                Apply 15% Welcome Offer (CONFIDENT15)
+              </button>
+            )}
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {visaPlans
+            {[...visaPlans]
               .filter((p) => p.price_cents > 0)
+              .sort((a, b) => {
+                const aOne = a.billing_interval === "one_time" ? 0 : 1;
+                const bOne = b.billing_interval === "one_time" ? 0 : 1;
+                if (aOne !== bOne) return aOne - bOne;
+                return a.price_cents - b.price_cents;
+              })
               .map((plan) => {
                 const discountCents = computePlanDiscountCents(plan, appliedPromo);
                 const finalCents = Math.max(0, plan.price_cents - discountCents);

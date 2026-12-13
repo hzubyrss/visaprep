@@ -7,6 +7,25 @@ declare global {
   interface Window {
     dataLayer?: Record<string, unknown>[];
     gtag?: (...args: unknown[]) => void;
+    google_tag_manager?: Record<string, unknown>;
+  }
+}
+
+function dispatchToGtagWhenReady(
+  event: string,
+  payload: Record<string, unknown>,
+  attempt = 0,
+): void {
+  if (typeof window === "undefined") return;
+  const gtmReady = Boolean(window.google_tag_manager);
+  if (typeof window.gtag === "function" && (gtmReady || attempt >= 8)) {
+    window.gtag("event", event, payload);
+    return;
+  }
+  if (attempt < 8) {
+    window.setTimeout(() => dispatchToGtagWhenReady(event, payload, attempt + 1), 250);
+  } else if (typeof window.gtag === "function") {
+    window.gtag("event", event, payload);
   }
 }
 
@@ -18,8 +37,7 @@ export function pushDataLayerEvent(
   try {
     window.dataLayer = window.dataLayer || [];
     const utm = getStoredUtmAttribution();
-    window.dataLayer.push({
-      event,
+    const enrichedParams: Record<string, unknown> = {
       ...(utm
         ? {
             utm_source: utm.utm_source,
@@ -29,7 +47,19 @@ export function pushDataLayerEvent(
           }
         : {}),
       ...params,
+    };
+
+    // 1. Push standard GTM dataLayer object for GTM custom event triggers
+    window.dataLayer.push({
+      event,
+      ...enrichedParams,
     });
+
+    // 2. Also emit directly to gtag() once GTM initializes G-D8FBD7YEMP so GA4 receives
+    // every conversion event even when GTM has zero manual Custom Event triggers configured
+    if (event !== "virtual_page_view") {
+      dispatchToGtagWhenReady(event, enrichedParams);
+    }
   } catch {
     // Ignore analytics errors in restricted browser environments
   }
@@ -43,10 +73,10 @@ export function trackOtpRequested(mode: "login" | "register"): void {
 }
 
 export function trackAuthCompleted(
-  mode: "login" | "register",
+  isNewSignup: boolean,
   hasReferral: boolean,
 ): void {
-  pushDataLayerEvent(mode === "register" ? "sign_up" : "login", {
+  pushDataLayerEvent(isNewSignup ? "sign_up" : "login", {
     method: "email_otp",
     has_referral_code: hasReferral,
   });
@@ -83,6 +113,43 @@ export function trackBeginCheckout(args: {
     coupon: args.promoCode || undefined,
     billing_interval: args.billingInterval,
     credits_included: args.credits,
+    items: [
+      {
+        item_id: args.slug,
+        item_name: args.name,
+        price: value,
+        quantity: 1,
+      },
+    ],
+  });
+}
+
+export function trackPurchase(args: {
+  transactionId: string;
+  slug: string;
+  name: string;
+  amountCents: number;
+  currency?: string;
+  promoCode?: string | null;
+}): void {
+  if (typeof window === "undefined" || !args.transactionId) return;
+  const dedupeKey = `vp_purchase_tracked_${args.transactionId}`;
+  try {
+    if (window.localStorage.getItem(dedupeKey) === "1") {
+      return;
+    }
+    window.localStorage.setItem(dedupeKey, "1");
+  } catch {
+    // continue even if storage is blocked
+  }
+
+  const currency = (args.currency || "USD").toUpperCase();
+  const value = Number((args.amountCents / 100).toFixed(2));
+  pushDataLayerEvent("purchase", {
+    transaction_id: args.transactionId,
+    currency,
+    value,
+    coupon: args.promoCode || undefined,
     items: [
       {
         item_id: args.slug,
