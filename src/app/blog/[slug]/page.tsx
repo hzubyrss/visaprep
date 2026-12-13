@@ -274,6 +274,23 @@ export default async function BlogArticlePage({
                 ))}
               </div>
 
+              {section.infographic && (
+                <figure className="mt-5 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+                  <img
+                    src={section.infographic.src}
+                    alt={section.infographic.alt}
+                    width={section.infographic.width ?? 1200}
+                    height={section.infographic.height ?? 1500}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-auto w-full"
+                  />
+                  <figcaption className="border-t border-[#E2E8F0] px-4 py-2.5 text-xs text-slate-600">
+                    {section.infographic.caption}
+                  </figcaption>
+                </figure>
+              )}
+
               {section.bullets && (
                 <ul className="mt-4 space-y-2 rounded-2xl border border-[#E2E8F0] bg-white p-5 text-sm leading-6 text-slate-700">
                   {section.bullets.map((b, bIdx) => (

@@ -7,6 +7,13 @@ export interface BlogSection {
     strong: string;
     whyItWorks: string;
   };
+  infographic?: {
+    src: string;
+    alt: string;
+    caption: string;
+    width?: number;
+    height?: number;
+  };
 }
 
 export interface BlogFaq {
