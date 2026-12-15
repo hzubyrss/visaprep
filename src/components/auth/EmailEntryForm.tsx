@@ -5,7 +5,7 @@ import { FormEvent, useState } from "react";
 import { ArrowRight, Check, Mail, Sparkles } from "lucide-react";
 
 interface EmailEntryFormProps {
-  mode: "login" | "register";
+  mode?: "login" | "register";
   email: string;
   onEmailChange: (value: string) => void;
   honeypot: string;
@@ -18,7 +18,6 @@ interface EmailEntryFormProps {
 }
 
 export function EmailEntryForm({
-  mode,
   email,
   onEmailChange,
   honeypot,
@@ -29,7 +28,6 @@ export function EmailEntryForm({
   error,
   onSubmit,
 }: EmailEntryFormProps) {
-  const isRegister = mode === "register";
   const [showReferralInput, setShowReferralInput] = useState(false);
 
   const handleSubmit = (e: FormEvent) => {
@@ -41,12 +39,10 @@ export function EmailEntryForm({
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div>
         <h1 className="text-[24px] font-extrabold tracking-tight text-[#0F172A] sm:text-[25px]">
-          {isRegister ? "Create your account" : "Welcome back"}
+          Welcome to VisaPrep
         </h1>
         <p className="mt-1.5 text-[14px] leading-relaxed text-[#64748B]">
-          {isRegister
-            ? "Start practicing visa interviews with an instant 6-digit email code."
-            : "Enter your email and we’ll send a 6-digit sign-in code."}
+          Enter your email and we’ll send a 6-digit code to sign in or create your account.
         </p>
       </div>
 
@@ -96,9 +92,9 @@ export function EmailEntryForm({
         </div>
       </div>
 
-      {isRegister && onReferralCodeChange && (
+      {referralCode && onReferralCodeChange && (
         <div>
-          {referralCode && !showReferralInput ? (
+          {!showReferralInput ? (
             <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-800">
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -112,7 +108,7 @@ export function EmailEntryForm({
                 Edit
               </button>
             </div>
-          ) : showReferralInput ? (
+          ) : (
             <div>
               <div className="flex items-center justify-between">
                 <label htmlFor="otp-referral" className="text-xs font-semibold text-[#475569]">
@@ -123,7 +119,7 @@ export function EmailEntryForm({
                   onClick={() => setShowReferralInput(false)}
                   className="text-xs font-medium text-slate-400 hover:text-slate-600"
                 >
-                  Hide
+                  Done
                 </button>
               </div>
               <input
@@ -138,14 +134,6 @@ export function EmailEntryForm({
                 className="mt-1.5 h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 text-base font-mono uppercase tracking-wider text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#2563EB]/15 sm:text-xs"
               />
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowReferralInput(true)}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] transition hover:text-[#2563EB]"
-            >
-              Have a referral code?
-            </button>
           )}
         </div>
       )}
@@ -162,13 +150,13 @@ export function EmailEntryForm({
           </>
         ) : (
           <>
-            {isRegister ? "Create Free Account" : "Continue with Email"}
+            Continue with Email
             <ArrowRight className="h-4 w-4" />
           </>
         )}
       </button>
 
-      {/* Compact Value Strip (Fills Mobile Hierarchy Without Bloat) */}
+      {/* Compact Value Strip */}
       <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] px-3.5 py-2.5 text-center text-xs text-[#475569]">
         <span className="inline-flex items-center justify-center gap-1.5 font-medium">
           <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />

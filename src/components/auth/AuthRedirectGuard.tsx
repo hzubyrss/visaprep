@@ -18,20 +18,25 @@ export function resolveSafeNextPath(rawNext: string | null | undefined, fallback
 
 interface AuthRedirectGuardProps {
   redirectTo: string;
+  suspendRedirect?: boolean;
   children: React.ReactNode;
 }
 
-export function AuthRedirectGuard({ redirectTo, children }: AuthRedirectGuardProps) {
+export function AuthRedirectGuard({
+  redirectTo,
+  suspendRedirect = false,
+  children,
+}: AuthRedirectGuardProps) {
   const { user, loading } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user) {
+    if (!loading && user && !suspendRedirect) {
       router.replace(resolveSafeNextPath(redirectTo, "/dashboard"));
     }
-  }, [loading, user, redirectTo, router]);
+  }, [loading, user, suspendRedirect, redirectTo, router]);
 
-  if (!loading && user) {
+  if (!loading && user && !suspendRedirect) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
         <div className="text-sm text-slate-500">Redirecting to your workspace...</div>

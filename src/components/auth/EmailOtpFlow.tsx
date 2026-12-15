@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { ApiError } from "@/lib/api";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Gift, ShieldCheck, User } from "lucide-react";
+import { apiFetch, ApiError } from "@/lib/api";
 import { trackAuthCompleted, trackOtpRequested } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth-context";
 import { clearPendingReferral, loadPendingReferral } from "@/lib/referral";
@@ -14,10 +14,9 @@ import { EmailEntryForm } from "./EmailEntryForm";
 import { OtpVerificationForm } from "./OtpVerificationForm";
 
 const FIXED_SCOPE = "visa_interview" as const;
-const STORAGE_KEY = "vp_pending_otp_v2";
+const STORAGE_KEY = "vp_pending_otp_v3";
 
 interface PendingOtpSession {
-  mode: "login" | "register";
   email: string;
   resendUntilMs: number;
   expiresUntilMs: number;
@@ -37,13 +36,13 @@ function savePending(state: PendingOtpSession | null) {
   }
 }
 
-function loadPending(mode: "login" | "register"): PendingOtpSession | null {
+function loadPending(): PendingOtpSession | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as PendingOtpSession;
-    if (!parsed || parsed.mode !== mode || !parsed.expiresUntilMs || Date.now() > parsed.expiresUntilMs) {
+    if (!parsed || !parsed.email || !parsed.expiresUntilMs || Date.now() > parsed.expiresUntilMs) {
       return null;
     }
     return parsed;
@@ -68,19 +67,21 @@ function formatOtpError(err: unknown, fallback: string): string {
 }
 
 interface EmailOtpFlowProps {
-  mode: "login" | "register";
+  mode?: "login" | "register";
 }
 
-export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
+export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
   const router = useRouter();
-  const { requestEmailOtp, resendEmailOtp, verifyEmailOtp } = useAuth();
+  const { requestEmailOtp, resendEmailOtp, verifyEmailOtp, refreshUser } = useAuth();
 
   const [nextParam, setNextParam] = useState<string | null>(null);
   const [hasUrlRef, setHasUrlRef] = useState(false);
 
-  const [step, setStep] = useState<"email" | "verify">("email");
+  const [step, setStep] = useState<"email" | "verify" | "name">("email");
   const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
   const [referralCode, setReferralCode] = useState("");
+  const [showManualReferral, setShowManualReferral] = useState(false);
   const [partnerLeadToken, setPartnerLeadToken] = useState("");
   const [honeypot, setHoneypot] = useState("");
 
@@ -137,7 +138,7 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
       }
     }
 
-    const pending = loadPending(mode);
+    const pending = loadPending();
     if (pending?.email) {
       setEmail(pending.email);
       setResendUntilMs(pending.resendUntilMs);
@@ -145,7 +146,7 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
       setDebugCode(pending.debugCode ?? null);
       setStep("verify");
     }
-  }, [mode]);
+  }, []);
 
   useEffect(() => {
     if (step !== "verify") return;
@@ -172,7 +173,6 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
     setNowMs(now);
     setDebugCode(meta.debug_code ?? null);
     savePending({
-      mode,
       email: cleanEmail,
       resendUntilMs: nextResend,
       expiresUntilMs: nextExpire,
@@ -264,13 +264,21 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
 
       clearPendingReferral("visaprep");
       savePending(null);
-      const isNewSignup =
-        Boolean(authResult?.is_new_user || authResult?.is_new_membership) ||
-        mode === "register";
+
+      const isNewSignup = Boolean(authResult?.is_new_user || authResult?.is_new_membership);
       trackAuthCompleted(isNewSignup, Boolean(referralCode.trim()), {
         experiment: activeCro || undefined,
         visaType: activeVisa || undefined,
       });
+
+      if (isNewSignup) {
+        setResentNotice(null);
+        setError(null);
+        setFullName("");
+        setStep("name");
+        return;
+      }
+
       didNavigate.current = true;
       router.replace(redirectTarget);
     } catch (err) {
@@ -278,6 +286,49 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
         formatOtpError(
           err,
           "Invalid or expired code. Please check the 6 digits or resend.",
+        ),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCompleteNameStep = async (e: FormEvent) => {
+    e.preventDefault();
+    if (didNavigate.current) return;
+    setError(null);
+
+    const trimmedName = fullName.trim();
+    if (trimmedName.length < 2) {
+      setError("Please enter your name to finish signing in.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const tz =
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+          : "UTC";
+      const manualRef = !hasUrlRef ? referralCode.trim().toUpperCase() : "";
+
+      await apiFetch("/profile", {
+        method: "PUT",
+        body: JSON.stringify({
+          name: trimmedName,
+          ...(manualRef ? { referral_code: manualRef, app_scope: FIXED_SCOPE } : {}),
+          timezone: tz,
+        }),
+      });
+
+      await refreshUser();
+      didNavigate.current = true;
+      router.replace(redirectTarget);
+    } catch (err) {
+      setError(
+        formatOtpError(
+          err,
+          "Could not save your name right now. Please try again.",
         ),
       );
     } finally {
@@ -293,12 +344,11 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
     setStep("email");
   };
 
-  const nextQuery = nextParam ? `?next=${encodeURIComponent(nextParam)}` : "";
-  const loginHref = `/login${nextQuery}`;
-  const registerHref = `/register${nextQuery}`;
-
   return (
-    <AuthRedirectGuard redirectTo={redirectTarget}>
+    <AuthRedirectGuard
+      redirectTo={redirectTarget}
+      suspendRedirect={step === "name" || submitting}
+    >
       <div className="relative flex min-h-[100dvh] flex-col bg-white sm:bg-[#F8FAFC]">
         {/* Subtle Brand Gradient Glow Top Backdrop */}
         <div
@@ -306,51 +356,25 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
           className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-[#EFF6FF] via-[#EFF6FF]/45 to-transparent sm:h-80"
         />
 
-        {/* Pinned Top Navigation Bar (Eliminates Empty Top Void on Mobile & Anchors Desktop) */}
+        {/* Pinned Top Navigation Bar */}
         <header className="relative z-10 mx-auto flex h-16 w-full max-w-5xl items-center justify-between border-b border-slate-100/90 px-5 sm:border-b-0 sm:px-8 sm:pt-2">
           <VisaPrepLogo size="sm" subtitle="AI Visa Practice" />
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#334155] shadow-2xs transition hover:border-slate-300 hover:bg-white hover:text-[#0F172A]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Home
-          </Link>
+          {step !== "name" && (
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#334155] shadow-2xs transition hover:border-slate-300 hover:bg-white hover:text-[#0F172A]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Home
+            </Link>
+          )}
         </header>
 
         {/* Main Content: Native Full-Width Layout on Mobile, Elevated Card on Desktop */}
         <main className="relative z-10 flex flex-1 flex-col justify-start px-5 pt-7 pb-8 sm:items-center sm:justify-center sm:px-4 sm:py-10">
           <div className="w-full sm:max-w-[430px] sm:rounded-3xl sm:border sm:border-[#E2E8F0] sm:bg-white sm:p-9 sm:shadow-[0_18px_50px_rgba(15,23,42,0.06)]">
             {step === "email" && (
-              <div className="mb-6 grid grid-cols-2 rounded-xl bg-[#F1F5F9] p-1 text-[13px] font-semibold">
-                <Link
-                  href={loginHref}
-                  aria-current={mode === "login" ? "page" : undefined}
-                  className={`rounded-lg py-2.5 text-center transition ${
-                    mode === "login"
-                      ? "bg-white text-[#0F172A] shadow-xs"
-                      : "text-[#64748B] hover:text-[#0F172A]"
-                  }`}
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href={registerHref}
-                  aria-current={mode === "register" ? "page" : undefined}
-                  className={`rounded-lg py-2.5 text-center transition ${
-                    mode === "register"
-                      ? "bg-white text-[#0F172A] shadow-xs"
-                      : "text-[#64748B] hover:text-[#0F172A]"
-                  }`}
-                >
-                  Sign Up
-                </Link>
-              </div>
-            )}
-
-            {step === "email" ? (
               <EmailEntryForm
-                mode={mode}
                 email={email}
                 onEmailChange={setEmail}
                 honeypot={honeypot}
@@ -361,7 +385,9 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
                 error={error}
                 onSubmit={handleRequestOtp}
               />
-            ) : (
+            )}
+
+            {step === "verify" && (
               <OtpVerificationForm
                 destinationLabel={email.trim().toLowerCase()}
                 resendSecondsLeft={resendSecondsLeft}
@@ -376,10 +402,120 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
                 onVerify={handleVerifyOtp}
               />
             )}
+
+            {step === "name" && (
+              <form onSubmit={handleCompleteNameStep} className="space-y-5" noValidate>
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Email verified
+                  </span>
+                  <h1 className="mt-3 text-[24px] font-extrabold tracking-tight text-[#0F172A] sm:text-[25px]">
+                    Enter your name
+                  </h1>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-[#64748B]">
+                    Finish setting up your VisaPrep account to start practicing.
+                  </p>
+                </div>
+
+                {error && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+                  >
+                    {error}
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="vp-onboard-name" className="block text-[13px] font-semibold text-[#1E293B]">
+                    Your Name
+                  </label>
+                  <div className="relative mt-2">
+                    <User className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#94A3B8]" />
+                    <input
+                      id="vp-onboard-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      autoFocus
+                      required
+                      maxLength={120}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Your full name"
+                      disabled={submitting}
+                      className="h-12 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC]/60 pl-11 pr-4 text-base font-medium text-[#0F172A] shadow-2xs transition placeholder:font-normal placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#2563EB]/15 disabled:opacity-60 sm:text-sm"
+                    />
+                  </div>
+                </div>
+
+                {!hasUrlRef && (
+                  <div>
+                    {showManualReferral ? (
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <label htmlFor="vp-onboard-referral" className="text-xs font-semibold text-[#475569]">
+                            Referral code <span className="font-normal text-slate-400">(optional)</span>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setShowManualReferral(false)}
+                            className="text-xs font-medium text-slate-400 hover:text-slate-600"
+                          >
+                            Hide
+                          </button>
+                        </div>
+                        <div className="relative mt-1.5">
+                          <Gift className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                          <input
+                            id="vp-onboard-referral"
+                            name="referral_code"
+                            type="text"
+                            maxLength={32}
+                            value={referralCode}
+                            onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                            placeholder="VISAXXXXXX"
+                            disabled={submitting}
+                            className="h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] pl-10 pr-3.5 font-mono text-base uppercase tracking-wider text-[#0F172A] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#2563EB]/15 sm:text-xs"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowManualReferral(true)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#64748B] transition hover:text-[#2563EB]"
+                      >
+                        Have a referral code?
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] px-4 text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(37,99,235,0.24)] transition hover:from-[#1D4ED8] hover:to-[#1E40AF] focus:outline-none focus:ring-3 focus:ring-[#2563EB]/30 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitting ? (
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                      Signing in...
+                    </>
+                  ) : (
+                    <>
+                      Sign In
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
           </div>
         </main>
 
-        {/* Pinned Subtle Bottom Trust & Legal Footer (Anchors Tall Mobile Screens Cleanly) */}
+        {/* Pinned Subtle Bottom Trust & Legal Footer */}
         <footer className="relative z-10 mt-auto border-t border-slate-100 bg-[#F8FAFC]/80 px-5 py-4 sm:border-t-0 sm:bg-transparent sm:pb-6">
           <div className="mx-auto flex max-w-md flex-col items-center justify-between gap-2 text-[11.5px] text-[#64748B] sm:flex-row">
             <span className="inline-flex items-center gap-1.5 font-medium text-[#475569]">

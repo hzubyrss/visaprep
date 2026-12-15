@@ -48,10 +48,16 @@ export function OtpVerificationForm({
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const lastAutoSubmitted = useRef<string>("");
   const onVerifyRef = useRef(onVerify);
+  const verifyingRef = useRef(verifying);
+  const prevVerifyingRef = useRef(verifying);
 
   useEffect(() => {
     onVerifyRef.current = onVerify;
   }, [onVerify]);
+
+  useEffect(() => {
+    verifyingRef.current = verifying;
+  }, [verifying]);
 
   const code = useMemo(() => digits.join(""), [digits]);
 
@@ -59,23 +65,29 @@ export function OtpVerificationForm({
     inputRefs.current[0]?.focus();
   }, []);
 
+  // When an attempt finishes with an error, clear the 6 boxes once so the user can enter a fresh code
+  // without ever re-submitting the failed 6-digit code in a loop.
   useEffect(() => {
-    if (error) {
+    if (prevVerifyingRef.current && !verifying && error) {
+      setDigits(["", "", "", "", "", ""]);
       lastAutoSubmitted.current = "";
+      setTimeout(() => inputRefs.current[0]?.focus(), 50);
     }
-  }, [error]);
+    prevVerifyingRef.current = verifying;
+  }, [verifying, error]);
 
+  // Only auto-submit when `code` itself transitions to 6 digits via typing/pasting
   useEffect(() => {
     if (
       code.length === 6 &&
       /^\d{6}$/.test(code) &&
-      !verifying &&
+      !verifyingRef.current &&
       lastAutoSubmitted.current !== code
     ) {
       lastAutoSubmitted.current = code;
       onVerifyRef.current(code);
     }
-  }, [code, verifying]);
+  }, [code]);
 
   const applyPastedString = (raw: string) => {
     const clean = raw.replace(/\D/g, "").slice(0, 6);

@@ -81,6 +81,12 @@ const nextConfig: NextConfig = {
         destination: "https://visaprepai.com/:path*",
         permanent: true,
       },
+      // Unified single-page login/signup entry point (preserves query parameters automatically)
+      {
+        source: "/register",
+        destination: "/login",
+        permanent: false,
+      },
       // Consolidate duplicate / thin utility pages per SEO audit
       {
         source: "/guides",
