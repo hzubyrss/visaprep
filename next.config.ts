@@ -14,6 +14,20 @@ const securityHeaders = [
   },
 ];
 
+const publicMarketingCacheHeaders = [
+  {
+    key: "Cache-Control",
+    value: "public, s-maxage=3600, stale-while-revalidate=86400",
+  },
+];
+
+const privateNoStoreHeaders = [
+  {
+    key: "Cache-Control",
+    value: "private, no-store, no-cache, must-revalidate, max-age=0",
+  },
+];
+
 const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
@@ -24,6 +38,29 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      { source: "/", headers: publicMarketingCacheHeaders },
+      { source: "/f1-visa", headers: publicMarketingCacheHeaders },
+      { source: "/b1-b2-visa", headers: publicMarketingCacheHeaders },
+      { source: "/h1b-visa", headers: publicMarketingCacheHeaders },
+      {
+        source: "/f1-visa-interview-questions",
+        headers: publicMarketingCacheHeaders,
+      },
+      { source: "/pricing", headers: publicMarketingCacheHeaders },
+      { source: "/visa-interview/:path*", headers: publicMarketingCacheHeaders },
+      { source: "/blog/:path*", headers: publicMarketingCacheHeaders },
+      { source: "/how-it-works", headers: publicMarketingCacheHeaders },
+      { source: "/demo", headers: publicMarketingCacheHeaders },
+      { source: "/faqs", headers: publicMarketingCacheHeaders },
+      { source: "/partners", headers: publicMarketingCacheHeaders },
+      { source: "/dashboard/:path*", headers: privateNoStoreHeaders },
+      { source: "/admin/:path*", headers: privateNoStoreHeaders },
+      { source: "/login", headers: privateNoStoreHeaders },
+      { source: "/register", headers: privateNoStoreHeaders },
+      { source: "/interview/:path*", headers: privateNoStoreHeaders },
+      { source: "/english/:path*", headers: privateNoStoreHeaders },
+      { source: "/translator/:path*", headers: privateNoStoreHeaders },
+      { source: "/api/:path*", headers: privateNoStoreHeaders },
     ];
   },
   async redirects() {

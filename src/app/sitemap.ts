@@ -10,7 +10,11 @@ interface StaticSitemapRoute {
 }
 
 const STATIC_ROUTES: StaticSitemapRoute[] = [
-  { path: "", updatedAt: "2026-12-11", changeFrequency: "weekly", priority: 1.0 },
+  { path: "", updatedAt: "2026-12-15", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/f1-visa", updatedAt: "2026-12-15", changeFrequency: "weekly", priority: 0.95 },
+  { path: "/b1-b2-visa", updatedAt: "2026-12-15", changeFrequency: "weekly", priority: 0.95 },
+  { path: "/h1b-visa", updatedAt: "2026-12-15", changeFrequency: "weekly", priority: 0.95 },
+  { path: "/f1-visa-interview-questions", updatedAt: "2026-12-15", changeFrequency: "weekly", priority: 0.95 },
   { path: "/visa-interview", updatedAt: "2026-12-11", changeFrequency: "weekly", priority: 0.95 },
   { path: "/visa-interview/usa", updatedAt: "2026-12-11", changeFrequency: "monthly", priority: 0.9 },
   { path: "/visa-interview/usa/b1-b2", updatedAt: "2026-12-11", changeFrequency: "monthly", priority: 0.9 },

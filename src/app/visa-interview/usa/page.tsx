@@ -46,13 +46,13 @@ export default function UsaVisaPage() {
           code: "B1/B2",
           title: "US B1/B2 Visitor Visa Interview",
           desc: "Tourism, family visits, medical travel & business meetings. Focused on clear itinerary, funding honesty, and Section 214(b) home ties.",
-          href: "/visa-interview/usa/b1-b2",
+          href: "/b1-b2-visa",
         },
         {
           code: "F-1",
           title: "US F-1 Student Visa Interview",
           desc: "University admissions rationale, curriculum fit, Form I-20 funding breakdown, and realistic post-study home career goals.",
-          href: "/visa-interview/usa/f1",
+          href: "/f1-visa",
         },
         {
           code: "J-1",
@@ -64,7 +64,7 @@ export default function UsaVisaPage() {
           code: "H-1B / L-1",
           title: "US Employment & Petition Visas",
           desc: "Specialty occupation duties, petitioner employer clarity, role tenure, and factual alignment with approved petition summaries.",
-          href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
+          href: "/h1b-visa",
         },
       ]}
       focusSectionTitle="Four Consular Principles Shared Across Every U.S. Visa"
@@ -184,6 +184,10 @@ export default function UsaVisaPage() {
         },
       ]}
       relatedArticles={[
+        {
+          href: "/f1-visa-interview-questions",
+          title: "25 US F-1 Student Visa Interview Questions & AI Scoring Rubric",
+        },
         {
           href: "/blog/us-b1-b2-visa-interview-questions-and-sample-answers",
           title: "US B1/B2 Interview Questions & Sample Answers",

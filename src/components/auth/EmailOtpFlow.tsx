@@ -101,7 +101,19 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
     const nxt = params.get("next");
     const refP = (params.get("ref") || "").trim().toUpperCase();
     const plead = (params.get("plead") || "").trim();
+    const croParam = (params.get("cro") || "").trim();
+    const visaParam = (params.get("visa") || "").trim();
     if (nxt) setNextParam(nxt);
+    if (croParam) {
+      try {
+        window.sessionStorage.setItem("vp_cro_experiment", croParam);
+      } catch {}
+    }
+    if (visaParam) {
+      try {
+        window.sessionStorage.setItem("vp_cro_visa_type", visaParam);
+      } catch {}
+    }
     if (plead) {
       setPartnerLeadToken(plead);
       try {
@@ -239,8 +251,15 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
         partner_lead_token: partnerLeadToken.trim() || undefined,
       });
 
+      let activeCro = "";
+      let activeVisa = "";
       try {
+        const urlParams = new URLSearchParams(window.location.search);
+        activeCro = (urlParams.get("cro") || window.sessionStorage.getItem("vp_cro_experiment") || "").trim();
+        activeVisa = (urlParams.get("visa") || window.sessionStorage.getItem("vp_cro_visa_type") || "").trim();
         window.sessionStorage.removeItem("vp_partner_lead_token");
+        window.sessionStorage.removeItem("vp_cro_experiment");
+        window.sessionStorage.removeItem("vp_cro_visa_type");
       } catch {}
 
       clearPendingReferral("visaprep");
@@ -248,7 +267,10 @@ export function EmailOtpFlow({ mode }: EmailOtpFlowProps) {
       const isNewSignup =
         Boolean(authResult?.is_new_user || authResult?.is_new_membership) ||
         mode === "register";
-      trackAuthCompleted(isNewSignup, Boolean(referralCode.trim()));
+      trackAuthCompleted(isNewSignup, Boolean(referralCode.trim()), {
+        experiment: activeCro || undefined,
+        visaType: activeVisa || undefined,
+      });
       didNavigate.current = true;
       router.replace(redirectTarget);
     } catch (err) {

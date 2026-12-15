@@ -65,6 +65,53 @@ export function pushDataLayerEvent(
   }
 }
 
+export function trackSampleQuestionSelected(
+  visaType: string,
+  visaLabel: string,
+): void {
+  if (typeof window === "undefined") return;
+  const payload = {
+    visa_type: visaType,
+    visa_label: visaLabel,
+    experiment: "sample-visa-question",
+  };
+  try {
+    window.gtag?.("event", "sample_question_selected", payload);
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "sample_question_selected",
+      ...payload,
+    });
+  } catch {
+    // Ignore analytics errors in restricted browser environments
+  }
+}
+
+export function trackTrialSignupCompleted(params: {
+  method?: string;
+  hasReferral?: boolean;
+  experiment?: string;
+  visaType?: string;
+} = {}): void {
+  if (typeof window === "undefined") return;
+  const payload: Record<string, unknown> = {
+    method: params.method || "email_otp",
+    has_referral_code: Boolean(params.hasReferral),
+    ...(params.experiment ? { experiment: params.experiment } : {}),
+    ...(params.visaType ? { visa_type: params.visaType } : {}),
+  };
+  try {
+    window.gtag?.("event", "trial_signup_completed", payload);
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "trial_signup_completed",
+      ...payload,
+    });
+  } catch {
+    // Ignore analytics errors in restricted browser environments
+  }
+}
+
 export function trackOtpRequested(mode: "login" | "register"): void {
   pushDataLayerEvent("otp_code_requested", {
     auth_mode: mode,
@@ -75,11 +122,20 @@ export function trackOtpRequested(mode: "login" | "register"): void {
 export function trackAuthCompleted(
   isNewSignup: boolean,
   hasReferral: boolean,
+  croContext?: { experiment?: string; visaType?: string },
 ): void {
   pushDataLayerEvent(isNewSignup ? "sign_up" : "login", {
     method: "email_otp",
     has_referral_code: hasReferral,
   });
+  if (isNewSignup) {
+    trackTrialSignupCompleted({
+      method: "email_otp",
+      hasReferral,
+      experiment: croContext?.experiment,
+      visaType: croContext?.visaType,
+    });
+  }
 }
 
 export function trackPromoApplied(

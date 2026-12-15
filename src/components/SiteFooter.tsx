@@ -69,8 +69,9 @@ export function SiteFooter() {
             </h3>
             <ul className="mt-4 space-y-3 text-sm text-slate-300">
               <li><Link href="/visa-interview/usa" className="hover:text-white">US Visa Hub</Link></li>
-              <li><Link href="/visa-interview/usa/b1-b2" className="hover:text-white">US Visa (B1/B2)</Link></li>
-              <li><Link href="/visa-interview/usa/f1" className="hover:text-white">US F-1 Student</Link></li>
+              <li><Link href="/f1-visa" className="hover:text-white">F-1 Student Visa AI</Link></li>
+              <li><Link href="/b1-b2-visa" className="hover:text-white">B1/B2 Visitor Visa AI</Link></li>
+              <li><Link href="/h1b-visa" className="hover:text-white">H-1B Work Visa AI</Link></li>
               <li><Link href="/visa-interview/canada" className="hover:text-white">Canada Visa</Link></li>
               <li><Link href="/visa-interview/uk" className="hover:text-white">UK Visa</Link></li>
               <li><Link href="/visa-interview/australia" className="hover:text-white">Australia Visa</Link></li>
@@ -87,6 +88,7 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3 text-sm text-slate-300">
               <li><Link href="/how-it-works" className="hover:text-white">How It Works</Link></li>
               <li><Link href="/demo" className="hover:text-white">Interactive Demo</Link></li>
+              <li><Link href="/f1-visa-interview-questions" className="hover:text-white">25 F-1 Questions &amp; Rubric</Link></li>
               <li><Link href="/blog" className="hover:text-white">Visa &amp; Career Blog</Link></li>
               <li><Link href="/job-interview" className="hover:text-white">Job &amp; Custom Interviews</Link></li>
               <li><Link href="/academic-interview" className="hover:text-white">Academic Panels</Link></li>

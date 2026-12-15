@@ -8,7 +8,7 @@ import { getLiveVisaPlans } from "@/lib/plans";
 import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Pricing & Visa Interview Practice Plans",
