@@ -65,6 +65,29 @@ export function OtpVerificationForm({
     inputRefs.current[0]?.focus();
   }, []);
 
+  // Auto-fill from same-browser email "Copy Code" click via BroadcastChannel
+  useEffect(() => {
+    if (typeof window === "undefined" || !("BroadcastChannel" in window)) return;
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel("visaprep_otp_autofill");
+      channel.onmessage = (event) => {
+        const incoming = typeof event.data?.code === "string" ? event.data.code.replace(/\D/g, "").slice(0, 6) : "";
+        if (event.data?.type === "OTP_CLIPBOARD_READY" && incoming.length === 6 && !verifyingRef.current) {
+          const next = incoming.split("");
+          setDigits(next);
+        }
+      };
+    } catch {
+      // ignore unsupported environments
+    }
+    return () => {
+      try {
+        channel?.close();
+      } catch {}
+    };
+  }, []);
+
   // When an attempt finishes with an error, clear the 6 boxes once so the user can enter a fresh code
   // without ever re-submitting the failed 6-digit code in a loop.
   useEffect(() => {
