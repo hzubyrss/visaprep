@@ -761,17 +761,31 @@ export default function LiveInterviewRoomPage() {
       window.speechSynthesis.cancel();
     }
 
+    const endPayload = JSON.stringify({
+      duration_seconds: Math.max(elapsedRef.current, 15),
+      reason: "completed",
+    });
+
     try {
       await apiFetch(`/interviews/${id}/end`, {
         method: "POST",
-        body: JSON.stringify({
-          duration_seconds: Math.max(elapsedRef.current, 15),
-          reason: "completed",
-        }),
+        body: endPayload,
       });
       router.push(`/dashboard/reports/${id}`);
     } catch {
-      setEnding(false);
+      try {
+        await apiFetch(`/interviews/${id}/end`, {
+          method: "POST",
+          body: endPayload,
+        });
+        router.push(`/dashboard/reports/${id}`);
+      } catch {
+        if (transcript.length > 0) {
+          router.push(`/dashboard/reports/${id}`);
+        } else {
+          setEnding(false);
+        }
+      }
     }
   };
 

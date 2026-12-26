@@ -74,6 +74,7 @@ export default function ReportDetailPage() {
   const [report, setReport] = useState<ReportPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [repeating, setRepeating] = useState(false);
+  const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -121,6 +122,19 @@ export default function ReportDetailPage() {
       router.push(`/interview/${created.data.public_id}`);
     } finally {
       setRepeating(false);
+    }
+  };
+
+  const retryAssessment = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      const res = await apiFetch<{ data: ReportPayload }>(`/reports/${id}/retry`, {
+        method: "POST",
+      });
+      setReport(res.data);
+    } finally {
+      setRetrying(false);
     }
   };
 
@@ -191,6 +205,10 @@ export default function ReportDetailPage() {
               <div className="mt-1 text-4xl font-bold text-blue-600">
                 {report.assessment?.overall_score != null
                   ? Number(report.assessment.overall_score).toFixed(1)
+                  : retrying
+                  ? "Scoring..."
+                  : report.assessment?.status === "failed"
+                  ? "Retry"
                   : "Pending"}
               </div>
               {report.assessment?.overall_score != null && (
@@ -212,6 +230,25 @@ export default function ReportDetailPage() {
               )}
             </div>
           </div>
+
+          {(!report.assessment || report.assessment.status === "failed") && (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50/80 p-5 text-sm text-amber-950">
+              <div>
+                <strong>Score generation timed out on the first pass.</strong> Your full interview
+                transcript is safely saved below &mdash; click once to generate your complete
+                rubric score and question-by-question feedback now.
+              </div>
+              <button
+                type="button"
+                disabled={retrying}
+                onClick={retryAssessment}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-60"
+              >
+                <RotateCcw className={`h-3.5 w-3.5 ${retrying ? "animate-spin" : ""}`} />
+                {retrying ? "Generating Score..." : "Generate Practice Score Now"}
+              </button>
+            </div>
+          )}
 
           {report.assessment && (report.assessment.status === "pending" || report.assessment.status === "processing") && (
             <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5 text-sm text-blue-900">
