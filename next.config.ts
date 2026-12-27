@@ -52,7 +52,8 @@ const nextConfig: NextConfig = {
       { source: "/how-it-works", headers: publicMarketingCacheHeaders },
       { source: "/demo", headers: publicMarketingCacheHeaders },
       { source: "/faqs", headers: publicMarketingCacheHeaders },
-      { source: "/partners", headers: publicMarketingCacheHeaders },
+      { source: "/affiliate", headers: publicMarketingCacheHeaders },
+      { source: "/affiliate/:path+", headers: privateNoStoreHeaders },
       { source: "/dashboard/:path*", headers: privateNoStoreHeaders },
       { source: "/admin/:path*", headers: privateNoStoreHeaders },
       { source: "/login", headers: privateNoStoreHeaders },
@@ -86,6 +87,12 @@ const nextConfig: NextConfig = {
         source: "/register",
         destination: "/login",
         permanent: false,
+      },
+      // Consolidate legacy /partners marketing page into official /affiliate portal
+      {
+        source: "/partners",
+        destination: "/affiliate",
+        permanent: true,
       },
       // Consolidate duplicate / thin utility pages per SEO audit
       {
