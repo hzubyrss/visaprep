@@ -1642,7 +1642,22 @@ export function AffiliateDashboardView({ theme }: { theme: AffiliateBrandTheme }
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="text-sm font-extrabold">Active Commission Plan Agreement</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-extrabold">Active Commission Plan Agreement</h2>
+                  <div className="group relative inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600">
+                    <Lock className="h-3 w-3 text-slate-400" />
+                    <span>Managed by Admin</span>
+                    <HelpCircle className="h-3.5 w-3.5 text-slate-400" />
+                    <div
+                      role="tooltip"
+                      className="pointer-events-none invisible absolute right-0 bottom-full z-30 mb-2 w-72 rounded-xl bg-[#0F172A] p-3 text-[11px] leading-relaxed font-medium text-slate-200 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100"
+                    >
+                      Commission rates (First &amp; Renewal %) and plan models are configured
+                      exclusively by the program Administrator in the Admin Panel. Changing email
+                      alert checkboxes below never alters your commission rates.
+                    </div>
+                  </div>
+                </div>
                 <div className="mt-3 grid gap-4 text-xs sm:grid-cols-3">
                   <div className="rounded-xl bg-slate-50 p-3.5">
                     <div className="text-slate-500">Assigned Plan</div>
@@ -1695,37 +1710,96 @@ export function AffiliateDashboardView({ theme }: { theme: AffiliateBrandTheme }
                 </div>
 
                 <div className="border-t border-slate-100 pt-4">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
-                    Non-Essential Email Notification Preferences
-                  </h3>
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  <div className="flex flex-col gap-0.5">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-slate-600">
+                      Non-Essential Email Alert Preferences (Inbox Notifications Only)
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Hover the <strong>?</strong> icon on any alert to see what happens when
+                      unchecked. Unchecking only mutes emails — your commission rates and earnings
+                      continue unchanged.
+                    </p>
+                  </div>
+
+                  <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
                     {[
-                      { k: "referral_registered", l: "New referred customer registration" },
+                      {
+                        k: "referral_registered",
+                        l: "Email alert: New referred customer registration",
+                        uncheckedTooltip:
+                          "If unchecked: We stop sending an email each time someone registers through your referral link or coupon. Every referred signup is still tracked and attributed to your account normally.",
+                        uncheckedNote:
+                          "Emails muted • Referred signups are still tracked & attributed.",
+                      },
                       {
                         k: "first_subscription_commission",
-                        l: "First subscription commission earned",
+                        l: "Email alert: First subscription commission earned",
+                        uncheckedTooltip: `If unchecked: You will not receive an email when a referred user completes their first paid subscription. You still earn your full ${partner.commission_terms.first_payment_percent}% first-payment commission in your ledger.`,
+                        uncheckedNote: `Emails muted • You still earn your ${partner.commission_terms.first_payment_percent}% first-payment commission.`,
                       },
-                      { k: "renewal_commission_earned", l: "Recurring renewal commission earned" },
+                      {
+                        k: "renewal_commission_earned",
+                        l: "Email alert: Recurring renewal commission earned",
+                        uncheckedTooltip: `If unchecked: You will not receive an email when a referred subscriber renews. Your contract rate (${partner.commission_terms.recurring_payment_percent}% Renewal, managed by Admin) is unaffected and eligible renewal commissions are still credited to your balance.`,
+                        uncheckedNote: `Emails muted • Your ${partner.commission_terms.recurring_payment_percent}% renewal commission is still credited automatically.`,
+                      },
                       {
                         k: "commission_approved",
-                        l: "Commission released from hold to Available Balance",
+                        l: "Email alert: Commission released from hold to Available Balance",
+                        uncheckedTooltip: `If unchecked: You will not receive an email when a commission finishes the ${partner.commission_terms.hold_period_days}-day verification hold. Matured commissions still release automatically into your Available Balance for withdrawal.`,
+                        uncheckedNote:
+                          "Emails muted • Matured commissions still move to Available Balance automatically.",
                       },
-                    ].map((opt) => (
-                      <label
-                        key={opt.k}
-                        className="flex items-center gap-2.5 rounded-xl border border-slate-200 p-3 text-xs font-semibold"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={notifPrefs[opt.k] !== false}
-                          onChange={(e) =>
-                            setNotifPrefs({ ...notifPrefs, [opt.k]: e.target.checked })
-                          }
-                          className="h-4 w-4 rounded"
-                        />
-                        <span>{opt.l}</span>
-                      </label>
-                    ))}
+                    ].map((opt) => {
+                      const isChecked = notifPrefs[opt.k] !== false;
+                      return (
+                        <div
+                          key={opt.k}
+                          className={`rounded-xl border p-3.5 transition ${
+                            isChecked
+                              ? "border-slate-200 bg-white"
+                              : "border-amber-200 bg-amber-50/40"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <label className="flex cursor-pointer items-start gap-2.5 text-xs font-semibold text-[#0F172A]">
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={(e) =>
+                                  setNotifPrefs({ ...notifPrefs, [opt.k]: e.target.checked })
+                                }
+                                className="mt-0.5 h-4 w-4 shrink-0 rounded"
+                              />
+                              <span>{opt.l}</span>
+                            </label>
+
+                            <div
+                              tabIndex={0}
+                              title={opt.uncheckedTooltip}
+                              className="group relative shrink-0 cursor-help rounded-full p-0.5 text-slate-400 hover:text-slate-700 focus:outline-none"
+                            >
+                              <HelpCircle className="h-4 w-4" />
+                              <div
+                                role="tooltip"
+                                className="pointer-events-none invisible absolute right-0 bottom-full z-30 mb-2 w-72 rounded-xl bg-[#0F172A] p-3 text-[11px] leading-relaxed font-normal text-slate-100 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100"
+                              >
+                                <div className="mb-1 font-extrabold text-amber-300">
+                                  What happens if unchecked?
+                                </div>
+                                {opt.uncheckedTooltip}
+                              </div>
+                            </div>
+                          </div>
+
+                          {!isChecked && (
+                            <p className="mt-2 pl-6 text-[11px] font-medium text-amber-800">
+                              {opt.uncheckedNote}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
