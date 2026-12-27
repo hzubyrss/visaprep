@@ -281,6 +281,12 @@ export const affiliateClient = {
   markNotificationsRead: () =>
     requestAffiliate<{ message: string }>("notifications/read-all", { method: "POST" }),
 
+  markNotificationRead: (publicId: string) =>
+    requestAffiliate<{ unread_count: number }>(
+      `notifications/${encodeURIComponent(publicId)}/read`,
+      { method: "POST" },
+    ),
+
   updateSettings: (payload: Record<string, unknown>) =>
     requestAffiliate<{ partner: AffiliatePartnerProfile }>("settings", {
       method: "PUT",
