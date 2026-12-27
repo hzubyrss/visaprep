@@ -6,6 +6,7 @@ import { CurrencyProvider } from "@/lib/currency-context";
 import { GTM_CONTAINER_ID } from "@/lib/analytics";
 import { GoogleTagManager } from "@/components/GoogleTagManager";
 import { MicrosoftClarity } from "@/components/MicrosoftClarity";
+import { AffiliateClickTracker } from "@/components/affiliate/AffiliateClickTracker";
 import { UtmCaptureTracker } from "@/components/UtmCaptureTracker";
 import { SITE_URL } from "@/lib/site";
 
@@ -120,6 +121,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_SCHEMA) }}
         />
         <UtmCaptureTracker />
+        <AffiliateClickTracker />
         <AuthProvider>
           <CurrencyProvider>{children}</CurrencyProvider>
         </AuthProvider>
