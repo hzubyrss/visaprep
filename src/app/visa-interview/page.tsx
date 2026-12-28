@@ -29,18 +29,18 @@ export const metadata: Metadata = buildPageMetadata({
 
 const DESTINATIONS = [
   {
-    country: "United States (B1/B2, F-1, Work)",
+    country: "United States (B1/B2, F-1, C1/D, Work)",
     flag: "us" as const,
     href: "/visa-interview/usa",
-    secondaryHref: "/visa-interview/usa/b1-b2",
-    secondaryLabel: "B1/B2 Track",
+    secondaryHref: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dc1-d",
+    secondaryLabel: "Practice C1/D",
     badge: "Most Popular",
     format: "Brief Consular Window Oral Interview (1–3 mins)",
     visas: [
       "US B1/B2 Visitor & Business Visa",
       "US F-1 Academic Student Visa",
-      "US J-1 Exchange Visitor Visa",
-      "H-1B / L-1 Employment Petition",
+      "USA C1/D Crewmember & Transit Visa",
+      "US J-1 Exchange & H-1B / L-1 Employment",
     ],
   },
   {
@@ -83,6 +83,20 @@ const DESTINATIONS = [
       "Subclass 500 Genuine Student (GS) Requirement",
       "CoE Tuition, OSHC & Living Cost Verification",
       "Subclass 600 Tourist & Sponsored Family Stream",
+    ],
+  },
+  {
+    country: "Germany Visa Appointment (Embassy & VFS)",
+    flag: "de" as const,
+    href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dgermany-visa-appointment",
+    secondaryHref: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dgermany-student-visa",
+    secondaryLabel: "Germany D-Visa",
+    badge: "New • Embassy & Chancenkarte",
+    format: "German Mission Consular & Document Appointment",
+    visas: [
+      "Germany Visa Appointment (Business, Visit & Trade Fair)",
+      "Germany National Student Visa (D-Visa, APS & Sperrkonto)",
+      "Germany Opportunity Card (Chancenkarte) & EU Blue Card",
     ],
   },
   {
@@ -136,6 +150,20 @@ const COMPARISON_MATRIX = [
     duration: "5 – 15 min",
     focus: "Genuine Student (GS) logic, CoE funds & return incentives",
     href: "/visa-interview/australia",
+  },
+  {
+    track: "USA C1/D Crewmember & Transit",
+    format: "In-person consular window",
+    duration: "90 sec – 3 min",
+    focus: "Vessel/flight assignment, U.S. joining port, 29-day transit & home ties",
+    href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dc1-d",
+  },
+  {
+    track: "Germany Visa Appointment",
+    format: "German Embassy / Consulate appointment",
+    duration: "3 – 12 min",
+    focus: "Sperrkonto / Verpflichtungserklärung, APS, Chancenkarte or itinerary",
+    href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dgermany-visa-appointment",
   },
   {
     track: "Schengen Type C Short-Stay",

@@ -268,12 +268,19 @@ function StartInterviewWizardInner() {
             setDurationMinutes(latestSession.target_duration_minutes);
           }
         } else {
-          const usa = cList.find((c) => c.iso_code === "US") || cList[0];
-          if (usa) {
-            setSelectedCountryId(usa.id);
-            const targetVisaSlug = targetVisaParam || "b1-b2";
+          const targetVisaSlug = targetVisaParam || "b1-b2";
+          const matchedCountry =
+            (targetVisaParam
+              ? cList.find((c) => c.visa_types.some((v) => v.slug === targetVisaParam))
+              : undefined) ||
+            cList.find((c) => c.iso_code === "US") ||
+            cList[0];
+
+          if (matchedCountry) {
+            setSelectedCountryId(matchedCountry.id);
             const visa =
-              usa.visa_types.find((v) => v.slug === targetVisaSlug) || usa.visa_types[0];
+              matchedCountry.visa_types.find((v) => v.slug === targetVisaSlug) ||
+              matchedCountry.visa_types[0];
             if (visa) setSelectedVisaTypeId(visa.id);
           }
         }
@@ -630,10 +637,26 @@ function StartInterviewWizardInner() {
         (err instanceof ApiError &&
           (err.status === 402 || err.errorCode === "INSUFFICIENT_CREDITS")) ||
         /credit|choose a plan/i.test(msg);
-      setError(msg);
+      setError(
+        creditRelated
+          ? "You are out of interview credits. Please buy credits and join again."
+          : msg
+      );
       setIsCreditsError(creditRelated);
       if (creditRelated) {
         setUpgradeModalOpen(true);
+        if (typeof window !== "undefined" && "speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(
+              "You are out of interview credits. Please buy credits and join again."
+            );
+            utter.lang = "en-US";
+            window.speechSynthesis.speak(utter);
+          } catch {
+            // Ignore speech synthesis restrictions
+          }
+        }
       }
       setBusy(false);
     }

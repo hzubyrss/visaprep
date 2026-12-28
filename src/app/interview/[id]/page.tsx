@@ -9,6 +9,7 @@ import {
   Camera,
   CameraOff,
   Captions,
+  CreditCard,
   ExternalLink,
   KeyRound,
   LifeBuoy,
@@ -18,10 +19,11 @@ import {
   RefreshCw,
   Send,
   Sparkles,
+  Volume2,
   Wifi,
   X,
 } from "lucide-react";
-import { API_BASE_URL, apiFetch } from "@/lib/api";
+import { API_BASE_URL, ApiError, apiFetch } from "@/lib/api";
 import { GeminiLiveAudioClient } from "@/lib/gemini-live-client";
 import { useScreenWakeLock } from "@/lib/use-screen-wake-lock";
 import { getInterviewerPersona, InterviewerAvatar } from "@/components/InterviewerAvatar";
@@ -155,11 +157,25 @@ export default function LiveInterviewRoomPage() {
   const [listeningSpeech, setListeningSpeech] = useState(false);
   const [coachingActive, setCoachingActive] = useState(false);
   const [helpCooldown, setHelpCooldown] = useState(false);
+  const [outOfCreditsNotice, setOutOfCreditsNotice] = useState<{
+    written: string;
+    spoken: string;
+  } | null>(null);
+  const [timeCompleteNotice, setTimeCompleteNotice] = useState<string | null>(null);
 
   const { acquireWakeLock, releaseWakeLock } = useScreenWakeLock(callStarted && !ending);
 
   const liveClientRef = useRef<GeminiLiveAudioClient | null>(null);
   const resumeHandleRef = useRef<string | null>(null);
+  const endingRef = useRef(false);
+  const outOfCreditsRef = useRef(false);
+  const autoReconnectAttemptsRef = useRef(0);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastCandidateInputAtRef = useRef<number>(0);
+  const turnFlushSentRef = useRef(false);
+  const connectLiveRef = useRef<
+    (resumeHandle?: string | null, allowKeyboardFallback?: boolean) => Promise<void>
+  >(async () => {});
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const camStreamRef = useRef<MediaStream | null>(null);
   const micMonitorStreamRef = useRef<MediaStream | null>(null);
@@ -324,6 +340,8 @@ export default function LiveInterviewRoomPage() {
     setInterimSpeech("");
   }, []);
 
+  const sessionLanguage = session?.language;
+
   const startHandsFreeRecognition = useCallback(() => {
     if (connModeRef.current !== "simulator" || mutedRef.current) return;
     const SpeechRec =
@@ -337,7 +355,7 @@ export default function LiveInterviewRoomPage() {
     stopSpeechRecognition();
 
     const recognition = new SpeechRec();
-    recognition.lang = session?.language === "en" ? "en-US" : session?.language || "en-US";
+    recognition.lang = sessionLanguage === "en" ? "en-US" : sessionLanguage || "en-US";
     recognition.continuous = false;
     recognition.interimResults = true;
 
@@ -378,7 +396,7 @@ export default function LiveInterviewRoomPage() {
     } catch {
       // Already started
     }
-  }, [session?.language, stopSpeechRecognition]);
+  }, [sessionLanguage, stopSpeechRecognition]);
 
   const speakNaturalBrowserTts = useCallback(
     (text: string) => {
@@ -390,7 +408,7 @@ export default function LiveInterviewRoomPage() {
         stopSpeechRecognition();
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        const bestVoice = pickNaturalHumanVoice(session?.language || "en");
+        const bestVoice = pickNaturalHumanVoice(sessionLanguage || "en");
         if (bestVoice) utter.voice = bestVoice;
         utter.rate = 0.98;
         utter.pitch = 1.0;
@@ -415,7 +433,50 @@ export default function LiveInterviewRoomPage() {
         // Ignore TTS failures in headless browsers
       }
     },
-    [session?.language, startHandsFreeRecognition, stopSpeechRecognition]
+    [sessionLanguage, startHandsFreeRecognition, stopSpeechRecognition]
+  );
+
+  const speakSystemVoiceAlert = useCallback((spokenText: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      const bestVoice = pickNaturalHumanVoice("en");
+      if (bestVoice) utter.voice = bestVoice;
+      utter.rate = 0.98;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore browser speech synthesis restrictions
+    }
+  }, []);
+
+  const triggerWebOutOfCreditsNotice = useCallback(
+    (writtenText?: string | null, spokenText?: string | null) => {
+      outOfCreditsRef.current = true;
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
+      }
+      liveClientRef.current?.disconnect();
+      liveClientRef.current = null;
+      stopMicMonitor();
+      stopSpeechRecognition();
+      setAiSpeaking(false);
+      setAiLevel(0);
+
+      const finalWritten =
+        writtenText ||
+        "You are out of interview credits. Please buy more credits and join again to continue your live voice interview.";
+      const finalSpoken =
+        spokenText || "You are out of interview credits. Please buy credits and join again.";
+
+      setConnStatus("error");
+      setStatusMessage(finalWritten);
+      setOutOfCreditsNotice({ written: finalWritten, spoken: finalSpoken });
+      speakSystemVoiceAlert(finalSpoken);
+    },
+    [speakSystemVoiceAlert, stopMicMonitor, stopSpeechRecognition]
   );
 
   const persistTurnToServer = useCallback(
@@ -507,14 +568,50 @@ export default function LiveInterviewRoomPage() {
 
           const client = new GeminiLiveAudioClient({
             onStatusChange: (st, detail) => {
+              if (st === "connected") {
+                autoReconnectAttemptsRef.current = 0;
+                setConnStatus("connected");
+                setStatusMessage("Live");
+                return;
+              }
+
+              if ((st === "closed" || st === "error") && !endingRef.current && !outOfCreditsRef.current) {
+                const lowerDetail = (detail || "").toLowerCase();
+                if (
+                  lowerDetail.includes("out of interview credits") ||
+                  lowerDetail.includes("insufficient credits")
+                ) {
+                  triggerWebOutOfCreditsNotice();
+                  return;
+                }
+
+                if (autoReconnectAttemptsRef.current < 2) {
+                  autoReconnectAttemptsRef.current += 1;
+                  const attempt = autoReconnectAttemptsRef.current;
+                  const handleForRetry = attempt === 1 ? resumeHandleRef.current : null;
+                  setConnStatus("reconnecting");
+                  setStatusMessage(`Voice link interrupted — reconnecting (${attempt}/2)...`);
+                  if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+                  reconnectTimerRef.current = setTimeout(() => {
+                    if (!endingRef.current && !outOfCreditsRef.current) {
+                      void connectLiveRef.current(handleForRetry, true);
+                    }
+                  }, attempt === 1 ? 1200 : 2200);
+                  return;
+                }
+              }
+
               setConnStatus(st);
-              setStatusMessage(st === "connected" ? "Live" : detail || st);
+              setStatusMessage(detail || st);
             },
             onInputTranscript: (chunk) => {
+              lastCandidateInputAtRef.current = Date.now();
+              turnFlushSentRef.current = false;
               inputBufferRef.current += chunk;
               setInterimSpeech(inputBufferRef.current);
             },
             onOutputTranscript: (chunk) => {
+              turnFlushSentRef.current = false;
               outputBufferRef.current += chunk;
             },
             onTurnComplete: () => {
@@ -550,7 +647,7 @@ export default function LiveInterviewRoomPage() {
               setGoAwayWarning(`Refreshing connection (${timeLeft})...`);
               if (resumeHandleRef.current) {
                 setTimeout(() => {
-                  connectLive(resumeHandleRef.current, true);
+                  void connectLiveRef.current(resumeHandleRef.current, true);
                   setGoAwayWarning(null);
                 }, 1500);
               }
@@ -593,6 +690,22 @@ export default function LiveInterviewRoomPage() {
         }
       } catch (err) {
         unlockedOutputCtx.close().catch(() => {});
+        const isOutOfCredits =
+          (err instanceof ApiError &&
+            (err.status === 402 || err.errorCode === "INSUFFICIENT_CREDITS")) ||
+          (err instanceof Error &&
+            (err.message.toLowerCase().includes("out of interview credits") ||
+              err.message.toLowerCase().includes("available interview credits")));
+
+        if (isOutOfCredits) {
+          const spoken =
+            err instanceof ApiError && typeof err.data?.spoken_notice === "string"
+              ? err.data.spoken_notice
+              : undefined;
+          triggerWebOutOfCreditsNotice(err instanceof Error ? err.message : undefined, spoken);
+          return;
+        }
+
         setConnStatus("error");
         setStatusMessage(
           err instanceof Error ? err.message : "Unable to connect to interview session."
@@ -610,12 +723,19 @@ export default function LiveInterviewRoomPage() {
       speakNaturalBrowserTts,
       startHandsFreeRecognition,
       stopMicMonitor,
+      triggerWebOutOfCreditsNotice,
     ]
   );
+
+  useEffect(() => {
+    connectLiveRef.current = connectLive;
+  }, [connectLive]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      endingRef.current = true;
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       liveClientRef.current?.disconnect();
       stopMicMonitor();
       stopSpeechRecognition();
@@ -626,33 +746,91 @@ export default function LiveInterviewRoomPage() {
     };
   }, [stopMicMonitor, stopSpeechRecognition]);
 
-  // Interview timer + periodic heartbeat to Laravel (every 20 seconds)
+  // Interview timer + stall watchdog + periodic heartbeat to Laravel (every 20 seconds)
   useEffect(() => {
     if (connStatus !== "connected") return;
 
+    const sessionMaxSec = Math.max(180, (session?.target_duration_minutes || 10) * 60);
+
+    const checkHeartbeat = (currentElapsed: number) => {
+      apiFetch<{
+        data?: {
+          limit_reached?: boolean;
+          out_of_credits?: boolean;
+          credit_balance?: number;
+          spoken_notice?: string | null;
+          written_notice?: string | null;
+        };
+      }>(`/interviews/${id}/heartbeat`, {
+        method: "POST",
+        body: JSON.stringify({
+          elapsed_seconds: currentElapsed,
+          resumption_handle: resumeHandleRef.current,
+        }),
+      })
+        .then((hbRes) => {
+          const hb = hbRes?.data;
+          if (!hb) return;
+          if (hb.out_of_credits || (hb.limit_reached && (hb.credit_balance ?? 0) <= 0)) {
+            triggerWebOutOfCreditsNotice(hb.written_notice, hb.spoken_notice);
+          } else if (hb.limit_reached && !timeCompleteNotice) {
+            const msg =
+              hb.written_notice ||
+              "Your interview session time is complete. Tap End Interview below to view your score report.";
+            setTimeCompleteNotice(msg);
+            liveClientRef.current?.disconnect();
+            stopMicMonitor();
+            stopSpeechRecognition();
+            setConnStatus("closed");
+            speakSystemVoiceAlert(
+              hb.spoken_notice ||
+                "Your interview session time is complete. Tap End Interview to view your score report."
+            );
+          }
+        })
+        .catch(() => {});
+    };
+
     const timer = setInterval(() => {
+      if (
+        connModeRef.current === "gemini_live" &&
+        inputBufferRef.current.trim().length > 0 &&
+        lastCandidateInputAtRef.current > 0 &&
+        Date.now() - lastCandidateInputAtRef.current >= 10000 &&
+        !turnFlushSentRef.current
+      ) {
+        turnFlushSentRef.current = true;
+        liveClientRef.current?.flushTurn();
+      }
+
       setElapsedSeconds((prev) => {
         const next = prev + 1;
         elapsedRef.current = next;
+        if (next === sessionMaxSec) {
+          checkHeartbeat(next);
+        }
         return next;
       });
     }, 1000);
 
     const hb = setInterval(() => {
-      apiFetch(`/interviews/${id}/heartbeat`, {
-        method: "POST",
-        body: JSON.stringify({
-          elapsed_seconds: elapsedRef.current,
-          resumption_handle: resumeHandleRef.current,
-        }),
-      }).catch(() => {});
+      checkHeartbeat(elapsedRef.current);
     }, 20000);
 
     return () => {
       clearInterval(timer);
       clearInterval(hb);
     };
-  }, [connStatus, id]);
+  }, [
+    connStatus,
+    id,
+    session?.target_duration_minutes,
+    speakSystemVoiceAlert,
+    stopMicMonitor,
+    stopSpeechRecognition,
+    timeCompleteNotice,
+    triggerWebOutOfCreditsNotice,
+  ]);
 
   const sendCandidateResponse = useCallback(
     async (overrideText?: string) => {
@@ -751,6 +929,7 @@ export default function LiveInterviewRoomPage() {
 
   const handleEndInterview = async () => {
     if (ending) return;
+    endingRef.current = true;
     setEnding(true);
     void releaseWakeLock();
     liveClientRef.current?.disconnect();
@@ -976,7 +1155,64 @@ export default function LiveInterviewRoomPage() {
         </div>
       )}
 
-      {connStatus === "error" && (
+      {timeCompleteNotice && !outOfCreditsNotice && (
+        <div className="flex flex-wrap items-center justify-center gap-3 border-b border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900">
+          <span>{timeCompleteNotice}</span>
+          <button
+            type="button"
+            onClick={handleEndInterview}
+            className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-3.5 py-1 font-bold text-white hover:bg-emerald-800"
+          >
+            End &amp; View Score
+          </button>
+        </div>
+      )}
+
+      {outOfCreditsNotice && (
+        <div className="border-b border-amber-300 bg-amber-50 px-4 py-3.5 sm:px-6">
+          <div className="mx-auto flex max-w-3xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-2.5 text-xs text-amber-950 sm:text-sm">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <div>
+                <p className="font-extrabold text-[#0F172A]">
+                  Out of Interview Credits — Buy Credits &amp; Join Again
+                </p>
+                <p className="mt-0.5 text-xs leading-5 text-amber-900">
+                  {outOfCreditsNotice.written}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => speakSystemVoiceAlert(outOfCreditsNotice.spoken)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                Hear Notice
+              </button>
+              <Link
+                href="/dashboard/billing"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-1.5 text-xs font-extrabold text-white shadow-xs hover:bg-[#1D4ED8]"
+              >
+                <CreditCard className="h-3.5 w-3.5" />
+                Buy Credits &amp; Join Again
+              </Link>
+              {transcript.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleEndInterview}
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  Save &amp; Score So Far
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {connStatus === "error" && !outOfCreditsNotice && (
         <div className="flex flex-wrap items-center justify-center gap-3 bg-red-50 px-4 py-2.5 text-xs text-red-800">
           <span>{statusMessage}</span>
           <button
