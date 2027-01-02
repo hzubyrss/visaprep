@@ -281,7 +281,7 @@ const SECTION_214B_RECOVERY_CONFIG: LandingPageConfig = {
         shortTitle: "Measure Improvement",
         title: "Inspect Your 4-Pillar Rubric & Track Multi-Round Progress",
         description:
-          "Compare transcripts across sessions using the $5 (4-Credit Trial) or $15 (10-Credit Intensive) pack until every answer is calm, factual, and consistent.",
+          "Compare transcripts across sessions using the $5 (2-Credit Trial) or $15 (10-Credit Intensive) pack until every answer is calm, factual, and consistent.",
         durationNote: "Instant scorecard",
         bullets: [
           "Line-by-line rewrites for weak or defensive sentences",

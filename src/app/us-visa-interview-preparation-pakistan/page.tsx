@@ -301,7 +301,7 @@ const PAKISTAN_US_VISA_CONFIG: LandingPageConfig = {
       badge: "Transparent PKR-Friendly Packs",
       title: "Practice 4 to 10 Full Rounds for Less Than One Consultant Visit",
       description:
-        "Start with 1 Free 3-Minute Diagnostic to hear your baseline score. Need deeper drills before your embassy date? Grab a one-time $5 (~PKR 1,390) 4-Credit Trial Pack or $15 (~PKR 4,170) 10-Credit Intensive Pack—no recurring subscription required, or choose Starter ($19/mo) / Pro ($49/mo). Use code VISAPAK10 for 10% OFF.",
+        "Start with 1 Free 3-Minute Diagnostic to hear your baseline score. Need deeper drills before your embassy date? Grab a one-time $5 (~PKR 1,390) 2-Credit Trial Pack or $15 (~PKR 4,170) 10-Credit Intensive Pack—no recurring subscription required, or choose Starter ($19/mo) / Pro ($49/mo). Use code VISAPAK10 for 10% OFF.",
       bullets: [
         "Works instantly on international Visa/Mastercard debit & credit cards",
         "Credits sync across desktop browser and Android/iPhone mobile web",
@@ -511,7 +511,7 @@ const PAKISTAN_US_VISA_CONFIG: LandingPageConfig = {
     eyebrow: "Appointment Coming Up in Islamabad or Karachi?",
     title: "Test Your Spoken Readiness Free Before You Travel to the Embassy",
     description:
-      "Run your free 3-minute AI voice diagnostic in English, Urdu, or Punjabi today—and unlock 4-credit ($5 / ~PKR 1,390) or 10-credit ($15 / ~PKR 4,170) packs with code VISAPAK10 (10% OFF).",
+      "Run your free 3-minute AI voice diagnostic in English, Urdu, or Punjabi today—and unlock 2-credit ($5 / ~PKR 1,390) or 10-credit ($15 / ~PKR 4,170) packs with code VISAPAK10 (10% OFF).",
     primaryCta: {
       label: "Start Free 3-Min Diagnostic",
       href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",

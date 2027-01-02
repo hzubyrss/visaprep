@@ -144,7 +144,7 @@ const HINDI_FAQS = [
   },
   {
     q: "Can H-1B or F-1 children living in the USA set this up for parents in India?",
-    a: "Absolutely. Sons and daughters in the U.S., UK, or Canada frequently open an account, add a $5 (~₹423) 4-Credit Trial Pack or $15 (~₹1,268) 10-Credit Intensive Pack, and share the passwordless login code with parents in India so they can practice straight from Chrome on Android or Safari on iPhone.",
+    a: "Absolutely. Sons and daughters in the U.S., UK, or Canada frequently open an account, add a $5 (~₹423) 2-Credit Trial Pack or $15 (~₹1,268) 10-Credit Intensive Pack, and share the passwordless login code with parents in India so they can practice straight from Chrome on Android or Safari on iPhone.",
   },
   {
     q: "What is the cost in Indian Rupees (INR), and is there a coupon code?",
@@ -299,7 +299,7 @@ export default function VisaInterviewPreparationInHindiPage() {
                 <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold text-[#0F172A]">
                   {[
                     "1 Free 3-Minute Diagnostic",
-                    "$5 (~₹423) 4-Credit Trial Pack",
+                    "$5 (~₹423) 2-Credit Trial Pack",
                     "Code VISAIN10 (10% OFF)",
                     "Zero App Store Download Needed",
                   ].map((pill) => (

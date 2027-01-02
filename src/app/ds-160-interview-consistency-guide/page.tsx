@@ -538,8 +538,8 @@ export default function Ds160InterviewConsistencyGuidePage() {
                   <p className="mt-3 text-sm leading-7 text-slate-200">
                     Reading your DS-160 silently feels easy—speaking exact figures out loud when an
                     officer interrupts is different. Start with{" "}
-                    <strong>1 Free 3-Minute Diagnostic</strong>, or run 4 to 10 full simulations with
-                    our <strong>$5 Trial Pack</strong> or <strong>$15 Intensive Pack</strong>.
+                    <strong>1 Free 3-Minute Diagnostic</strong>, or run 1 to 5 full simulations with
+                    our <strong>$5 1-Interview Trial Pack</strong> or <strong>$15 10-Credit Pack</strong>.
                   </p>
                 </div>
                 <div className="flex flex-col gap-3 lg:col-span-5">

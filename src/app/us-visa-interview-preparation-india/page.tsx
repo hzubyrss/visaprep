@@ -95,7 +95,7 @@ const INDIA_US_VISA_CONFIG: LandingPageConfig = {
     {
       eyebrow: "Student-Friendly INR Ref.",
       title: "From $5 (~₹423) Trial Pack",
-      detail: "Includes 1 Free 3-Min Diagnostic, $5 (~₹423) 4-Credit Trial & $15 (~₹1,268) 10-Credit Pack—save 10% with VISAIN10.",
+      detail: "Includes 1 Free 3-Min Diagnostic, $5 (~₹423) 2-Credit Trial & $15 (~₹1,268) 10-Credit Pack—save 10% with VISAIN10.",
       icon: "shield",
     },
   ],
@@ -301,7 +301,7 @@ const INDIA_US_VISA_CONFIG: LandingPageConfig = {
       badge: "Affordable One-Time Packs (INR Reference)",
       title: "100x More Affordable Than $350+ Ex-Officer Coaching Calls",
       description:
-        "Run 1 Free 3-Minute Diagnostic first. When you are ready for full multi-round simulations before Hyderabad, Mumbai, Delhi, Chennai, or Kolkata interview week, pick the $5 (~₹423) 4-Credit Trial Pack or $15 (~₹1,268) 10-Credit Intensive Pack (or $39 for 30 credits, Starter $19/mo, Pro $49/mo). Use code VISAIN10 at checkout for 10% OFF.",
+        "Run 1 Free 3-Minute Diagnostic first. When you are ready for full multi-round simulations before Hyderabad, Mumbai, Delhi, Chennai, or Kolkata interview week, pick the $5 (~₹423) 2-Credit Trial Pack or $15 (~₹1,268) 10-Credit Intensive Pack (or $39 for 30 credits, Starter $19/mo, Pro $49/mo). Use code VISAIN10 at checkout for 10% OFF.",
       bullets: [
         "No forced auto-renewing subscription on one-time credit packs",
         "International Visa/Mastercard debit & credit cards accepted via Stripe",
@@ -431,7 +431,7 @@ const INDIA_US_VISA_CONFIG: LandingPageConfig = {
       "Every session replicates real consular questioning, generates a complete spoken transcript, and tracks your score trajectory across repeat rehearsals.",
     highlights: [
       "1 Free 3-Minute Diagnostic session before spending a single rupee",
-      "$5 (~₹423) 4-Credit Trial & $15 (~₹1,268) 10-Credit Pack (save 10% with VISAIN10)",
+      "$5 (~₹423) 2-Credit Trial & $15 (~₹1,268) 10-Credit Pack (save 10% with VISAIN10)",
       "Dedicated tracks for F-1, B1/B2, H-1B/L-1, plus UK, Canada, Australia & Schengen",
       "Cross-check your DS-160 answers with our 15-Field Consistency Guide",
     ],

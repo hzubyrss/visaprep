@@ -299,7 +299,7 @@ export default function VisaInterviewPreparationInUrduPage() {
                 <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold text-[#0F172A]">
                   {[
                     "1 Free 3-Minute Diagnostic",
-                    "$5 (~PKR 1,390) 4-Credit Trial Pack",
+                    "$5 (~PKR 1,390) 2-Credit Trial Pack",
                     "Code VISAPAK10 (10% OFF)",
                     "Works on Android, iPhone & Laptop",
                   ].map((pill) => (
