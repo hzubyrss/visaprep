@@ -7,7 +7,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Prepare for Schengen Type C short-stay visa interviews and embassy verification calls. Practice main-destination itineraries, leave NOCs, and return ties.",
   path: "/visa-interview/schengen",
-  image: "/hero/practice-schengen-visa.webp",
+  image: "/images/landing/schengen-hero-bg.webp",
   imageAlt: "Traveler rehearsing Schengen Type C short-stay embassy interview questions",
 });
 
@@ -15,6 +15,14 @@ export default function SchengenVisaPage() {
   return (
     <VisaTrackLanding
       canonicalPath="/visa-interview/schengen"
+      heroVariant="cinematic"
+      floatingPrompt={{
+        eyebrow: "Schengen Type C Check",
+        question: "Which country is your main destination, how many nights are booked, and when do you resume work?",
+        metricLabel: "Consular Focus",
+        metricValue: "Night Split • Leave NOC • 90/180 Rule",
+        statusLabel: "Schengen Ready",
+      }}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -28,7 +36,7 @@ export default function SchengenVisaPage() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-schengen-visa.webp"
+      imageSrc="/images/landing/schengen-hero-bg.webp"
       imageAlt="Traveler rehearsing Schengen Type C short-stay visa questions in a quiet home study"
       imageBadge="29 Schengen States • Type C Prep"
       highlights={["Main-Destination Night Split", "Employer Leave NOC & Funds", "90/180-Day Short-Stay Rules"]}

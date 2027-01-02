@@ -10,7 +10,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Simulate real US embassy F-1 student visa questions on study plans, finances, and home-country ties with instant AI rubric scoring.",
   path: "/f1-visa",
-  image: "/hero/practice-f1-student.jpg",
+  image: "/images/landing/f1-hero-bg.webp",
   imageAlt: "Student practicing US F-1 visa mock interview with AI feedback on VisaPrepAI",
 });
 
@@ -18,6 +18,14 @@ export default function F1VisaLandingPage() {
   return (
     <VisaTrackLanding
       canonicalPath="/f1-visa"
+      heroVariant="cinematic"
+      floatingPrompt={{
+        eyebrow: "F-1 Consular Prompt",
+        question: "Why did you choose this U.S. university, and how are your Form I-20 costs funded?",
+        metricLabel: "AI Rubric Focus",
+        metricValue: "Academic Fit • I-20 Math • 214(b) Ties",
+        statusLabel: "F-1 Voice Ready",
+      }}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -34,7 +42,7 @@ export default function F1VisaLandingPage() {
         label: "Read 25 F-1 Questions Guide",
         href: "/f1-visa-interview-questions",
       }}
-      imageSrc="/hero/practice-f1-student.jpg"
+      imageSrc="/images/landing/f1-hero-bg.webp"
       imageAlt="Student applicant rehearsing US F-1 visa questions out loud with AI rubric feedback"
       imageBadge="F-1 AI Rubric Scoring"
       highlights={[

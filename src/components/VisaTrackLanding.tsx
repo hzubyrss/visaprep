@@ -3,20 +3,20 @@ import {
   AlertTriangle,
   ArrowRight,
   BarChart3,
-  BookOpen,
   CheckCircle2,
   ClipboardCheck,
-  Clock,
   FileCheck2,
-  HelpCircle,
   Languages,
-  MessageSquare,
-  ShieldAlert,
   Sparkles,
 } from "lucide-react";
-import { PageHeroBanner } from "@/components/PageHeroBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { LandingFaqSection } from "@/components/landing/LandingFaqSection";
+import { LandingFinalCtaBanner } from "@/components/landing/LandingFinalCtaBanner";
+import { LandingHero } from "@/components/landing/LandingHero";
+import { LandingInteractiveAnswerLab } from "@/components/landing/LandingInteractiveAnswerLab";
+import { LandingProductShowcase } from "@/components/landing/LandingProductShowcase";
+import type { HeroVariant, LandingHeroConfig } from "@/components/landing/types";
 import { SITE_URL } from "@/lib/site";
 
 export interface VisaFocusCard {
@@ -49,6 +49,9 @@ export interface VisaRelatedLink {
 export interface VisaTrackLandingProps {
   canonicalPath: string;
   breadcrumbs: { label: string; href?: string }[];
+  heroVariant?: HeroVariant;
+  floatingPrompt?: LandingHeroConfig["floatingPrompt"];
+  productPreviewSrc?: string;
   badge: string;
   title: string;
   description: string;
@@ -69,7 +72,7 @@ export interface VisaTrackLandingProps {
   focusSectionSubtitle: string;
   focusAreas: VisaFocusCard[];
 
-  /* Subtracks / Categories (Optional, great for /visa-interview/usa hub) */
+  /* Subtracks / Categories (Optional) */
   subTracks?: {
     code: string;
     title: string;
@@ -97,6 +100,9 @@ export interface VisaTrackLandingProps {
 
 export function VisaTrackLanding(props: VisaTrackLandingProps) {
   const canonicalUrl = `${SITE_URL}${props.canonicalPath}`;
+  const heroVariant: HeroVariant = props.heroVariant || "cinematic";
+
+  const normalizedPrimaryHref = props.primaryCta.href.replace(/^\/register/, "/login");
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -137,6 +143,21 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
     areaServed: "Worldwide",
   };
 
+  const answerScenarios = props.answerComparisons.map((item, idx) => ({
+    id: `prompt-${idx + 1}`,
+    category: `Prompt #${idx + 1}`,
+    question: item.question,
+    officerContext:
+      "Compare vague, unverified phrasing against a concise, factual answer aligned with your application documents.",
+    weakAnswer: item.weakExample,
+    weakIssue:
+      "Vague or incomplete statements invite skeptical follow-ups and undermine confidence during brief consular exchanges.",
+    strongAnswer: item.strongApproach,
+    whyItWorks:
+      "Leads directly with specific, verifiable facts—matching your submitted forms in 2 to 3 crisp spoken sentences.",
+    idealPacing: "12–18 seconds",
+  }));
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#0F172A]">
       <script
@@ -152,36 +173,45 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
       />
 
-      <SiteHeader overlayHero />
+      <SiteHeader overlayHero={heroVariant === "split"} />
 
       <main id="main-content" className="flex-1">
-        {/* 1. Modern Architectural Hero Banner */}
-        <PageHeroBanner
+        {/* 1. Distinct Full-Bleed Nano Banana Hero Section */}
+        <LandingHero
+          pagePath={props.canonicalPath}
           breadcrumbs={props.breadcrumbs}
-          badge={props.badge}
-          title={props.title}
-          description={props.description}
-          primaryCta={props.primaryCta}
-          secondaryCta={props.secondaryCta}
-          imageSrc={props.imageSrc}
-          imageAlt={props.imageAlt}
-          imageBadge={props.imageBadge}
-          highlights={props.highlights}
+          hero={{
+            variant: heroVariant,
+            badge: props.badge,
+            title: props.title,
+            description: props.description,
+            primaryCta: {
+              label: props.primaryCta.label,
+              href: normalizedPrimaryHref,
+            },
+            secondaryCta: props.secondaryCta,
+            benefits: props.highlights,
+            imageSrc: props.imageSrc,
+            imageAlt: props.imageAlt,
+            imageBadge: props.imageBadge,
+            floatingPrompt: props.floatingPrompt,
+            productPreviewSrc: props.productPreviewSrc,
+          }}
         />
 
-        {/* 2. AEO Quick Summary & Structured Key Facts (Ideal for Search & AI Platforms) */}
-        <section className="border-b border-[#E2E8F0] bg-white py-12">
+        {/* 2. Topic Introduction & Structured Key Facts */}
+        <section className="border-b border-[#E2E8F0] bg-white py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 rounded-3xl border border-[#DBEAFE] bg-gradient-to-br from-[#F8FAFC] to-white p-6 shadow-2xs sm:p-9 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Quick Interview Summary
+                  <span>Quick Interview Summary</span>
                 </div>
-                <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#0F172A]">
+                <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                   {props.aeoSummaryTitle}
                 </h2>
-                <p className="mt-3 text-sm leading-7 text-[#475569] sm:text-[15px]">
+                <p className="mt-3.5 text-sm leading-7 text-[#475569] sm:text-[15.5px]">
                   {props.aeoDirectAnswer}
                 </p>
               </div>
@@ -203,7 +233,7 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
           </div>
         </section>
 
-        {/* Optional Subtracks Showcase (e.g. USA B1/B2, F-1, J-1, H-1B) */}
+        {/* Optional Subtracks Showcase */}
         {props.subTracks && props.subTracks.length > 0 && (
           <section className="border-b border-[#E2E8F0] bg-[#F8FAFC] py-14">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -211,7 +241,7 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
                 <div className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
                   Available Simulation Tracks
                 </div>
-                <h2 className="mt-2 text-2xl font-bold text-[#0F172A] sm:text-3xl">
+                <h2 className="mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl">
                   Select Your Specific Visa Category
                 </h2>
               </div>
@@ -219,7 +249,7 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
                 {props.subTracks.map((sub) => (
                   <Link
                     key={sub.code}
-                    href={sub.href}
+                    href={sub.href.replace(/^\/register/, "/login")}
                     className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:shadow-md"
                   >
                     <div>
@@ -241,33 +271,50 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
           </section>
         )}
 
-        {/* 3. Core Evaluation Focus Grid */}
-        <section className="bg-white py-16">
+        {/* 3. Interactive Before/After Answer Coaching Lab */}
+        <LandingInteractiveAnswerLab
+          pagePath={props.canonicalPath}
+          config={{
+            eyebrow: "Interactive Answer Coaching Lab",
+            title: props.qaSectionTitle,
+            subtitle:
+              "Click each sample question below to compare a vague, nervous answer with a clear, direct response grounded in your real facts.",
+            scenarios: answerScenarios,
+            practiceCta: {
+              label: props.primaryCta.label,
+              href: normalizedPrimaryHref,
+              location: "track_answer_lab_cta",
+            },
+          }}
+        />
+
+        {/* 4. Asymmetric Evaluation Focus Section */}
+        <section className="bg-white py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                What Officers Evaluate
+                <ClipboardCheck className="h-4 w-4" />
+                <span>What Officers Evaluate</span>
               </div>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                 {props.focusSectionTitle}
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#64748B]">{props.focusSectionSubtitle}</p>
+              <p className="mt-2 text-sm leading-6 text-[#475569]">{props.focusSectionSubtitle}</p>
             </div>
 
             <div className="mt-9 grid gap-5 sm:grid-cols-2">
-              {props.focusAreas.map((area) => (
+              {props.focusAreas.map((area, idx) => (
                 <div
                   key={area.title}
-                  className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 transition hover:border-[#2563EB]/30 hover:bg-white hover:shadow-sm"
+                  className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 transition hover:border-[#2563EB]/35 hover:bg-white hover:shadow-sm"
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0D9488]">
-                      <CheckCircle2 className="h-4.5 w-4.5" />
+                  <div className="flex items-start gap-3.5">
+                    <span className="font-mono text-xl font-extrabold text-[#2563EB]">
+                      0{idx + 1}
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-[#0F172A]">{area.title}</h3>
-                      <p className="mt-1.5 text-sm leading-6 text-[#64748B]">{area.detail}</p>
+                      <h3 className="text-base font-extrabold text-[#0F172A]">{area.title}</h3>
+                      <p className="mt-1.5 text-sm leading-6 text-[#475569]">{area.detail}</p>
                     </div>
                   </div>
                 </div>
@@ -276,88 +323,86 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
           </div>
         </section>
 
-        {/* 4. Real Question Coaching: Weak vs. Strong Answers */}
-        <section className="border-y border-[#E2E8F0] bg-[#F8FAFC] py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                <MessageSquare className="h-3.5 w-3.5" />
-                Answer Framework Examples
-              </div>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-                {props.qaSectionTitle}
-              </h2>
-              <p className="mt-2 text-sm text-[#64748B]">
-                Compare vague, nervous phrasing with clear 2-to-3 sentence responses grounded in your real profile.
-              </p>
-            </div>
+        {/* 5. Dark-Navy Atmospheric Real Product Experience Showcase */}
+        <LandingProductShowcase
+          pagePath={props.canonicalPath}
+          config={{
+            eyebrow: "Inside VisaPrepAI",
+            title: "Rehearse Out Loud With Instant Structured Scoring",
+            subtitle:
+              "Preview real product screens from VisaPrepAI. Practice natural voice conversations, catch factual mismatches early, and review concrete answer improvements after every run.",
+            highlights: [
+              "Adaptive follow-up questions tailored to your exact preparation profile",
+              "Instant rubric scores, consistency checks & stronger phrasing tips",
+              "11 practice languages supported (English, Urdu, Hindi, Arabic & more)",
+              "Seamless access across Web Browser and Android Mobile App",
+            ],
+            screens: [
+              {
+                id: "readiness-report",
+                label: "Readiness Report",
+                title: "Detailed Post-Session Readiness Rubric",
+                caption:
+                  "Review dimension-by-dimension clarity, consistency checks, and targeted improvement suggestions immediately.",
+                src: "/media/screenshots/visaprep-report.webp",
+                alt: "VisaPrepAI structured readiness score report",
+              },
+              {
+                id: "guided-setup",
+                label: "Guided Setup",
+                title: "Country, Visa Track & Profile Setup",
+                caption:
+                  "Configure your destination embassy, visa category, and language in under a minute without sharing sensitive IDs.",
+                src: "/media/screenshots/visaprep-setup-hi.webp",
+                alt: "VisaPrepAI guided setup wizard",
+              },
+              {
+                id: "voice-room",
+                label: "Voice Room",
+                title: "Live AI Voice Interview Room",
+                caption:
+                  "Speak directly with a calm, realistic AI interviewer built for concise real-world consular pacing.",
+                src: "/media/screenshots/visaprep-interview-room.webp",
+                alt: "VisaPrepAI live voice mock interview room",
+              },
+            ],
+            primaryCta: {
+              label: props.primaryCta.label,
+              href: normalizedPrimaryHref,
+              location: "track_product_showcase_primary",
+            },
+            secondaryCta: {
+              label: "Compare Plans",
+              href: "/pricing",
+              location: "track_product_showcase_pricing",
+            },
+          }}
+        />
 
-            <div className="mt-9 space-y-5">
-              {props.answerComparisons.map((item, idx) => (
-                <article
-                  key={item.question}
-                  className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xs"
-                >
-                  <div className="border-b border-[#E2E8F0] bg-[#F8FAFC]/80 px-6 py-4">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
-                      Sample Officer Prompt #{idx + 1}
-                    </span>
-                    <h3 className="mt-1 text-base font-bold text-[#0F172A]">
-                      &ldquo;{item.question}&rdquo;
-                    </h3>
-                  </div>
-
-                  <div className="grid divide-y divide-[#E2E8F0] md:grid-cols-2 md:divide-x md:divide-y-0">
-                    <div className="p-5 sm:p-6">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
-                        <AlertTriangle className="h-3 w-3" />
-                        Avoid Vague Answers
-                      </div>
-                      <p className="mt-2.5 text-sm leading-6 text-[#64748B]">
-                        {item.weakExample}
-                      </p>
-                    </div>
-
-                    <div className="bg-[#F0FDFA]/30 p-5 sm:p-6">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0D9488]">
-                        <CheckCircle2 className="h-3 w-3" />
-                        Clear, Direct Approach
-                      </div>
-                      <p className="mt-2.5 text-sm leading-6 text-[#0F172A]">
-                        {item.strongApproach}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Rubric Scoring & Common Pitfalls */}
-        <section className="bg-white py-16">
+        {/* 6. Rubric Scoring & Common Pitfalls */}
+        <section className="border-b border-[#E2E8F0] bg-[#F8FAFC] py-16 sm:py-20">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-            <div className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-7">
+            <div className="rounded-3xl border border-[#DBEAFE] bg-white p-7 shadow-2xs">
               <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
                 <BarChart3 className="h-3.5 w-3.5" />
-                VisaPrep Assessment Rubric
+                <span>VisaPrepAI Assessment Rubric</span>
               </div>
-              <h2 className="mt-2 text-2xl font-bold text-[#0F172A]">
+              <h2 className="mt-2 text-2xl font-extrabold text-[#0F172A]">
                 How Your Session Report Scores Readiness
               </h2>
-              <div className="mt-6 space-y-4">
+              <div className="mt-6 space-y-3.5">
                 {props.rubricDimensions.map((dim) => (
                   <div
                     key={dim.name}
-                    className="rounded-2xl border border-[#E2E8F0] bg-white p-4"
+                    className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-[#0F172A]">{dim.name}</span>
-                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB]">
+                      <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
                         {dim.weightNote}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-5 text-[#64748B]">{dim.focus}</p>
+                    <p className="mt-1.5 text-xs leading-5 text-[#475569]">{dim.focus}</p>
                   </div>
                 ))}
               </div>
@@ -367,9 +412,9 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700">
                   <FileCheck2 className="h-3.5 w-3.5" />
-                  Frequent Interview Pitfalls
+                  <span>Frequent Interview Pitfalls</span>
                 </div>
-                <h2 className="mt-2 text-2xl font-bold text-[#0F172A]">
+                <h2 className="mt-2 text-2xl font-extrabold text-[#0F172A]">
                   Mistakes This Simulation Catches Early
                 </h2>
                 <ul className="mt-6 space-y-3">
@@ -385,7 +430,7 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
                 </ul>
               </div>
 
-              <div className="mt-6 rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF]/60 p-4 text-xs leading-5 text-[#1E3A8A]">
+              <div className="mt-6 rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF]/75 p-4 text-xs leading-5 text-[#1E3A8A]">
                 <div className="flex items-center gap-1.5 font-bold">
                   <Languages className="h-4 w-4 text-[#2563EB]" />
                   <span>11 Live Practice Languages Supported</span>
@@ -399,115 +444,44 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
           </div>
         </section>
 
-        {/* 6. Comprehensive AEO FAQ Accordion / Cards */}
-        <section className="border-t border-[#E2E8F0] bg-[#F8FAFC] py-16">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0D9488]">
-                <HelpCircle className="h-3.5 w-3.5" />
-                Frequently Asked Questions
-              </div>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-                {props.faqHeading}
-              </h2>
-            </div>
+        {/* 7. Interactive Accessible FAQ Accordion */}
+        <LandingFaqSection
+          config={{
+            eyebrow: "Frequently Asked Questions",
+            heading: props.faqHeading,
+            items: props.faqs,
+          }}
+        />
 
-            <div className="mt-8 space-y-4">
-              {props.faqs.map((faq) => (
-                <article
-                  key={faq.q}
-                  className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs"
-                >
-                  <h3 className="text-base font-bold text-[#0F172A]">{faq.q}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#475569]">{faq.a}</p>
-                </article>
-              ))}
-            </div>
-
-            {/* Educational Disclaimer */}
-            <div className="mt-8 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs leading-5 text-amber-950">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
-              <div>
-                <strong>Independent Educational Disclaimer:</strong> {props.disclaimerText}
-              </div>
-            </div>
-
-            {/* Related Tracks & Helpful Guides */}
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6">
-                <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                  <Clock className="h-4 w-4 text-[#2563EB]" />
-                  Explore Other Visa Tracks
-                </h3>
-                <div className="mt-4 space-y-2.5">
-                  {props.relatedTracks.map((rel) => (
-                    <Link
-                      key={rel.href}
-                      href={rel.href}
-                      className="flex items-center justify-between rounded-xl border border-[#E2E8F0] px-4 py-2.5 transition hover:border-[#2563EB]/40 hover:bg-[#F8FAFC]"
-                    >
-                      <div>
-                        <div className="text-sm font-semibold text-[#0F172A]">{rel.label}</div>
-                        <div className="text-xs text-[#64748B]">{rel.desc}</div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[#2563EB]" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-2xl bg-[#2563EB] p-7 text-white shadow-sm">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Free Account Setup &bull; Pro &amp; Packs Available
-                  </span>
-                  <h3 className="mt-3 text-xl font-extrabold">
-                    Practice This Visa Interview Out Loud Now
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-blue-100">
-                    Sign in with a 6-digit Email verification code, save your applicant profile, and
-                    launch tailored voice practice with a Pro plan or Credit Pack.
-                  </p>
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    href={props.primaryCta.href}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#2563EB] transition hover:bg-blue-50"
-                  >
-                    Start Practicing Now
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href="/pricing"
-                    className="inline-flex items-center rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-                  >
-                    Compare Plans
-                  </Link>
-                </div>
-
-                {props.relatedArticles && props.relatedArticles.length > 0 && (
-                  <div className="mt-6 border-t border-white/20 pt-4">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-200">
-                      <BookOpen className="h-3.5 w-3.5" />
-                      Recommended Reading
-                    </div>
-                    <ul className="mt-2 space-y-1.5 text-xs">
-                      {props.relatedArticles.map((art) => (
-                        <li key={art.href}>
-                          <Link href={art.href} className="text-white/95 underline-offset-2 hover:underline">
-                            {art.title} &rarr;
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* 8. Full-Width Atmospheric Final Conversion Banner + Related Guides + Disclaimer */}
+        <LandingFinalCtaBanner
+          pagePath={props.canonicalPath}
+          config={{
+            eyebrow: "Free Account Setup • Pro & Credit Packs Available",
+            title: "Practice This Visa Interview Out Loud Now",
+            description:
+              "Sign in with a 6-digit email verification code, save your applicant profile, and rehearse tailored voice follow-ups before appointment day.",
+            primaryCta: {
+              label: props.primaryCta.label,
+              href: normalizedPrimaryHref,
+              location: "track_final_cta_primary",
+            },
+            secondaryCta: {
+              label: "Compare Plans",
+              href: "/pricing",
+              location: "track_final_cta_pricing",
+            },
+            reassurancePoints: [
+              "Free passwordless signup",
+              "Web & Android mobile app",
+              "Instant structured feedback",
+            ],
+            backgroundImageSrc: "/marketing/cta_airplane_sky.webp",
+            relatedTracks: props.relatedTracks,
+            relatedArticles: props.relatedArticles,
+            disclaimerText: props.disclaimerText,
+          }}
+        />
       </main>
 
       <SiteFooter />

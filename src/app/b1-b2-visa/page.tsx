@@ -10,7 +10,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Prepare for US B1/B2 visitor visa interview questions with realistic consular follow-ups and clear answer improvement tips.",
   path: "/b1-b2-visa",
-  image: "/hero/practice-us-b1b2.jpg",
+  image: "/images/landing/b1b2-hero-bg.webp",
   imageAlt: "Applicant practicing US B1/B2 visitor visa interview questions with AI feedback",
 });
 
@@ -18,6 +18,14 @@ export default function B1B2VisaLandingPage() {
   return (
     <VisaTrackLanding
       canonicalPath="/b1-b2-visa"
+      heroVariant="editorial"
+      floatingPrompt={{
+        eyebrow: "B1/B2 Window Prompt",
+        question: "What is the exact purpose of your visit, how long will you stay, and who is paying?",
+        metricLabel: "Consular Pacing",
+        metricValue: "DS-160 Match • 10–20s Direct Reply",
+        statusLabel: "B1/B2 Ready",
+      }}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -31,7 +39,7 @@ export default function B1B2VisaLandingPage() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Db1-b2",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-us-b1b2.jpg"
+      imageSrc="/images/landing/b1b2-hero-bg.webp"
       imageAlt="Applicant preparing for US B1/B2 tourist and business visa interview on VisaPrepAI"
       imageBadge="B1/B2 Consular Simulator"
       highlights={[

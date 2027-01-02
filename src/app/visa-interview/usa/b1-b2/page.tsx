@@ -7,7 +7,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Prepare for your US B1/B2 tourist or business visa interview with realistic AI voice practice, DS-160 consistency checks, and sample answers.",
   path: "/visa-interview/usa/b1-b2",
-  image: "/hero/practice-us-b1b2.jpg",
+  image: "/images/landing/b1b2-hero-bg.webp",
   imageAlt: "Applicant practicing US B1/B2 tourist and business visa answers on VisaPrepAI",
 });
 
@@ -15,6 +15,7 @@ export default function UsB1B2Page() {
   return (
     <VisaTrackLanding
       canonicalPath="/visa-interview/usa/b1-b2"
+      heroVariant="cinematic"
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -29,7 +30,7 @@ export default function UsB1B2Page() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Db1-b2",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-us-b1b2.jpg"
+      imageSrc="/images/landing/b1b2-hero-bg.webp"
       imageAlt="Applicant practicing US B1/B2 tourist and business visa answers out loud on VisaPrep"
       imageBadge="B1/B2 Consular Simulation"
       highlights={["Purpose & Itinerary", "Sponsor & Income Alignment", "Strong Return Ties"]}

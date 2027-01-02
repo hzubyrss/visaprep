@@ -7,7 +7,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Practice Australia Subclass 500 Genuine Student (GS) and Subclass 600 Visitor visa verification interviews with AI voice coaching and feedback.",
   path: "/visa-interview/australia",
-  image: "/hero/practice-f1-student.jpg",
+  image: "/images/landing/australia-hero-bg.webp",
   imageAlt: "Applicant rehearsing Australia Subclass 500 Genuine Student and Subclass 600 Visitor visa questions",
 });
 
@@ -15,6 +15,14 @@ export default function AustraliaVisaPage() {
   return (
     <VisaTrackLanding
       canonicalPath="/visa-interview/australia"
+      heroVariant="editorial"
+      floatingPrompt={{
+        eyebrow: "Genuine Student (GS) Call",
+        question: "How does this Australian degree support your career plan back home, and who funds your CoE?",
+        metricLabel: "Home Affairs Focus",
+        metricValue: "Subclass 500 GS • CoE & Living Funds",
+        statusLabel: "AU Ready",
+      }}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -28,7 +36,7 @@ export default function AustraliaVisaPage() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-f1-student.jpg"
+      imageSrc="/images/landing/australia-hero-bg.webp"
       imageAlt="Applicant rehearsing Australian Subclass 500 Genuine Student and Subclass 600 Visitor interview questions"
       imageBadge="Genuine Student (GS) & Visitor Prep"
       highlights={["Subclass 500 GS Criteria", "CoE & Living Funds Math", "Subclass 600 Visitor Ties"]}

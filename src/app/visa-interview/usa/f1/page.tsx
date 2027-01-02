@@ -7,7 +7,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Practice US F-1 student visa interviews out loud. Rehearse university fit, Form I-20 funding breakdown, and post-graduation home career goals.",
   path: "/visa-interview/usa/f1",
-  image: "/hero/practice-f1-student.jpg",
+  image: "/images/landing/f1-hero-bg.webp",
   imageAlt: "University applicant rehearsing US F-1 student visa questions out loud",
 });
 
@@ -15,6 +15,8 @@ export default function UsF1Page() {
   return (
     <VisaTrackLanding
       canonicalPath="/visa-interview/usa/f1"
+      heroVariant="product"
+      productPreviewSrc="/media/screenshots/visaprep-report.webp"
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -29,7 +31,7 @@ export default function UsF1Page() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Df1",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-f1-student.jpg"
+      imageSrc="/images/landing/f1-hero-bg.webp"
       imageAlt="University applicant rehearsing US F-1 student visa questions out loud"
       imageBadge="F-1 Academic & I-20 Focus"
       highlights={["University & Major Fit", "Form I-20 Funding Clarity", "Home Career Intent"]}

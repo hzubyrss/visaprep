@@ -7,7 +7,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Practice UK Student Route credibility interviews and Standard Visitor questions out loud. Rehearse CAS modules, UKVI funds, and return ties.",
   path: "/visa-interview/uk",
-  image: "/hero/practice-uk-visa.jpg",
+  image: "/images/landing/uk-hero-bg.webp",
   imageAlt: "Applicant preparing for a UKVI Student Route credibility interview",
 });
 
@@ -15,6 +15,14 @@ export default function UkVisaPage() {
   return (
     <VisaTrackLanding
       canonicalPath="/visa-interview/uk"
+      heroVariant="cinematic"
+      floatingPrompt={{
+        eyebrow: "UKVI Credibility Prompt",
+        question: "Can you name core modules on your CAS syllabus and explain your UK living budget?",
+        metricLabel: "UKVI Focus",
+        metricValue: "CAS Modules • Genuine Student Check",
+        statusLabel: "UKVI Ready",
+      }}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -28,7 +36,7 @@ export default function UkVisaPage() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Duk-student",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-uk-visa.jpg"
+      imageSrc="/images/landing/uk-hero-bg.webp"
       imageAlt="Applicant preparing for a UKVI Student Route credibility interview on laptop"
       imageBadge="UKVI Credibility Alignment"
       highlights={["CAS Module Fluency", "Tuition & Maintenance Clarity", "Genuine Student Focus"]}

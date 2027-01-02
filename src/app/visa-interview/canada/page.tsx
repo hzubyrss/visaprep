@@ -7,7 +7,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Prepare for Canadian Study Permit verification calls, Visitor Visa (TRV) checks, and CBSA Port-of-Entry arrival questions with AI feedback.",
   path: "/visa-interview/canada",
-  image: "/hero/practice-canada-visa.jpg",
+  image: "/images/landing/canada-hero-bg.webp",
   imageAlt: "Applicant rehearsing Canadian Study Permit and Visitor Visa TRV questions",
 });
 
@@ -15,6 +15,14 @@ export default function CanadaVisaPage() {
   return (
     <VisaTrackLanding
       canonicalPath="/visa-interview/canada"
+      heroVariant="cinematic"
+      floatingPrompt={{
+        eyebrow: "IRCC & CBSA Prompt",
+        question: "Why did you choose this Canadian DLI program, and how are your tuition and GIC funded?",
+        metricLabel: "Canada Focus",
+        metricValue: "LOA / SOP Alignment • CBSA Arrival",
+        statusLabel: "IRCC Ready",
+      }}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -28,7 +36,7 @@ export default function CanadaVisaPage() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Dcanada",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-canada-visa.jpg"
+      imageSrc="/images/landing/canada-hero-bg.webp"
       imageAlt="Applicant rehearsing Canadian Study Permit and Visitor Visa TRV questions on laptop"
       imageBadge="IRCC & CBSA Border Simulation"
       highlights={["DLI Study Rationale", "GIC & Proof of Funds", "CBSA Port-of-Entry Prep"]}

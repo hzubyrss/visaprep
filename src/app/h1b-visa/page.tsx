@@ -10,7 +10,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Practice real US H-1B specialty occupation visa officer questions on role duties, employer petition, and credentials with AI feedback.",
   path: "/h1b-visa",
-  image: "/hero/practice-job-interview.jpg",
+  image: "/images/landing/h1b-hero-bg.webp",
   imageAlt: "Technology professional practicing US H-1B specialty occupation visa interview questions",
 });
 
@@ -18,6 +18,14 @@ export default function H1BVisaLandingPage() {
   return (
     <VisaTrackLanding
       canonicalPath="/h1b-visa"
+      heroVariant="cinematic"
+      floatingPrompt={{
+        eyebrow: "H-1B Stamping Prompt",
+        question: "Walk me through your specialty occupation duties and who supervises your daily work.",
+        metricLabel: "Petition Alignment",
+        metricValue: "Form I-129 • LCA Wage & Worksite",
+        statusLabel: "H-1B Ready",
+      }}
       breadcrumbs={[
         { label: "Home", href: "/" },
         { label: "Visa Preparation", href: "/visa-interview" },
@@ -31,7 +39,7 @@ export default function H1BVisaLandingPage() {
         href: "/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Demployment",
       }}
       secondaryCta={{ label: "Try Interactive Demo", href: "/demo" }}
-      imageSrc="/hero/practice-job-interview.jpg"
+      imageSrc="/images/landing/h1b-hero-bg.webp"
       imageAlt="Professional practicing H-1B specialty occupation visa interview answers on VisaPrepAI"
       imageBadge="H-1B Specialty Occupation Prep"
       highlights={[
