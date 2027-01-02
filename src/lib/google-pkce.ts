@@ -105,5 +105,7 @@ export async function startVisaPrepGoogleSignIn(options: {
     query.set("partner_lead_token", options.partnerLeadToken.trim());
   }
 
-  window.location.assign(`/api/v1/auth/google/redirect?${query.toString()}`);
+  window.location.assign(
+    `${window.location.origin}/api/v1/auth/google/redirect?${query.toString()}`,
+  );
 }

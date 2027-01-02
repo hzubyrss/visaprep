@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 interface VisaPrepLogoProps {
@@ -20,11 +21,13 @@ export function VisaPrepLogo({
 
   const content = (
     <span className="inline-flex items-center group">
-      <img
+      <Image
         src={src}
         alt="VisaPrepAI — Practice, Prepare, Pass with Confidence"
         width={size === "sm" ? 132 : 148}
         height={size === "sm" ? 40 : 45}
+        unoptimized
+        priority={size === "md"}
         className={`${heightClass} w-auto object-contain transition-transform duration-200 group-hover:scale-[1.015]`}
       />
     </span>
