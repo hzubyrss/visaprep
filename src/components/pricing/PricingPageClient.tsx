@@ -484,7 +484,7 @@ export function PricingPageClient({
                     </div>
                   )}
 
-                  <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <div className="flex flex-1 flex-col p-6 md:p-5 lg:p-7">
                     {/* Card Header: Icon + Plan Name + Short Subtitle */}
                     <div className="flex items-center gap-3.5">
                       <span
@@ -499,7 +499,7 @@ export function PricingPageClient({
                           {plan.name}
                         </h2>
                         {plan.description && (
-                          <p className="mt-0.5 truncate text-xs font-medium text-[#475569]">
+                          <p className="mt-0.5 text-xs leading-snug font-medium text-[#475569]">
                             {plan.description}
                           </p>
                         )}
