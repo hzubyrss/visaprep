@@ -39,6 +39,8 @@ export interface CatalogPlan {
   price_cents: number;
   currency: string;
   monthly_credits: number;
+  credits_per_interview?: number;
+  included_interviews?: number;
   max_session_minutes: number;
   speaking_minutes_allowance?: number;
   daily_minutes_limit?: number;
