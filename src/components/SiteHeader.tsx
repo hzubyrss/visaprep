@@ -9,7 +9,6 @@ import {
   ChevronDown,
   CreditCard,
   Globe,
-  Home,
   Menu,
   ShieldCheck,
   Sparkles,
@@ -102,7 +101,6 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const [resourcesExpanded, setResourcesExpanded] = useState(false);
   const { currency, setCurrency } = useCurrency();
 
-  const isHome = pathname === "/";
   const isVisaActive = pathname === "/visa-interview" || pathname?.startsWith("/visa-interview/");
   const isPricing = pathname === "/pricing";
   const isResourceActive =
@@ -115,9 +113,11 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
     pathname?.startsWith("/blog/");
 
   useEffect(() => {
-    setMobileOpen(false);
-    setVisaExpanded(false);
-    setResourcesExpanded(false);
+    queueMicrotask(() => {
+      setMobileOpen(false);
+      setVisaExpanded(false);
+      setResourcesExpanded(false);
+    });
   }, [pathname]);
 
   useEffect(() => {
@@ -154,17 +154,6 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
             {/* Desktop Navigation */}
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
-              <Link
-                href="/"
-                className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
-                  isHome
-                    ? "bg-[#E0EDFF] text-[#1D4ED8]"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-[#0F172A]"
-                }`}
-              >
-                Home
-              </Link>
-
               <div className="group relative">
                 <Link
                   href="/visa-interview"
@@ -340,19 +329,6 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             className="flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-3.5 py-4"
             aria-label="Mobile navigation"
           >
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${
-                isHome
-                  ? "bg-[#EFF6FF] text-[#1D4ED8] ring-1 ring-[#BFDBFE]/80"
-                  : "text-[#0F172A] hover:bg-slate-50"
-              }`}
-            >
-              <Home className={`h-4 w-4 shrink-0 ${isHome ? "text-[#2563EB]" : "text-slate-500"}`} />
-              <span>Home</span>
-            </Link>
-
             {/* Collapsible Highlighted Visa Preparation Group */}
             <div className="rounded-2xl border border-[#BFDBFE] bg-gradient-to-b from-[#EFF6FF]/75 to-[#F8FBFF] p-1.5">
               <button
