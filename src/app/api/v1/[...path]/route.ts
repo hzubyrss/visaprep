@@ -113,6 +113,10 @@ async function proxyRequest(
   if (contentDisposition) {
     responseHeaders.set("content-disposition", contentDisposition);
   }
+  const location = upstreamRes.headers.get("location");
+  if (location) {
+    responseHeaders.set("location", location);
+  }
   responseHeaders.set("cache-control", "no-store");
 
   const isHttps = isRequestHttps(req);

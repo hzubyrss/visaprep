@@ -75,6 +75,16 @@ export interface VerifyEmailOtpResult {
   is_new_membership?: boolean;
   app_scope: string;
   session_mode: string;
+  auth_method?: string;
+}
+
+export interface ExchangeGoogleTicketPayload {
+  ticket: string;
+  codeVerifier: string;
+  appScope: AppScope;
+  referral_code?: string;
+  referral_source?: string;
+  partner_lead_token?: string;
 }
 
 interface AuthContextValue {
@@ -91,6 +101,7 @@ interface AuthContextValue {
     websiteHoneypot?: string
   ) => Promise<EmailOtpRequestResult>;
   verifyEmailOtp: (payload: VerifyEmailOtpPayload) => Promise<VerifyEmailOtpResult>;
+  exchangeGoogleTicket: (payload: ExchangeGoogleTicketPayload) => Promise<VerifyEmailOtpResult>;
   activateMembership: (appScope: "english_translator" | "visa_interview") => Promise<AuthUser>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -197,6 +208,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const exchangeGoogleTicket = useCallback(
+    async (payload: ExchangeGoogleTicketPayload): Promise<VerifyEmailOtpResult> => {
+      clearLegacyStoredToken();
+      const tz =
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+          : "UTC";
+
+      const data = await apiFetch<VerifyEmailOtpResult>("/auth/google/exchange", {
+        method: "POST",
+        body: JSON.stringify({
+          ticket: payload.ticket,
+          code_verifier: payload.codeVerifier,
+          app_scope: payload.appScope,
+          client_type: "web",
+          device_fingerprint: getOrCreateDeviceId(),
+          timezone: tz,
+          ...(payload.referral_code?.trim()
+            ? { referral_code: payload.referral_code.trim().toUpperCase() }
+            : {}),
+          ...(payload.referral_source ? { referral_source: payload.referral_source } : {}),
+          ...(payload.partner_lead_token?.trim()
+            ? { partner_lead_token: payload.partner_lead_token.trim() }
+            : {}),
+        }),
+      });
+
+      setUser(data.user);
+      return data;
+    },
+    []
+  );
+
   const activateMembership = useCallback(
     async (appScope: "english_translator" | "visa_interview"): Promise<AuthUser> => {
       const data = await apiFetch<{ user: AuthUser }>("/auth/memberships/activate", {
@@ -227,6 +271,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         requestEmailOtp,
         resendEmailOtp,
         verifyEmailOtp,
+        exchangeGoogleTicket,
         activateMembership,
         logout,
         refreshUser,

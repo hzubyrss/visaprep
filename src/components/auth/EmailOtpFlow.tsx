@@ -7,6 +7,11 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Gift, ShieldCheck, User } from "lu
 import { apiFetch, ApiError } from "@/lib/api";
 import { trackAuthCompleted, trackOtpRequested } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth-context";
+import {
+  clearStoredGooglePkce,
+  readStoredGooglePkce,
+  startVisaPrepGoogleSignIn,
+} from "@/lib/google-pkce";
 import { clearPendingReferral, loadPendingReferral } from "@/lib/referral";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
 import { AuthRedirectGuard, resolveSafeNextPath } from "./AuthRedirectGuard";
@@ -72,7 +77,8 @@ interface EmailOtpFlowProps {
 
 export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
   const router = useRouter();
-  const { requestEmailOtp, resendEmailOtp, verifyEmailOtp, refreshUser } = useAuth();
+  const { requestEmailOtp, resendEmailOtp, verifyEmailOtp, exchangeGoogleTicket, refreshUser } =
+    useAuth();
 
   const [nextParam, setNextParam] = useState<string | null>(null);
   const [hasUrlRef, setHasUrlRef] = useState(false);
@@ -91,10 +97,12 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
   const [debugCode, setDebugCode] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resentNotice, setResentNotice] = useState<string | null>(null);
   const didNavigate = useRef(false);
+  const handledGoogleTicket = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -146,7 +154,102 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
       setDebugCode(pending.debugCode ?? null);
       setStep("verify");
     }
-  }, []);
+
+    const googleError = params.get("google_error");
+    const googleTicket = params.get("google_ticket");
+
+    if (googleError || googleTicket) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("google_error");
+      cleanUrl.searchParams.delete("google_error_description");
+      cleanUrl.searchParams.delete("google_ticket");
+      window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search);
+    }
+
+    if (googleError) {
+      clearStoredGooglePkce();
+      const customDesc = params.get("google_error_description");
+      if (googleError === "cancelled") {
+        setError("Google sign-in was cancelled. You can try again or continue with your email code.");
+      } else if (customDesc) {
+        setError(customDesc);
+      } else {
+        setError("Could not complete Google sign-in right now. Please try again or use your email code.");
+      }
+      return;
+    }
+
+    if (googleTicket && !handledGoogleTicket.current) {
+      handledGoogleTicket.current = true;
+      const pkceState = readStoredGooglePkce();
+      clearStoredGooglePkce();
+
+      if (!pkceState?.verifier) {
+        setError("Your Google sign-in session expired. Please click Continue with Google again.");
+        return;
+      }
+
+      setGoogleSubmitting(true);
+      setError(null);
+
+      void (async () => {
+        try {
+          const effectiveRef =
+            refP ||
+            pkceState.referralCode ||
+            loadPendingReferral("visaprep")?.code ||
+            undefined;
+          const effectiveLead =
+            plead ||
+            pkceState.partnerLeadToken ||
+            undefined;
+
+          const authResult = await exchangeGoogleTicket({
+            ticket: googleTicket,
+            codeVerifier: pkceState.verifier,
+            appScope: FIXED_SCOPE,
+            referral_code: effectiveRef,
+            referral_source: effectiveRef ? "web_link" : undefined,
+            partner_lead_token: effectiveLead,
+          });
+
+          let activeCro = "";
+          let activeVisa = "";
+          try {
+            activeCro = (window.sessionStorage.getItem("vp_cro_experiment") || "").trim();
+            activeVisa = (window.sessionStorage.getItem("vp_cro_visa_type") || "").trim();
+            window.sessionStorage.removeItem("vp_partner_lead_token");
+            window.sessionStorage.removeItem("vp_cro_experiment");
+            window.sessionStorage.removeItem("vp_cro_visa_type");
+          } catch {}
+
+          clearPendingReferral("visaprep");
+          savePending(null);
+
+          const isNewSignup = Boolean(authResult?.is_new_user || authResult?.is_new_membership);
+          trackAuthCompleted(isNewSignup, Boolean(effectiveRef), {
+            experiment: activeCro || undefined,
+            visaType: activeVisa || undefined,
+          });
+
+          const targetAfterGoogle = resolveSafeNextPath(
+            nxt || pkceState.nextParam || null,
+            "/dashboard",
+          );
+          didNavigate.current = true;
+          router.replace(targetAfterGoogle);
+        } catch (err) {
+          setError(
+            formatOtpError(
+              err,
+              "Could not verify your Google sign-in session. Please try again.",
+            ),
+          );
+          setGoogleSubmitting(false);
+        }
+      })();
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (step !== "verify") return;
@@ -178,6 +281,22 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
       expiresUntilMs: nextExpire,
       debugCode: meta.debug_code ?? null,
     });
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setResentNotice(null);
+    setGoogleSubmitting(true);
+    try {
+      await startVisaPrepGoogleSignIn({
+        nextParam,
+        referralCode: referralCode.trim() || undefined,
+        partnerLeadToken: partnerLeadToken.trim() || undefined,
+      });
+    } catch {
+      setGoogleSubmitting(false);
+      setError("Could not launch Google sign-in in this browser. Please continue with your email code.");
+    }
   };
 
   const handleRequestOtp = async () => {
@@ -347,7 +466,7 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
   return (
     <AuthRedirectGuard
       redirectTo={redirectTarget}
-      suspendRedirect={step === "name" || submitting}
+      suspendRedirect={step === "name" || submitting || googleSubmitting}
     >
       <div className="relative flex min-h-[100dvh] flex-col bg-white sm:bg-[#F8FAFC]">
         {/* Subtle Brand Gradient Glow Top Backdrop */}
@@ -382,8 +501,10 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
                 referralCode={referralCode}
                 onReferralCodeChange={setReferralCode}
                 submitting={submitting}
+                googleSubmitting={googleSubmitting}
                 error={error}
                 onSubmit={handleRequestOtp}
+                onGoogleSignIn={handleGoogleSignIn}
               />
             )}
 
@@ -520,7 +641,7 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
           <div className="mx-auto flex max-w-md flex-col items-center justify-between gap-2 text-[11.5px] text-[#64748B] sm:flex-row">
             <span className="inline-flex items-center gap-1.5 font-medium text-[#475569]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#0D9488]" />
-              Passwordless 6-digit email security
+              Google &amp; passwordless 6-digit email security
             </span>
             <div className="flex items-center gap-3">
               <Link href="/legal/terms" className="hover:text-[#0F172A] hover:underline">
