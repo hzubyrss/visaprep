@@ -301,7 +301,7 @@ const SECTION_214B_RECOVERY_CONFIG: LandingPageConfig = {
       badge: "High-Intensity Practice",
       title: "10 Full Re-Applicant Voice Simulations for $15",
       description:
-        "Start with 1 Free 3-Minute Diagnostic to hear where your current explanation sounds defensive or vague. Then use the $5 Trial Pack (4 Credits) or $15 Intensive Pack (10 Credits) to rehearse every tough follow-up angle before paying another $185 MRV embassy fee.",
+        "Start with 1 Free 3-Minute Diagnostic to hear where your current explanation sounds defensive or vague. Then use the $5 1-Interview Trial Pack (2 Credits) or $15 10-Credit Pack (10 Credits) to rehearse every tough follow-up angle before paying another $185 MRV embassy fee.",
       bullets: [
         "Tests B1/B2, F-1, and J-1 refusal-recovery angles",
         "Flags contradictions between past history and new travel plans",
@@ -419,7 +419,7 @@ const SECTION_214B_RECOVERY_CONFIG: LandingPageConfig = {
       "Inspect real product screens showing how VisaPrepAI flags defensive wording, vague timelines, and weak home-tie explanations.",
     highlights: [
       "1 Free 3-Minute Diagnostic session before buying credits",
-      "$5 Trial Pack (4 Credits) & $15 Intensive Pack (10 Credits)",
+      "$5 Trial Pack (2 Credits) & $15 10-Credit Pack (10 Credits)",
       "Instant 4-pillar transcript scoring + suggested 2-sentence rewrites",
       "Works across desktop, Android & iPhone browsers",
     ],
@@ -487,7 +487,7 @@ const SECTION_214B_RECOVERY_CONFIG: LandingPageConfig = {
       },
       {
         q: "How much does re-applicant practice cost on VisaPrepAI?",
-        a: "You get 1 Free 3-Minute Diagnostic session upon sign-in. One-time packs are $5 (4 Credits), $15 (10 Credits), and $39 (30 Credits), alongside optional Starter ($19/mo) and Pro ($49/mo) subscriptions.",
+        a: "You get 1 Free 3-Minute Diagnostic session upon sign-in. One-time packs are $5 (2 Credits), $15 (10 Credits), and $39 (30 Credits), alongside optional Starter ($19/mo) and Pro ($49/mo) subscriptions.",
       },
       {
         q: "Can VisaPrepAI overturn a 214(b) refusal or guarantee approval on my next attempt?",

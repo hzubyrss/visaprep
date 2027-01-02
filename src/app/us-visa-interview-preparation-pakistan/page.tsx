@@ -95,7 +95,7 @@ const PAKISTAN_US_VISA_CONFIG: LandingPageConfig = {
     {
       eyebrow: "Accessible Local Pricing",
       title: "From $5 (~PKR 1,390)",
-      detail: "Start with 1 Free 3-Min Diagnostic, then unlock 4 credits ($5) or 10 credits ($15 / ~PKR 4,170)—save 10% with VISAPAK10.",
+      detail: "Start with 1 Free 3-Min Diagnostic, then unlock 2 credits ($5) or 10 credits ($15 / ~PKR 4,170)—save 10% with VISAPAK10.",
       icon: "shield",
     },
   ],
@@ -491,7 +491,7 @@ const PAKISTAN_US_VISA_CONFIG: LandingPageConfig = {
       },
       {
         q: "How much does VisaPrepAI cost in Pakistani Rupees (PKR), and is there a discount code?",
-        a: "Every new account includes 1 Free 3-Minute Diagnostic session. One-time credit packs start at $5 (~PKR 1,390 for 4 credits) and $15 (~PKR 4,170 for 10 credits), or $39 (30 credits), alongside optional Starter ($19/mo) and Pro ($49/mo) plans. Enter promo code VISAPAK10 at checkout for 10% OFF (final PKR bank charge depends on your card issuer's live USD exchange rate).",
+        a: "Every new account includes 1 Free 3-Minute Diagnostic session. One-time credit packs start at $5 (~PKR 1,390 for 2 credits) and $15 (~PKR 4,170 for 10 credits), or $39 (30 credits), alongside optional Starter ($19/mo) and Pro ($49/mo) plans. Enter promo code VISAPAK10 at checkout for 10% OFF (final PKR bank charge depends on your card issuer's live USD exchange rate).",
       },
       {
         q: "How should I explain FBR tax returns, PKR salary, or freelance USD income?",

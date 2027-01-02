@@ -69,7 +69,7 @@ const MOBILE_APP_FAQS = [
   },
   {
     q: "How much does mobile practice cost?",
-    a: "Mobile and desktop share one unified account: start with 1 Free 3-Minute Diagnostic, then unlock one-time credit packs ($5 Trial Pack [4 Credits], $15 Intensive Pack [10 Credits], or $39 Complete Pack [30 Credits]) or monthly plans (Starter $19/mo, Pro $49/mo).",
+    a: "Mobile and desktop share one unified account: start with 1 Free 3-Minute Diagnostic, then unlock one-time credit packs ($5 1-Interview Trial Pack [2 Credits], $15 10-Credit Pack [10 Credits], or $39 30-Credit Pack [30 Credits]) or monthly plans (Starter $19/mo, Pro $49/mo).",
   },
 ];
 

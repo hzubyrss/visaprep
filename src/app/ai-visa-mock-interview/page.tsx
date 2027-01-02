@@ -42,7 +42,7 @@ interface ComparisonRow {
 const COMPARISON_ROWS: ComparisonRow[] = [
   {
     criterion: "Typical Cost",
-    visaprepAi: "1 Free 3-Min Diagnostic • $5 (4 Credits) • $15 (10 Credits) • Starter $19/mo • Pro $49/mo",
+    visaprepAi: "1 Free 3-Min Diagnostic • $5 (2 Credits) • $15 (10 Credits) • Starter $19/mo • Pro $49/mo",
     humanCoach: "$300 – $450+ USD for a single 30-to-45 minute video call",
     staticPdfs: "$0 free blogs, Telegram PDFs & passive YouTube videos",
   },
@@ -120,7 +120,7 @@ const BUYER_GUIDE_FAQS = [
   },
   {
     q: "Which VisaPrepAI pack or subscription should I choose?",
-    a: "Most individual visa applicants with an appointment in the next 1 to 3 weeks choose a one-time credit pack—either the $5 Trial Pack (4 Credits) or the $15 Intensive Pack (10 Credits), or $39 (30 Credits) for families—with no recurring billing. Ongoing learners can pick Starter ($19/mo) or Pro ($49/mo), and agencies can use Business ($199/mo for +250 credits/mo).",
+    a: "Most individual visa applicants with an appointment in the next 1 to 3 weeks choose a one-time credit pack—either the $5 1-Interview Trial Pack (2 Credits) or the $15 10-Credit Pack (10 Credits), or $39 (30 Credits) for families—with no recurring billing. Ongoing learners can pick Starter ($19/mo) or Pro ($49/mo), and agencies can use Business ($199/mo for +250 credits/mo).",
   },
   {
     q: "Does VisaPrepAI guarantee that I will pass my visa interview?",
@@ -246,7 +246,7 @@ export default function AiVisaMockInterviewComparisonPage() {
                 <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold text-[#0F172A]">
                   {[
                     "1 Free 3-Minute Diagnostic",
-                    "$5 Trial Pack (4 Credits) • $15 Pack (10 Credits)",
+                    "$5 Trial Pack (2 Credits) • $15 Pack (10 Credits)",
                     "Starter $19/mo • Pro $49/mo",
                     "11 Spoken Languages (English, Urdu, Hindi & more)",
                   ].map((pill) => (
@@ -404,7 +404,7 @@ export default function AiVisaMockInterviewComparisonPage() {
               </h2>
               <p className="mt-3 text-sm leading-7 text-slate-200 sm:text-base">
                 Test your live microphone and receive a baseline diagnostic free. Then pick a
-                one-time credit pack (<strong>$5 Trial [4 Credits]</strong>,{" "}
+                one-time credit pack (<strong>$5 Trial [2 Credits]</strong>,{" "}
                 <strong>$15 Intensive [10 Credits]</strong>, or <strong>$39 Complete [30 Credits]</strong>)
                 or a monthly plan (<strong>Starter $19/mo</strong>, <strong>Pro $49/mo</strong>,{" "}
                 <strong>Business $199/mo</strong>).

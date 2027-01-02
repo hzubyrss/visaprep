@@ -148,7 +148,7 @@ const HINDI_FAQS = [
   },
   {
     q: "What is the cost in Indian Rupees (INR), and is there a coupon code?",
-    a: "Every account starts with 1 Free 3-Minute Diagnostic session. One-time credit packs are $5 (~₹423 for 4 credits), $15 (~₹1,268 for 10 credits), and $39 (30 credits), with optional Starter ($19/mo) and Pro ($49/mo) plans. Use coupon code VISAIN10 at checkout for 10% OFF.",
+    a: "Every account starts with 1 Free 3-Minute Diagnostic session. One-time credit packs are $5 (~₹423 for 2 credits), $15 (~₹1,268 for 10 credits), and $39 (30 credits), with optional Starter ($19/mo) and Pro ($49/mo) plans. Use coupon code VISAIN10 at checkout for 10% OFF.",
   },
   {
     q: "Do my parents need to upload their passport, Aadhaar, PAN, or DS-160 PDF?",
@@ -541,7 +541,7 @@ export default function VisaInterviewPreparationInHindiPage() {
                       <strong className="text-teal-300">₹0 Free</strong>
                     </li>
                     <li className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                      <span>Trial Pack (4 Credits)</span>
+                      <span>1-Interview Trial Pack (2 Credits)</span>
                       <strong>$5 (~₹423)</strong>
                     </li>
                     <li className="flex items-center justify-between border-b border-white/10 pb-2.5">

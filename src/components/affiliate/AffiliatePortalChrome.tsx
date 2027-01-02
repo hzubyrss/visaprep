@@ -56,12 +56,14 @@ export function AffiliatePortalHeader({
             <>
               <Link
                 href="/affiliate/login"
+                rel="nofollow"
                 className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 sm:px-4 sm:text-sm"
               >
                 Affiliate Login
               </Link>
               <Link
                 href="/affiliate/register"
+                rel="nofollow"
                 className={`rounded-xl px-3.5 py-2 text-xs font-bold text-white shadow-sm transition sm:px-4 sm:text-sm ${theme.primaryBgClass} ${theme.primaryHoverClass}`}
               >
                 Join Program
@@ -95,10 +97,10 @@ export function AffiliatePortalFooter({ theme }: { theme: AffiliateBrandTheme })
             <Link href="/affiliate" className="hover:text-white">
               Program Overview
             </Link>
-            <Link href="/affiliate/register" className="hover:text-white">
+            <Link href="/affiliate/register" rel="nofollow" className="hover:text-white">
               Apply as Partner
             </Link>
-            <Link href="/affiliate/login" className="hover:text-white">
+            <Link href="/affiliate/login" rel="nofollow" className="hover:text-white">
               Partner Sign In
             </Link>
             <Link href="/" className="hover:text-white">
@@ -107,7 +109,7 @@ export function AffiliatePortalFooter({ theme }: { theme: AffiliateBrandTheme })
           </div>
         </div>
         <div className="mt-6 border-t border-white/10 pt-5 text-xs text-slate-500">
-          © {new Date().getFullYear()} {theme.brandName}. All affiliate referrals, commissions, and
+          © 2027 {theme.brandName}. All affiliate referrals, commissions, and
           payouts are subject to manual verification and official Affiliate Program Terms.
         </div>
       </div>

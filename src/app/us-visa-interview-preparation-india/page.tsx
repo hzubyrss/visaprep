@@ -284,7 +284,7 @@ const INDIA_US_VISA_CONFIG: LandingPageConfig = {
           "Inspect your score across Clarity, DS-160 Consistency, Home Ties, and Financial Credibility—then drill weak questions again until your numbers flow effortlessly.",
         durationNote: "Instant scorecard",
         bullets: [
-          "Unlock 4 credits ($5 / ~₹423) or 10 credits ($15 / ~₹1,268) anytime",
+          "Unlock 2 credits ($5 / ~₹423) or 10 credits ($15 / ~₹1,268) anytime",
           "Apply coupon code VISAIN10 for 10% OFF packs & subscriptions",
         ],
         screenshotSrc: "/media/screenshots/visaprep-report.webp",
@@ -495,7 +495,7 @@ const INDIA_US_VISA_CONFIG: LandingPageConfig = {
       },
       {
         q: "What is the price in Indian Rupees (INR), and how do I use code VISAIN10?",
-        a: "You can start free with 1 Free 3-Minute Diagnostic session. One-time packs cost $5 (~₹423 for 4 credits), $15 (~₹1,268 for 10 credits), or $39 (30 credits), and monthly plans are Starter ($19/mo) or Pro ($49/mo). Apply coupon code VISAIN10 at checkout for 10% OFF (exact INR debit reflects your bank's live USD rate).",
+        a: "You can start free with 1 Free 3-Minute Diagnostic session. One-time packs cost $5 (~₹423 for 2 credits), $15 (~₹1,268 for 10 credits), or $39 (30 credits), and monthly plans are Starter ($19/mo) or Pro ($49/mo). Apply coupon code VISAIN10 at checkout for 10% OFF (exact INR debit reflects your bank's live USD rate).",
       },
       {
         q: "Does VisaPrepAI require my passport number, PAN, Aadhaar, or DS-160 Application ID?",

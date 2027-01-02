@@ -148,7 +148,7 @@ const URDU_FAQS = [
   },
   {
     q: "How much does VisaPrepAI cost in Pakistan?",
-    a: "Every new user gets 1 Free 3-Minute Diagnostic session with zero credit card required. Paid one-time packs start at $5 (~PKR 1,390 for 4 credits) and $15 (~PKR 4,170 for 10 credits), or $39 (30 credits), alongside Starter ($19/mo) and Pro ($49/mo) subscriptions. Use promo code VISAPAK10 at checkout for 10% OFF.",
+    a: "Every new user gets 1 Free 3-Minute Diagnostic session with zero credit card required. Paid one-time packs start at $5 (~PKR 1,390 for 2 credits) and $15 (~PKR 4,170 for 10 credits), or $39 (30 credits), alongside Starter ($19/mo) and Pro ($49/mo) subscriptions. Use promo code VISAPAK10 at checkout for 10% OFF.",
   },
   {
     q: "Do my parents need to download an app or enter passport/CNIC numbers?",
@@ -556,7 +556,7 @@ export default function VisaInterviewPreparationInUrduPage() {
                       <strong className="text-teal-300">$0 Free</strong>
                     </li>
                     <li className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                      <span>Trial Pack (4 Credits)</span>
+                      <span>1-Interview Trial Pack (2 Credits)</span>
                       <strong>$5 (~PKR 1,390)</strong>
                     </li>
                     <li className="flex items-center justify-between border-b border-white/10 pb-2.5">
