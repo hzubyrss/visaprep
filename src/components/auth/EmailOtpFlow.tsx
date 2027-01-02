@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Gift, ShieldCheck, User } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { trackAuthCompleted, trackOtpRequested } from "@/lib/analytics";
@@ -12,7 +12,12 @@ import {
   readStoredGooglePkce,
   startVisaPrepGoogleSignIn,
 } from "@/lib/google-pkce";
-import { clearPendingReferral, loadPendingReferral } from "@/lib/referral";
+import {
+  readSavedCouponCode,
+  resolvePlanSlugAlias,
+  writeSavedCouponCode,
+} from "@/lib/plans";
+import { clearPendingReferral, loadPendingReferral, savePendingReferral } from "@/lib/referral";
 import { VisaPrepLogo } from "@/components/VisaPrepLogo";
 import { AuthRedirectGuard, resolveSafeNextPath } from "./AuthRedirectGuard";
 import { EmailEntryForm } from "./EmailEntryForm";
@@ -26,6 +31,12 @@ interface PendingOtpSession {
   resendUntilMs: number;
   expiresUntilMs: number;
   debugCode?: string | null;
+  nextParam?: string | null;
+  visaParam?: string;
+  planParam?: string;
+  couponCode?: string;
+  croParam?: string;
+  referralCode?: string;
 }
 
 function savePending(state: PendingOtpSession | null) {
@@ -71,6 +82,100 @@ function formatOtpError(err: unknown, fallback: string): string {
   return fallback;
 }
 
+function extractIntentFromNext(nextParam: string | null): {
+  visaFromNext: string;
+  planFromNext: string;
+} {
+  if (!nextParam) return { visaFromNext: "", planFromNext: "" };
+  try {
+    const fakeUrl = new URL(nextParam, "https://visaprepai.com");
+    return {
+      visaFromNext: (fakeUrl.searchParams.get("visa") || "").trim().toLowerCase(),
+      planFromNext: (fakeUrl.searchParams.get("plan") || "").trim().toLowerCase(),
+    };
+  } catch {
+    return { visaFromNext: "", planFromNext: "" };
+  }
+}
+
+function buildPostLoginTarget(opts: {
+  nextParam: string | null;
+  visaParam: string;
+  planParam: string;
+  couponCode: string;
+}): string {
+  const normalizedPlan = resolvePlanSlugAlias(opts.planParam);
+  const normalizedCoupon = opts.couponCode.trim().toUpperCase();
+  const normalizedVisa = opts.visaParam.trim().toLowerCase();
+
+  let baseTarget = "/dashboard";
+  if (opts.nextParam) {
+    baseTarget = resolveSafeNextPath(opts.nextParam, "/dashboard");
+  } else if (normalizedPlan) {
+    baseTarget = `/dashboard/billing?plan=${encodeURIComponent(normalizedPlan)}`;
+  } else if (normalizedVisa) {
+    const wizardSlug = normalizedVisa === "h1b" ? "employment" : normalizedVisa;
+    baseTarget = `/dashboard/start?category=visa&visa=${encodeURIComponent(wizardSlug)}`;
+  }
+
+  try {
+    const parsed = new URL(baseTarget, "https://visaprepai.com");
+    if (parsed.pathname === "/dashboard/billing") {
+      if (normalizedPlan && !parsed.searchParams.get("plan")) {
+        parsed.searchParams.set("plan", normalizedPlan);
+      }
+      if (
+        normalizedCoupon &&
+        !parsed.searchParams.get("coupon") &&
+        !parsed.searchParams.get("promo")
+      ) {
+        parsed.searchParams.set("coupon", normalizedCoupon);
+      }
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return baseTarget;
+  }
+}
+
+function computeDynamicAuthIntent(visaRaw: string, planRaw: string): {
+  badge: string | null;
+  heading: string | null;
+} {
+  if (planRaw) {
+    return {
+      badge: "Selected Practice Pack Ready",
+      heading: "Sign in to complete your selected VisaPrepAI practice pack",
+    };
+  }
+  const v = visaRaw.trim().toLowerCase();
+  if (v === "f1" || v === "f-1") {
+    return {
+      badge: "Free 3-Min F-1 Voice Diagnostic",
+      heading: "Sign in to start your Free 3-Minute US F-1 AI Voice Diagnostic",
+    };
+  }
+  if (v === "b1-b2" || v === "b1b2" || v === "b1_b2") {
+    return {
+      badge: "Free 3-Min B1/B2 Voice Diagnostic",
+      heading: "Sign in to start your Free 3-Minute US B1/B2 AI Voice Diagnostic",
+    };
+  }
+  if (v === "h1b" || v === "h-1b" || v === "employment") {
+    return {
+      badge: "Free 3-Min H-1B Voice Diagnostic",
+      heading: "Sign in to start your Free 3-Minute US H-1B AI Voice Diagnostic",
+    };
+  }
+  if (v) {
+    return {
+      badge: "Free 3-Min AI Voice Diagnostic",
+      heading: "Sign in to start your Free 3-Minute AI Visa Voice Diagnostic",
+    };
+  }
+  return { badge: null, heading: null };
+}
+
 interface EmailOtpFlowProps {
   mode?: "login" | "register";
 }
@@ -81,6 +186,10 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
     useAuth();
 
   const [nextParam, setNextParam] = useState<string | null>(null);
+  const [visaParam, setVisaParam] = useState<string>("");
+  const [planParam, setPlanParam] = useState<string>("");
+  const [couponCode, setCouponCode] = useState<string>("");
+  const [croParam, setCroParam] = useState<string>("");
   const [hasUrlRef, setHasUrlRef] = useState(false);
 
   const [step, setStep] = useState<"email" | "verify" | "name">("email");
@@ -107,22 +216,45 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    const nxt = params.get("next");
-    const refP = (params.get("ref") || "").trim().toUpperCase();
+    const pending = loadPending();
+
+    const nxt = params.get("next") || pending?.nextParam || null;
+    const refP = (params.get("ref") || pending?.referralCode || "").trim().toUpperCase();
     const plead = (params.get("plead") || "").trim();
-    const croParam = (params.get("cro") || "").trim();
-    const visaParam = (params.get("visa") || "").trim();
+    const incomingCro = (params.get("cro") || pending?.croParam || "").trim();
+    const incomingVisa = (params.get("visa") || pending?.visaParam || "").trim();
+    const incomingPlan = (params.get("plan") || pending?.planParam || "").trim();
+    const incomingCoupon = (
+      params.get("coupon") ||
+      params.get("promo") ||
+      pending?.couponCode ||
+      ""
+    )
+      .trim()
+      .toUpperCase();
+
     if (nxt) setNextParam(nxt);
-    if (croParam) {
+    if (incomingVisa) setVisaParam(incomingVisa);
+    if (incomingPlan) setPlanParam(incomingPlan);
+    if (incomingCro) {
+      setCroParam(incomingCro);
       try {
-        window.sessionStorage.setItem("vp_cro_experiment", croParam);
+        window.sessionStorage.setItem("vp_cro_experiment", incomingCro);
       } catch {}
     }
-    if (visaParam) {
+    if (incomingVisa) {
       try {
-        window.sessionStorage.setItem("vp_cro_visa_type", visaParam);
+        window.sessionStorage.setItem("vp_cro_visa_type", incomingVisa);
       } catch {}
     }
+    if (incomingCoupon) {
+      setCouponCode(incomingCoupon);
+      writeSavedCouponCode(incomingCoupon);
+    } else {
+      const savedCoupon = readSavedCouponCode();
+      if (savedCoupon) setCouponCode(savedCoupon);
+    }
+
     if (plead) {
       setPartnerLeadToken(plead);
       try {
@@ -138,6 +270,7 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
     if (refP) {
       setReferralCode(refP);
       setHasUrlRef(true);
+      savePendingReferral(refP, "visaprep", "web_link");
     } else {
       const stored = loadPendingReferral("visaprep");
       if (stored?.code) {
@@ -146,7 +279,6 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
       }
     }
 
-    const pending = loadPending();
     if (pending?.email) {
       setEmail(pending.email);
       setResendUntilMs(pending.resendUntilMs);
@@ -199,10 +331,12 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
             pkceState.referralCode ||
             loadPendingReferral("visaprep")?.code ||
             undefined;
-          const effectiveLead =
-            plead ||
-            pkceState.partnerLeadToken ||
-            undefined;
+          const effectiveLead = plead || pkceState.partnerLeadToken || undefined;
+          const effectiveCoupon =
+            incomingCoupon || pkceState.couponCode || readSavedCouponCode() || "";
+          if (effectiveCoupon) {
+            writeSavedCouponCode(effectiveCoupon);
+          }
 
           const authResult = await exchangeGoogleTicket({
             ticket: googleTicket,
@@ -213,11 +347,13 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
             partner_lead_token: effectiveLead,
           });
 
-          let activeCro = "";
-          let activeVisa = "";
+          let activeCro = pkceState.croExperiment || incomingCro || "";
+          let activeVisa = pkceState.visaParam || incomingVisa || "";
           try {
-            activeCro = (window.sessionStorage.getItem("vp_cro_experiment") || "").trim();
-            activeVisa = (window.sessionStorage.getItem("vp_cro_visa_type") || "").trim();
+            activeCro =
+              activeCro || (window.sessionStorage.getItem("vp_cro_experiment") || "").trim();
+            activeVisa =
+              activeVisa || (window.sessionStorage.getItem("vp_cro_visa_type") || "").trim();
             window.sessionStorage.removeItem("vp_partner_lead_token");
             window.sessionStorage.removeItem("vp_cro_experiment");
             window.sessionStorage.removeItem("vp_cro_visa_type");
@@ -230,12 +366,15 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
           trackAuthCompleted(isNewSignup, Boolean(effectiveRef), {
             experiment: activeCro || undefined,
             visaType: activeVisa || undefined,
+            method: "google",
           });
 
-          const targetAfterGoogle = resolveSafeNextPath(
-            nxt || pkceState.nextParam || null,
-            "/dashboard",
-          );
+          const targetAfterGoogle = buildPostLoginTarget({
+            nextParam: nxt || pkceState.nextParam || null,
+            visaParam: activeVisa,
+            planParam: incomingPlan || pkceState.planParam || "",
+            couponCode: effectiveCoupon,
+          });
           didNavigate.current = true;
           router.replace(targetAfterGoogle);
         } catch (err) {
@@ -262,7 +401,27 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
   const resendSecondsLeft = Math.max(0, Math.ceil((resendUntilMs - nowMs) / 1000));
   const expiresSecondsLeft = Math.max(0, Math.ceil((expiresUntilMs - nowMs) / 1000));
 
-  const redirectTarget = resolveSafeNextPath(nextParam, "/dashboard");
+  const { visaFromNext, planFromNext } = useMemo(
+    () => extractIntentFromNext(nextParam),
+    [nextParam],
+  );
+  const effectiveVisaIntent = visaParam || visaFromNext;
+  const effectivePlanIntent = planParam || planFromNext;
+  const { badge: intentBadge, heading: intentHeading } = useMemo(
+    () => computeDynamicAuthIntent(effectiveVisaIntent, effectivePlanIntent),
+    [effectiveVisaIntent, effectivePlanIntent],
+  );
+
+  const redirectTarget = useMemo(
+    () =>
+      buildPostLoginTarget({
+        nextParam,
+        visaParam: effectiveVisaIntent,
+        planParam: effectivePlanIntent,
+        couponCode,
+      }),
+    [couponCode, effectivePlanIntent, effectiveVisaIntent, nextParam],
+  );
 
   const applyTimers = (
     cleanEmail: string,
@@ -280,6 +439,12 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
       resendUntilMs: nextResend,
       expiresUntilMs: nextExpire,
       debugCode: meta.debug_code ?? null,
+      nextParam,
+      visaParam: effectiveVisaIntent || undefined,
+      planParam: effectivePlanIntent || undefined,
+      couponCode: couponCode || undefined,
+      croParam: croParam || undefined,
+      referralCode: referralCode.trim() || undefined,
     });
   };
 
@@ -290,6 +455,10 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
     try {
       await startVisaPrepGoogleSignIn({
         nextParam,
+        visaParam: effectiveVisaIntent || undefined,
+        planParam: effectivePlanIntent || undefined,
+        couponCode: couponCode || undefined,
+        croExperiment: croParam || undefined,
         referralCode: referralCode.trim() || undefined,
         partnerLeadToken: partnerLeadToken.trim() || undefined,
       });
@@ -304,6 +473,13 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
     if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
       setError("Please enter a valid email address.");
       return;
+    }
+
+    if (couponCode) {
+      writeSavedCouponCode(couponCode);
+    }
+    if (referralCode.trim()) {
+      savePendingReferral(referralCode.trim().toUpperCase(), "visaprep", hasUrlRef ? "web_link" : "manual_code");
     }
 
     setError(null);
@@ -356,6 +532,10 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
     setSubmitting(true);
 
     try {
+      if (couponCode) {
+        writeSavedCouponCode(couponCode);
+      }
+
       const referralSource =
         hasUrlRef || loadPendingReferral("visaprep") ? "web_link" : "manual_code";
 
@@ -370,12 +550,22 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
         partner_lead_token: partnerLeadToken.trim() || undefined,
       });
 
-      let activeCro = "";
-      let activeVisa = "";
+      let activeCro = croParam;
+      let activeVisa = effectiveVisaIntent;
       try {
         const urlParams = new URLSearchParams(window.location.search);
-        activeCro = (urlParams.get("cro") || window.sessionStorage.getItem("vp_cro_experiment") || "").trim();
-        activeVisa = (urlParams.get("visa") || window.sessionStorage.getItem("vp_cro_visa_type") || "").trim();
+        activeCro = (
+          urlParams.get("cro") ||
+          activeCro ||
+          window.sessionStorage.getItem("vp_cro_experiment") ||
+          ""
+        ).trim();
+        activeVisa = (
+          urlParams.get("visa") ||
+          activeVisa ||
+          window.sessionStorage.getItem("vp_cro_visa_type") ||
+          ""
+        ).trim();
         window.sessionStorage.removeItem("vp_partner_lead_token");
         window.sessionStorage.removeItem("vp_cro_experiment");
         window.sessionStorage.removeItem("vp_cro_visa_type");
@@ -388,6 +578,7 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
       trackAuthCompleted(isNewSignup, Boolean(referralCode.trim()), {
         experiment: activeCro || undefined,
         visaType: activeVisa || undefined,
+        method: "email_otp",
       });
 
       if (isNewSignup) {
@@ -500,6 +691,9 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
                 onHoneypotChange={setHoneypot}
                 referralCode={referralCode}
                 onReferralCodeChange={setReferralCode}
+                couponCode={couponCode}
+                intentBadge={intentBadge}
+                intentHeading={intentHeading}
                 submitting={submitting}
                 googleSubmitting={googleSubmitting}
                 error={error}
@@ -529,7 +723,7 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    Email verified
+                    Email verified &bull; 1 Free 3-Min Diagnostic Unlocked
                   </span>
                   <h1 className="mt-3 text-[24px] font-extrabold tracking-tight text-[#0F172A] sm:text-[25px]">
                     Enter your name
@@ -626,7 +820,7 @@ export function EmailOtpFlow({ mode = "login" }: EmailOtpFlowProps) {
                     </>
                   ) : (
                     <>
-                      Sign In
+                      Continue
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}

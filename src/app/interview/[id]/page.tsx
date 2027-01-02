@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { API_BASE_URL, ApiError, apiFetch } from "@/lib/api";
+import { resolveAnalyticsVisaTrack, trackInterviewStarted } from "@/lib/analytics";
 import { GeminiLiveAudioClient } from "@/lib/gemini-live-client";
 import { useScreenWakeLock } from "@/lib/use-screen-wake-lock";
 import { getInterviewerPersona, InterviewerAvatar } from "@/components/InterviewerAvatar";
@@ -39,6 +40,10 @@ interface SessionDetail {
   voice_name: string;
   media_mode: string;
   target_duration_minutes: number;
+  is_free_diagnostic?: boolean;
+  max_exchanges?: number | null;
+  country?: { iso_code?: string; slug?: string; name?: string } | null;
+  visa_type?: { code?: string; slug?: string; name?: string } | null;
   category?: { slug: string; name: string };
   mode?: { slug: string; name: string; allows_hints: boolean };
 }
@@ -116,8 +121,8 @@ const LIVE_SWITCH_LANGUAGES = [
   { code: "es", label: "Spanish" },
   { code: "fr", label: "French" },
   { code: "de", label: "German" },
-  { code: "tr", label: "Turkish" },
   { code: "pt-BR", label: "Portuguese" },
+  { code: "zh", label: "Mandarin Chinese" },
 ];
 
 export default function LiveInterviewRoomPage() {
@@ -169,6 +174,8 @@ export default function LiveInterviewRoomPage() {
   const resumeHandleRef = useRef<string | null>(null);
   const endingRef = useRef(false);
   const outOfCreditsRef = useRef(false);
+  const hasTrackedStartRef = useRef(false);
+  const candidateExchangeCountRef = useRef(0);
   const autoReconnectAttemptsRef = useRef(0);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastCandidateInputAtRef = useRef<number>(0);
@@ -542,6 +549,24 @@ export default function LiveInterviewRoomPage() {
         setConnMode(res.connection.mode);
         connModeRef.current = res.connection.mode;
 
+        const isDiagSession = Boolean(
+          res.session?.is_free_diagnostic || res.session?.target_duration_minutes === 3,
+        );
+        if (!hasTrackedStartRef.current && !resumeHandle) {
+          hasTrackedStartRef.current = true;
+          trackInterviewStarted({
+            visaTrack: resolveAnalyticsVisaTrack({
+              countrySlug: res.session?.country?.slug,
+              countryIso: res.session?.country?.iso_code,
+              visaSlug: res.session?.visa_type?.slug,
+              categorySlug: res.session?.category?.slug,
+              title: res.session?.title,
+            }),
+            interviewLanguage: res.session?.language || "en",
+            sessionTier: isDiagSession ? "free_diagnostic" : "paid_credit",
+          });
+        }
+
         const existing = await apiFetch<{
           data: { id: number; speaker: "interviewer" | "candidate" | "system"; text: string }[];
         }>(`/interviews/${id}/transcript`);
@@ -622,6 +647,7 @@ export default function LiveInterviewRoomPage() {
               setInterimSpeech("");
 
               if (userText) {
+                candidateExchangeCountRef.current += 1;
                 setTranscript((prev) => [
                   ...prev,
                   { id: `u-${Date.now()}`, speaker: "candidate", text: userText },
@@ -634,6 +660,15 @@ export default function LiveInterviewRoomPage() {
                   { id: `a-${Date.now() + 1}`, speaker: "interviewer", text: aiText },
                 ]);
                 persistTurnToServer("interviewer", aiText);
+              }
+              if (isDiagSession && candidateExchangeCountRef.current >= 4 && !endingRef.current) {
+                const capMsg =
+                  "All 4 Free Diagnostic Consular Exchanges are complete! Tap End & View Score below to inspect your Readiness Score (/100) and #1 Red Flag.";
+                setTimeCompleteNotice(capMsg);
+                liveClientRef.current?.disconnect();
+                stopMicMonitor();
+                stopSpeechRecognition();
+                setConnStatus("closed");
               }
             },
             onInterrupted: () => {
@@ -746,11 +781,17 @@ export default function LiveInterviewRoomPage() {
     };
   }, [stopMicMonitor, stopSpeechRecognition]);
 
+  const isFreeDiagnostic = Boolean(
+    session?.is_free_diagnostic || session?.target_duration_minutes === 3,
+  );
+
   // Interview timer + stall watchdog + periodic heartbeat to Laravel (every 20 seconds)
   useEffect(() => {
     if (connStatus !== "connected") return;
 
-    const sessionMaxSec = Math.max(180, (session?.target_duration_minutes || 10) * 60);
+    const sessionMaxSec = isFreeDiagnostic
+      ? 180
+      : Math.max(180, (session?.target_duration_minutes || 10) * 60);
 
     const checkHeartbeat = (currentElapsed: number) => {
       apiFetch<{
@@ -807,7 +848,20 @@ export default function LiveInterviewRoomPage() {
         const next = prev + 1;
         elapsedRef.current = next;
         if (next === sessionMaxSec) {
-          checkHeartbeat(next);
+          if (isFreeDiagnostic) {
+            const diagCompleteMsg =
+              "Your 3-minute (180s) Free Diagnostic Voice Round is complete! Tap End & View Score below to inspect your Readiness Score (/100) and #1 Red Flag.";
+            setTimeCompleteNotice(diagCompleteMsg);
+            liveClientRef.current?.disconnect();
+            stopMicMonitor();
+            stopSpeechRecognition();
+            setConnStatus("closed");
+            speakSystemVoiceAlert(
+              "Your free three minute diagnostic session is complete. Tap End Interview to view your readiness score.",
+            );
+          } else {
+            checkHeartbeat(next);
+          }
         }
         return next;
       });
@@ -824,6 +878,7 @@ export default function LiveInterviewRoomPage() {
   }, [
     connStatus,
     id,
+    isFreeDiagnostic,
     session?.target_duration_minutes,
     speakSystemVoiceAlert,
     stopMicMonitor,
@@ -882,12 +937,31 @@ export default function LiveInterviewRoomPage() {
           },
         ]);
         setLiveHint(res.data.hint || null);
-        speakNaturalBrowserTts(res.data.interviewer_turn.text);
+        candidateExchangeCountRef.current += 1;
+        if (isFreeDiagnostic && candidateExchangeCountRef.current >= 4) {
+          setTimeCompleteNotice(
+            "All 4 Free Diagnostic Consular Exchanges are complete! Tap End & View Score below to inspect your Readiness Score (/100) and #1 Red Flag.",
+          );
+          stopMicMonitor();
+          stopSpeechRecognition();
+          setConnStatus("closed");
+        } else {
+          speakNaturalBrowserTts(res.data.interviewer_turn.text);
+        }
       } finally {
         setSendingTurn(false);
       }
     },
-    [id, persistTurnToServer, sendingTurn, speakNaturalBrowserTts, stopSpeechRecognition, typedInput]
+    [
+      id,
+      isFreeDiagnostic,
+      persistTurnToServer,
+      sendingTurn,
+      speakNaturalBrowserTts,
+      stopMicMonitor,
+      stopSpeechRecognition,
+      typedInput,
+    ]
   );
 
   useEffect(() => {
@@ -995,7 +1069,9 @@ export default function LiveInterviewRoomPage() {
     }
   };
 
-  const totalLimitSec = (session?.target_duration_minutes || 10) * 60;
+  const totalLimitSec = isFreeDiagnostic
+    ? 180
+    : (session?.target_duration_minutes || 10) * 60;
   const formatClock = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
@@ -1096,6 +1172,11 @@ export default function LiveInterviewRoomPage() {
           <h1 className="truncate text-sm font-extrabold text-[#0F172A] sm:text-base">
             {session?.title || "Visa Interview"}
           </h1>
+          {isFreeDiagnostic && (
+            <span className="hidden shrink-0 items-center rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0F766E] ring-1 ring-[#99F6E4] md:inline-flex">
+              Free 3-Min Diagnostic (Max 180s / 4 Exchanges)
+            </span>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -1249,7 +1330,9 @@ export default function LiveInterviewRoomPage() {
 
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#F0FDFA] px-3 py-1 text-[11px] font-bold text-[#0D9488] ring-1 ring-[#99F6E4]">
                 <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
-                Officer Ready &bull; {session?.target_duration_minutes || 10} min
+                {isFreeDiagnostic
+                  ? "Free Diagnostic Ready • 3 min (180s) / 4 Exchanges"
+                  : `Officer Ready • ${session?.target_duration_minutes || 10} min`}
               </div>
 
               <h2 className="mt-2.5 text-xl font-extrabold text-[#0F172A]">{persona.name}</h2>

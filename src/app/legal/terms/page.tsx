@@ -8,7 +8,7 @@ import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service & Billing Policy",
   description:
-    "VisaPrepAI terms governing educational AI mock interviews, Pro and Premium subscriptions, credit packs, cancellation, refunds, and affiliate payouts.",
+    "VisaPrepAI terms governing educational AI mock interviews, Starter, Pro, and Business & Institutions subscriptions, one-time credit packs, cancellation, refunds, and affiliate payouts.",
   path: "/legal/terms",
 });
 
@@ -93,10 +93,12 @@ export default function TermsPage() {
             </h2>
             <ul className="mt-2 list-disc space-y-2 pl-5">
               <li>
-                <strong>Free Account Registration:</strong> Creating a VisaPrepAI account via Email
-                OTP is free and lets you configure and save your preparation profile, explore written
-                guides, and watch sample walkthroughs. Live AI voice interview sessions require an
-                active paid subscription (such as Pro or Premium) or a one-time Credit Pack.
+                <strong>Free Account Registration:</strong> Creating a VisaPrepAI account via Google
+                or Email OTP is free ($0) and includes 1 Free 3-Minute Diagnostic Voice Round, a
+                saved preparation profile, written guides, and sample walkthroughs. Full live AI
+                voice interview sessions require a One-Time Credit Pack ($5, $15, or $39) or an
+                active paid subscription (Starter $19/month, Pro $49/month, or Business &amp;
+                Institutions $199/month).
               </li>
               <li>
                 <strong>Checkout Currency:</strong> All web checkouts are priced and billed in United
@@ -113,6 +115,7 @@ export default function TermsPage() {
                 cancel recurring renewal at any time in{" "}
                 <Link
                   href="/dashboard/billing"
+                  rel="nofollow"
                   className="font-semibold text-[#2563EB] hover:underline"
                 >
                   Dashboard &rarr; Subscriptions &amp; Credits

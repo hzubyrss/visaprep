@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { ArrowRight, Check, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Mail, Sparkles, Tag } from "lucide-react";
 
 interface EmailEntryFormProps {
   mode?: "login" | "register";
@@ -12,6 +12,9 @@ interface EmailEntryFormProps {
   onHoneypotChange: (value: string) => void;
   referralCode?: string;
   onReferralCodeChange?: (value: string) => void;
+  couponCode?: string;
+  intentBadge?: string | null;
+  intentHeading?: string | null;
   submitting: boolean;
   googleSubmitting?: boolean;
   error: string | null;
@@ -26,6 +29,9 @@ export function EmailEntryForm({
   onHoneypotChange,
   referralCode = "",
   onReferralCodeChange,
+  couponCode = "",
+  intentBadge,
+  intentHeading,
   submitting,
   googleSubmitting = false,
   error,
@@ -43,13 +49,28 @@ export function EmailEntryForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div>
-        <h1 className="text-[24px] font-extrabold tracking-tight text-[#0F172A] sm:text-[25px]">
-          Welcome to VisaPrepAI
+        {intentBadge && (
+          <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+            <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
+            <span>{intentBadge}</span>
+          </div>
+        )}
+        <h1 className="text-[23px] font-extrabold leading-snug tracking-tight text-[#0F172A] sm:text-[24px]">
+          {intentHeading || "Welcome to VisaPrepAI"}
         </h1>
         <p className="mt-1.5 text-[14px] leading-relaxed text-[#64748B]">
-          Sign in instantly with Google or receive a 6-digit verification code by email.
+          Continue in 1 click with Google or receive a 6-digit verification code by email.
         </p>
       </div>
+
+      {couponCode && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
+          <Tag className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+          <span>
+            Promo code <span className="font-mono font-bold">{couponCode}</span> saved for checkout
+          </span>
+        </div>
+      )}
 
       {/* Hidden anti-spam honeypot field */}
       <div className="hidden" aria-hidden="true">
@@ -115,7 +136,7 @@ export function EmailEntryForm({
           <div className="relative flex items-center py-0.5">
             <div className="flex-grow border-t border-slate-200" />
             <span className="mx-3 shrink-0 text-[11.5px] font-semibold uppercase tracking-wider text-slate-400">
-              or continue with email
+              Or continue with Email OTP
             </span>
             <div className="flex-grow border-t border-slate-200" />
           </div>
@@ -211,8 +232,8 @@ export function EmailEntryForm({
       {/* Compact Value Strip */}
       <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] px-3.5 py-2.5 text-center text-xs text-[#475569]">
         <span className="inline-flex items-center justify-center gap-1.5 font-medium">
-          <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
-          US, UK, Canada, Australia &amp; Schengen AI Mock Practice
+          <Sparkles className="h-3.5 w-3.5 text-[#0D9488]" />
+          Includes 1 Free 3-Minute AI Voice Diagnostic &bull; 11 Languages
         </span>
       </div>
 

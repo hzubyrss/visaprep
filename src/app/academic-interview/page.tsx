@@ -37,7 +37,7 @@ const ACADEMIC_TOPICS = [
   {
     title: "Student Visa Credibility (F-1 & UK Route)",
     desc: "Connect your academic program directly to university rationale, tuition funding, and post-study career goals.",
-    href: "/visa-interview/usa/f1",
+    href: "/f1-visa",
   },
   {
     title: "Graduate & Thesis Defense Q&A",
@@ -183,6 +183,7 @@ export default function AcademicInterviewPage() {
                 </div>
                 <Link
                   href={item.href}
+                  rel={item.href.startsWith("/dashboard") ? "nofollow" : undefined}
                   className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
                 >
                   Start Academic Practice <ArrowRight className="h-4 w-4" />

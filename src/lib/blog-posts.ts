@@ -44,16 +44,27 @@ export interface BlogPost {
   faqs: BlogFaq[];
 }
 
+const BLOG_MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
 export function formatBlogDate(isoDate: string): string {
   const parts = isoDate.split("-").map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
-  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(dt);
+  const monthName = BLOG_MONTH_NAMES[parts[1] - 1];
+  if (!monthName) return isoDate;
+  return `${monthName} ${parts[2]}, ${parts[0]}`;
 }
 
 export const BLOG_POSTS: BlogPost[] = [
@@ -73,9 +84,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-13",
     readingMinutes: 9,
     ctaLabel: "Practice US B1/B2 Questions Out Loud",
-    ctaHref: "/visa-interview/usa/b1-b2",
+    ctaHref: "/b1-b2-visa",
     relatedTracks: [
-      { label: "US B1/B2 Simulator", href: "/visa-interview/usa/b1-b2" },
+      { label: "US B1/B2 Simulator", href: "/b1-b2-visa" },
       { label: "US Visa Hub", href: "/visa-interview/usa" },
       { label: "Schengen Type C Prep", href: "/visa-interview/schengen" },
     ],
@@ -107,7 +118,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Why U.S. Consular Officers Favor Concise Answers",
         paragraphs: [
           "Consular officers at U.S. embassies and consulates conduct dozens of interviews each morning and often evaluate applicants within ninety seconds to two minutes. Under [U.S. Department of State B-1/B-2 visitor visa guidance](https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html), the interview is designed to verify temporary travel intent quickly rather than review thick binders of paper. Long, unfocused preambles make it harder to confirm the core facts of your trip.",
-          "Aim to answer the exact question asked in clear everyday English: state what you are doing in the United States, how long you will stay, who pays for the trip, and what brings you back home. Rehearsing inside the [US B1/B2 voice interview simulator](/visa-interview/usa/b1-b2) helps you trim nervous filler before appointment day.",
+          "Aim to answer the exact question asked in clear everyday English: state what you are doing in the United States, how long you will stay, who pays for the trip, and what brings you back home. Rehearsing inside the [US B1/B2 voice interview simulator](/b1-b2-visa) helps you trim nervous filler before appointment day.",
         ],
         bullets: [
           "Lead with the direct conclusion before giving brief supporting context.",
@@ -269,9 +280,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-13",
     readingMinutes: 9,
     ctaLabel: "Practice US F-1 Interview Track",
-    ctaHref: "/visa-interview/usa/f1",
+    ctaHref: "/f1-visa",
     relatedTracks: [
-      { label: "US F-1 Simulator", href: "/visa-interview/usa/f1" },
+      { label: "US F-1 Simulator", href: "/f1-visa" },
       { label: "US Visa Hub", href: "/visa-interview/usa" },
       { label: "Academic & Scholarship Panels", href: "/academic-interview" },
     ],
@@ -328,7 +339,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Explaining Post-Graduation Return Plans & Spoken Rehearsal Routine",
         paragraphs: [
           "Non-immigrant student intent requires explaining credibly how your U.S. degree fits realistic career opportunities after graduation. Officers do not expect a signed future job contract, yet vague answers like 'I will see what happens' or 'I want to work anywhere globally' raise doubts about your study plan.",
-          "Pair your academic story with a focused 15-minute spoken rehearsal inside the [US F-1 student visa simulator](/visa-interview/usa/f1) or [try an instant interactive demo](/demo) first. Practice aloud in clear, unhurried English until you can connect your prior transcripts, Form I-20 figures, and post-graduation home-market goals smoothly without glancing at notes.",
+          "Pair your academic story with a focused 15-minute spoken rehearsal inside the [US F-1 student visa simulator](/f1-visa) or [try an instant interactive demo](/demo) first. Practice aloud in clear, unhurried English until you can connect your prior transcripts, Form I-20 figures, and post-graduation home-market goals smoothly without glancing at notes.",
         ],
         bullets: [
           "Verify I-20 Numbers Aloud: Rehearse stating exact annual tuition, living cost estimate, scholarship amount, and sponsor occupation without hesitation.",
@@ -616,7 +627,7 @@ export const BLOG_POSTS: BlogPost[] = [
     ctaHref: "/visa-interview/canada",
     relatedTracks: [
       { label: "Canada Study & TRV Simulator", href: "/visa-interview/canada" },
-      { label: "US F-1 Student Simulator", href: "/visa-interview/usa/f1" },
+      { label: "US F-1 Student Simulator", href: "/f1-visa" },
       { label: "All Visa Interview Tracks", href: "/visa-interview" },
     ],
     officialSource: {
@@ -926,7 +937,7 @@ export const BLOG_POSTS: BlogPost[] = [
     ctaHref: "/academic-interview",
     relatedTracks: [
       { label: "University & Scholarship Simulator", href: "/academic-interview" },
-      { label: "US F-1 Student Visa", href: "/visa-interview/usa/f1" },
+      { label: "US F-1 Student Visa", href: "/f1-visa" },
       { label: "UK Student Credibility", href: "/visa-interview/uk" },
     ],
     officialSource: {
@@ -1086,9 +1097,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-13",
     readingMinutes: 8,
     ctaLabel: "Practice US F-1 Questions Out Loud",
-    ctaHref: "/visa-interview/usa/f1",
+    ctaHref: "/f1-visa",
     relatedTracks: [
-      { label: "US F-1 Student Simulator", href: "/visa-interview/usa/f1" },
+      { label: "US F-1 Student Simulator", href: "/f1-visa" },
       { label: "US Embassy Track Hub", href: "/visa-interview/usa" },
       { label: "Pricing & $15 One-Time Pack", href: "/pricing" },
     ],
@@ -1146,7 +1157,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Explaining Education Loans (SBI, Credila, Prodigy, MPOWER) & INR-to-USD Math",
         paragraphs: [
           "Regulated education loans are a standard, well-understood funding structure for Indian F-1 students—provided you convert INR Lakhs cleanly into the exact USD figures printed on your Form I-20 per [DHS Study in the States Form I-20 financial verification guidance](https://studyinthestates.dhs.gov/students/prepare/students-and-the-form-i-20). Applicants stumble when they say '45 Lakhs loan' and pause awkwardly when the officer asks 'How much is that in dollars against your $51,000 I-20, and what covers year two?'",
-          "Rehearse your funding stack inside the [US F-1 student visa voice simulator](/visa-interview/usa/f1) so you state total first-year I-20 cost, merit scholarship deduction, sanctioned USD loan amount, collateral or co-borrower structure, and family liquid savings in under 25 seconds:",
+          "Rehearse your funding stack inside the [US F-1 student visa voice simulator](/f1-visa) so you state total first-year I-20 cost, merit scholarship deduction, sanctioned USD loan amount, collateral or co-borrower structure, and family liquid savings in under 25 seconds:",
         ],
         bullets: [
           "Public & Private Bank / NBFC Clarity: Name your regulated lender (SBI Global Ed-Vantage, Bank of Baroda, HDFC Credila, ICICI, Axis, Avanse, Prodigy Finance, or MPOWER), state the sanctioned figure in USD and INR Lakhs, and confirm disbursement readiness.",
@@ -1233,9 +1244,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-13",
     readingMinutes: 8,
     ctaLabel: "Start Live US F-1 Mock Interview",
-    ctaHref: "/visa-interview/usa/f1",
+    ctaHref: "/f1-visa",
     relatedTracks: [
-      { label: "US F-1 Student Simulator", href: "/visa-interview/usa/f1" },
+      { label: "US F-1 Student Simulator", href: "/f1-visa" },
       { label: "US Embassy Track Hub", href: "/visa-interview/usa" },
       { label: "Pricing & $15 One-Time Pack", href: "/pricing" },
     ],
@@ -1293,7 +1304,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "Explaining Family Bank Sponsorship, FBR Tax Standing & PKR-to-USD Buffers",
         paragraphs: [
           "Because institutional study-abroad bank loans are uncommon in Pakistan, most F-1 students fund their studies through parental savings, merit scholarships, or graduate research/teaching assistantships (GRA/GTA). Consular officers therefore probe *how* your sponsor earns recurring income, whether they file regular Federal Board of Revenue (FBR) tax returns, and whether liquid PKR or foreign-currency bank balances comfortably absorb PKR-to-USD exchange movements without exhausting your household's entire savings.",
-          "Before appointment week, practice converting PKR Millions into exact USD equivalents inside our [US F-1 voice interview simulator](/visa-interview/usa/f1) so you never freeze doing mental division at the window:",
+          "Before appointment week, practice converting PKR Millions into exact USD equivalents inside our [US F-1 voice interview simulator](/f1-visa) so you never freeze doing mental division at the window:",
         ],
         bullets: [
           "Registered Business vs. Vague 'Businessman' Label: Never stop at 'My father is a businessman.' Specify industry, city, years operating, and net annual earnings—for example, 'My father owns a 16-year SECP/chamber-registered surgical instruments export firm in Sialkot generating PKR 22 Million (~$79,000) in FBR-declared annual net profit.'",
@@ -1387,8 +1398,8 @@ export const BLOG_POSTS: BlogPost[] = [
     ctaLabel: "Practice Reapplication Questions with AI",
     ctaHref: "/visa-interview/usa",
     relatedTracks: [
-      { label: "US F-1 Student Simulator", href: "/visa-interview/usa/f1" },
-      { label: "US B1/B2 Visitor Simulator", href: "/visa-interview/usa/b1-b2" },
+      { label: "US F-1 Student Simulator", href: "/f1-visa" },
+      { label: "US B1/B2 Visitor Simulator", href: "/b1-b2-visa" },
       { label: "One-Time $15 Practice Pack", href: "/pricing" },
     ],
     officialSource: {
@@ -1426,7 +1437,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: "F-1 Student Reapplication Comparison: 'What Has Changed Since Your Last Refusal?'",
         paragraphs: [
-          "Student applicants returning inside the [US F-1 student interview simulator](/visa-interview/usa/f1) should pair their core preparation with our [US F-1 student visa complete preparation guide](/blog/us-f1-student-visa-interview-complete-guide). Compare a defensive reapplicant reply with a substantive academic and financial update:",
+          "Student applicants returning inside the [US F-1 student interview simulator](/f1-visa) should pair their core preparation with our [US F-1 student visa complete preparation guide](/blog/us-f1-student-visa-interview-complete-guide). Compare a defensive reapplicant reply with a substantive academic and financial update:",
         ],
         examplePair: {
           vague:
@@ -1441,7 +1452,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: "B1/B2 Visitor Reapplication Strategy: Fixing Trip Length & Tie Mismatches",
         paragraphs: [
           "For tourist and business visitors, Section 214(b) denials frequently trace back to disproportionate itinerary requests—such as asking for a three-month holiday while employed full time, listing an online friend or distant cousin as full financial sponsor, or leaving the DS-160 'Present Work Duties' box as a single word like 'Businessman' or 'Manager.' Cross-check your baseline itinerary math against our [US B1/B2 visitor visa questions and concise sample answers](/blog/us-b1-b2-visa-interview-questions-and-sample-answers) before reapplying.",
-          "Notice how narrowing an unrealistic open-ended request into a concrete, self-funded trip anchored by verifiable professional milestones transforms a B1/B2 reapplication inside the [US B1/B2 visitor interview simulator](/visa-interview/usa/b1-b2):",
+          "Notice how narrowing an unrealistic open-ended request into a concrete, self-funded trip anchored by verifiable professional milestones transforms a B1/B2 reapplication inside the [US B1/B2 visitor interview simulator](/b1-b2-visa):",
         ],
         examplePair: {
           vague:
@@ -1693,9 +1704,9 @@ export const BLOG_POSTS: BlogPost[] = [
     updatedAt: "2026-12-13",
     readingMinutes: 8,
     ctaLabel: "Help Parents Practice in Urdu, Hindi or English",
-    ctaHref: "/visa-interview/usa/b1-b2",
+    ctaHref: "/b1-b2-visa",
     relatedTracks: [
-      { label: "US B1/B2 Visitor Simulator", href: "/visa-interview/usa/b1-b2" },
+      { label: "US B1/B2 Visitor Simulator", href: "/b1-b2-visa" },
       { label: "Canada TRV Visitor Track", href: "/visa-interview/canada" },
       { label: "UK Standard Visitor Track", href: "/visa-interview/uk" },
     ],
@@ -1732,7 +1743,7 @@ export const BLOG_POSTS: BlogPost[] = [
         bullets: [
           "Never force parents to memorize formal English scripts—stumbling over unfamiliar vocabulary makes truthful parents look nervous or coached.",
           "Pick ONE comfortable language before interview morning rather than switching mid-sentence when a fast financial follow-up arrives.",
-          "Have parents practice aloud on a phone or tablet using our [US B1/B2 visitor visa voice simulator](/visa-interview/usa/b1-b2) or test their microphone first with an [instant browser voice check](/demo).",
+          "Have parents practice aloud on a phone or tablet using our [US B1/B2 visitor visa voice simulator](/b1-b2-visa) or test their microphone first with an [instant browser voice check](/demo).",
         ],
       },
       {

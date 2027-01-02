@@ -122,20 +122,115 @@ export function trackOtpRequested(mode: "login" | "register"): void {
 export function trackAuthCompleted(
   isNewSignup: boolean,
   hasReferral: boolean,
-  croContext?: { experiment?: string; visaType?: string },
+  croContext?: { experiment?: string; visaType?: string; method?: string },
 ): void {
+  const authMethod = croContext?.method || "email_otp";
   pushDataLayerEvent(isNewSignup ? "sign_up" : "login", {
-    method: "email_otp",
+    method: authMethod,
     has_referral_code: hasReferral,
   });
   if (isNewSignup) {
     trackTrialSignupCompleted({
-      method: "email_otp",
+      method: authMethod,
       hasReferral,
       experiment: croContext?.experiment,
       visaType: croContext?.visaType,
     });
   }
+}
+
+export function resolveAnalyticsVisaTrack(input: {
+  countrySlug?: string | null;
+  countryIso?: string | null;
+  visaSlug?: string | null;
+  categorySlug?: string | null;
+  title?: string | null;
+}): string {
+  const visa = (input.visaSlug || "").trim().toLowerCase().replace(/-/g, "_");
+  const country = (input.countryIso || input.countrySlug || "")
+    .trim()
+    .toLowerCase()
+    .replace(/-/g, "_");
+
+  if (visa) {
+    if (country === "us" || country === "usa" || country === "united_states") {
+      return visa.startsWith("us_") ? visa : `us_${visa}`;
+    }
+    if (country === "gb" || country === "uk" || country === "united_kingdom") {
+      return visa.startsWith("uk_") ? visa : `uk_${visa}`;
+    }
+    if (country === "au" || country === "australia") {
+      return visa.startsWith("australia_") ? visa : `australia_${visa}`;
+    }
+    if (country) {
+      return `${country}_${visa}`;
+    }
+    return visa;
+  }
+
+  const titleLower = (input.title || "").toLowerCase();
+  if (titleLower.includes("b1/b2") || titleLower.includes("b1-b2")) return "us_b1_b2";
+  if (titleLower.includes("f-1") || titleLower.includes("f1")) return "us_f1";
+  if (titleLower.includes("h-1b") || titleLower.includes("h1b")) return "us_h1b";
+  if (titleLower.includes("uk")) return "uk_student";
+  if (titleLower.includes("canada")) return "canada_visa";
+  if (titleLower.includes("australia")) return "australia_gs";
+  if (titleLower.includes("schengen")) return "schengen_c";
+
+  return (input.categorySlug || "visa").trim().toLowerCase().replace(/-/g, "_");
+}
+
+export function trackInterviewStarted(args: {
+  visaTrack: string;
+  interviewLanguage: string;
+  sessionTier: "free_diagnostic" | "paid_credit";
+}): void {
+  pushDataLayerEvent("interview_started", {
+    visa_track: (args.visaTrack || "visa").trim().toLowerCase(),
+    interview_language: (args.interviewLanguage || "en").trim(),
+    session_tier: args.sessionTier,
+  });
+}
+
+export function trackInterviewCompleted(args: {
+  visaTrack: string;
+  interviewLanguage: string;
+  sessionTier: "free_diagnostic" | "paid_credit";
+  durationSeconds: number;
+  readinessScore: number | null | undefined;
+}): void {
+  const numericScore =
+    typeof args.readinessScore === "number" && Number.isFinite(args.readinessScore)
+      ? args.readinessScore
+      : 0;
+  const readinessScoreBucket =
+    numericScore >= 80 ? "80_100" : numericScore >= 60 ? "60_79" : "below_60";
+
+  pushDataLayerEvent("interview_completed", {
+    visa_track: (args.visaTrack || "visa").trim().toLowerCase(),
+    interview_language: (args.interviewLanguage || "en").trim(),
+    session_tier: args.sessionTier,
+    duration_seconds: Math.max(0, Math.round(args.durationSeconds || 0)),
+    readiness_score_bucket: readinessScoreBucket,
+  });
+}
+
+export function trackCouponApplied(
+  couponCode: string,
+  surface: "public_pricing" | "dashboard_billing",
+): void {
+  const normalizedCode = (couponCode || "").trim().toUpperCase();
+  if (!normalizedCode) return;
+  pushDataLayerEvent("coupon_applied", {
+    coupon_code: normalizedCode,
+    surface,
+  });
+}
+
+export function trackAffiliateSignupCompleted(primaryPlatform: string): void {
+  pushDataLayerEvent("affiliate_signup_completed", {
+    primary_platform: (primaryPlatform || "other").trim(),
+  });
 }
 
 export function trackPromoApplied(

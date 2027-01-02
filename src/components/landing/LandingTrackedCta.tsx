@@ -13,6 +13,9 @@ interface LandingTrackedCtaProps {
   children: ReactNode;
 }
 
+const DISALLOWED_ROBOTS_PATH_REGEX =
+  /^\/(login|register|dashboard|interview|affiliate\/(login|register|dashboard))(\/|\?|$)/;
+
 export function LandingTrackedCta({
   href,
   pagePath,
@@ -21,9 +24,11 @@ export function LandingTrackedCta({
   className,
   children,
 }: LandingTrackedCtaProps) {
+  const shouldNoFollow = DISALLOWED_ROBOTS_PATH_REGEX.test(href);
   return (
     <Link
       href={href}
+      rel={shouldNoFollow ? "nofollow" : undefined}
       onClick={() =>
         pushDataLayerEvent("landing_cta_click", {
           page_path: pagePath,

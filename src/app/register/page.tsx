@@ -1,4 +1,12 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { SITE_DOMAIN } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Create Free Account",
+  description: `Create your free VisaPrepAI (${SITE_DOMAIN}) account via Google or 6-digit Email OTP.`,
+  robots: { index: false, follow: false },
+};
 
 interface RegisterPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

@@ -535,6 +535,7 @@ export default function F1VisaInterviewQuestionsPillarPage() {
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link
                     href="/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Df1"
+                    rel="nofollow"
                     className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-[0_12px_28px_-6px_rgba(37,99,235,0.45)] transition hover:-translate-y-0.5 hover:bg-[#1D4ED8]"
                   >
                     <Mic className="h-4 w-4" />
@@ -883,6 +884,7 @@ export default function F1VisaInterviewQuestionsPillarPage() {
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Link
                       href="/register?next=%2Fdashboard%2Fstart%3Fcategory%3Dvisa%26visa%3Df1"
+                      rel="nofollow"
                       className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-extrabold text-[#1D4ED8] shadow-md transition hover:bg-blue-50"
                     >
                       <Mic className="h-4 w-4" />

@@ -4,10 +4,25 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, CheckCircle2, CreditCard, RefreshCw, Sparkles, Tag, X } from "lucide-react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { WorkspaceLoader } from "@/components/WorkspaceLoader";
-import { apiFetch } from "@/lib/api";
+import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
-import { trackBeginCheckout, trackPromoApplied, trackPurchase } from "@/lib/analytics";
+import {
+  trackBeginCheckout,
+  trackCouponApplied,
+  trackPromoApplied,
+  trackPurchase,
+} from "@/lib/analytics";
+import {
+  type AppliedPromoPreview,
+  computeCatalogPlanDiscountCents,
+  FALLBACK_VISA_PLANS,
+  KNOWN_LAUNCH_COUPONS,
+  normalizeVisaCatalogPlans,
+  readSavedCouponCode,
+  resolvePlanSlugAlias,
+  writeSavedCouponCode,
+} from "@/lib/plans";
 import { getStoredUtmAttribution } from "@/lib/utm";
 import type { CatalogPlan } from "@/components/DynamicPricingCatalog";
 
@@ -18,33 +33,6 @@ interface LedgerEntry {
   balance_after: number;
   description: string;
   created_at: string;
-}
-
-interface AppliedPromo {
-  code: string;
-  discount_type: "percentage" | "fixed_cents";
-  discount_value: number;
-  min_amount_cents: number;
-  applicable_plan_slugs: string[];
-  description?: string | null;
-}
-
-function computePlanDiscountCents(plan: CatalogPlan, promo: AppliedPromo | null): number {
-  if (!promo || plan.price_cents <= 0) return 0;
-  if (
-    promo.applicable_plan_slugs.length > 0 &&
-    !promo.applicable_plan_slugs.includes(plan.slug)
-  ) {
-    return 0;
-  }
-  if (promo.min_amount_cents > 0 && plan.price_cents < promo.min_amount_cents) {
-    return 0;
-  }
-  if (promo.discount_type === "fixed_cents") {
-    return Math.min(plan.price_cents, Math.max(0, promo.discount_value));
-  }
-  const pct = Math.min(100, Math.max(0, promo.discount_value));
-  return Math.min(plan.price_cents, Math.round(plan.price_cents * (pct / 100)));
 }
 
 function formatPrice(cents: number, currency = "USD"): string {
@@ -62,24 +50,27 @@ export default function BillingPage() {
   const [balance, setBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [selectedPlanSlug, setSelectedPlanSlug] = useState<string>("");
   const [showPromoBox, setShowPromoBox] = useState(false);
   const [promoInput, setPromoInput] = useState("");
   const [promoBusy, setPromoBusy] = useState(false);
   const [promoError, setPromoError] = useState<string | null>(null);
-  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromoPreview | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const fetchCatalog = useCallback(async () => {
     const [visaRes, credRes] = await Promise.all([
-      apiFetch<{ data: CatalogPlan[] }>("/plans?app_scope=visa_interview"),
+      apiFetch<{ data: CatalogPlan[] }>("/plans?app_scope=visa_interview").catch(() => ({
+        data: FALLBACK_VISA_PLANS,
+      })),
       apiFetch<{ balance: number; ledger: LedgerEntry[] }>("/credits").catch(() => ({
         balance: user?.credit_balance ?? 0,
         ledger: [],
       })),
     ]);
     return {
-      plans: visaRes.data || [],
+      plans: normalizeVisaCatalogPlans(visaRes.data || []),
       balance: credRes.balance ?? 0,
       ledger: credRes.ledger || [],
     };
@@ -119,7 +110,7 @@ export default function BillingPage() {
     };
   }, [fetchCatalog]);
 
-  const validatePromoCode = useCallback(async (rawCode: string) => {
+  const validatePromoCode = useCallback(async (rawCode: string, emitAnalytics = true) => {
     const cleaned = rawCode.trim().toUpperCase();
     if (!cleaned) {
       setPromoError("Enter a discount code first.");
@@ -129,17 +120,35 @@ export default function BillingPage() {
     setPromoBusy(true);
     setPromoError(null);
     try {
-      const res = await apiFetch<{ data: AppliedPromo }>("/billing/validate-discount", {
+      const res = await apiFetch<{ data: AppliedPromoPreview }>("/billing/validate-discount", {
         method: "POST",
         body: JSON.stringify({ code: cleaned }),
       });
       setAppliedPromo(res.data);
       setPromoInput(res.data.code);
       setShowPromoBox(true);
-      trackPromoApplied(res.data.code, res.data.discount_type, res.data.discount_value);
+      writeSavedCouponCode(res.data.code);
+      if (emitAnalytics) {
+        trackCouponApplied(res.data.code, "dashboard_billing");
+        trackPromoApplied(res.data.code, res.data.discount_type, res.data.discount_value);
+      }
     } catch (err) {
-      setAppliedPromo(null);
-      setPromoError(err instanceof Error ? err.message : "Invalid discount code.");
+      const fallback = KNOWN_LAUNCH_COUPONS[cleaned];
+      if (fallback) {
+        setAppliedPromo(fallback);
+        setPromoInput(fallback.code);
+        setShowPromoBox(true);
+        writeSavedCouponCode(fallback.code);
+        if (emitAnalytics) {
+          trackCouponApplied(fallback.code, "dashboard_billing");
+          trackPromoApplied(fallback.code, fallback.discount_type, fallback.discount_value);
+        }
+      } else {
+        setAppliedPromo(null);
+        setPromoError(
+          err instanceof ApiError && err.message ? err.message : "Invalid discount code.",
+        );
+      }
     } finally {
       setPromoBusy(false);
     }
@@ -148,10 +157,19 @@ export default function BillingPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
+    const planParam = resolvePlanSlugAlias(params.get("plan"));
+    if (planParam) {
+      queueMicrotask(() => setSelectedPlanSlug(planParam));
+    }
+
     const checkoutState = params.get("checkout");
     const txKey = (params.get("tx") || "").trim();
     if (checkoutState === "canceled") {
-      setNotice("Checkout was canceled. No charge was made — you can apply CONFIDENT15 (15% off) or try the $5 1-Interview Pack below.");
+      queueMicrotask(() =>
+        setNotice(
+          "Checkout was canceled. No charge was made — you can apply CONFIDENT15 (15% off) or try the $5 1-Interview Trial Pack below.",
+        ),
+      );
     } else if (checkoutState === "success" && txKey) {
       apiFetch<{
         data?: {
@@ -185,6 +203,7 @@ export default function BillingPage() {
     }
 
     const urlPromo = (
+      params.get("coupon") ||
       params.get("promo") ||
       params.get("discount") ||
       params.get("code") ||
@@ -192,16 +211,19 @@ export default function BillingPage() {
     )
       .trim()
       .toUpperCase();
-    if (urlPromo) {
-      setPromoInput(urlPromo);
-      setShowPromoBox(true);
-      void validatePromoCode(urlPromo);
+    const effectiveInitialCoupon = urlPromo || readSavedCouponCode();
+    if (effectiveInitialCoupon) {
+      queueMicrotask(() => {
+        setPromoInput(effectiveInitialCoupon);
+        setShowPromoBox(true);
+        void validatePromoCode(effectiveInitialCoupon, Boolean(urlPromo));
+      });
     }
   }, [validatePromoCode, loadData, refreshUser]);
 
   const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
-    await validatePromoCode(promoInput);
+    await validatePromoCode(promoInput, true);
   };
 
   const handleCheckout = async (plan: CatalogPlan) => {
@@ -210,7 +232,7 @@ export default function BillingPage() {
     setError(null);
     try {
       const idemKey = `chk_${plan.slug}_${crypto.randomUUID()}`;
-      const planDiscount = computePlanDiscountCents(plan, appliedPromo);
+      const planDiscount = computeCatalogPlanDiscountCents(plan, appliedPromo);
       const finalCents = Math.max(0, plan.price_cents - planDiscount);
       trackBeginCheckout({
         slug: plan.slug,
@@ -274,8 +296,8 @@ export default function BillingPage() {
               appliedPromo
                 ? "border-emerald-300 bg-emerald-50 text-emerald-800"
                 : showPromoBox
-                ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}
           >
             <Tag className="h-3.5 w-3.5" />
@@ -333,9 +355,10 @@ export default function BillingPage() {
           {appliedPromo && (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" />
+              Code {appliedPromo.code} applied &mdash;{" "}
               {appliedPromo.discount_type === "percentage"
-                ? `${appliedPromo.discount_value}% OFF applied`
-                : `${formatPrice(appliedPromo.discount_value, "USD")} OFF applied`}
+                ? `${appliedPromo.discount_value}% OFF`
+                : `${formatPrice(appliedPromo.discount_value, "USD")} OFF`}
             </span>
           )}
           {promoError && <span className="text-xs font-semibold text-red-600">{promoError}</span>}
@@ -346,6 +369,7 @@ export default function BillingPage() {
               setPromoInput("");
               setPromoError(null);
               setShowPromoBox(false);
+              writeSavedCouponCode(null);
             }}
             aria-label="Close promo code"
             className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
@@ -385,7 +409,7 @@ export default function BillingPage() {
               <button
                 type="button"
                 disabled={promoBusy}
-                onClick={() => void validatePromoCode("CONFIDENT15")}
+                onClick={() => void validatePromoCode("CONFIDENT15", true)}
                 className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-2xs transition hover:bg-[#1E40AF] disabled:opacity-60"
               >
                 <Tag className="h-3 w-3" />
@@ -404,28 +428,41 @@ export default function BillingPage() {
                 return a.price_cents - b.price_cents;
               })
               .map((plan) => {
-                const discountCents = computePlanDiscountCents(plan, appliedPromo);
+                const discountCents = computeCatalogPlanDiscountCents(plan, appliedPromo);
                 const finalCents = Math.max(0, plan.price_cents - discountCents);
                 const hasDiscount = discountCents > 0;
                 const isOneTime = plan.billing_interval === "one_time";
+                const isSelectedFromQuery = selectedPlanSlug === plan.slug;
                 return (
                   <div
                     key={plan.slug}
                     className={`flex min-w-0 flex-col justify-between rounded-2xl border bg-white p-5 sm:p-6 ${
-                      plan.is_featured
-                        ? "border-[#2563EB] shadow-[0_12px_28px_-14px_rgba(37,99,235,0.28)] ring-1 ring-[#2563EB]"
+                      isSelectedFromQuery || plan.slug === "credit-pack-10" || plan.is_featured
+                        ? "border-[#2563EB] shadow-[0_12px_28px_-14px_rgba(37,99,235,0.28)] ring-2 ring-[#2563EB]"
                         : isOneTime && plan.price_cents <= 2000
-                        ? "border-teal-500/70 ring-1 ring-teal-500/30"
-                        : "border-slate-200"
+                          ? "border-teal-500/70 ring-1 ring-teal-500/30"
+                          : "border-slate-200"
                     }`}
                   >
                     <div>
-                      {isOneTime && (
-                        <div className="mb-2 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
-                          <Sparkles className="h-3 w-3" />
-                          One-Time Pack &bull; Never Expires
-                        </div>
-                      )}
+                      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                        {isOneTime && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0F766E]">
+                            <Sparkles className="h-3 w-3" />
+                            One-Time Pack &bull; Never Expires
+                          </span>
+                        )}
+                        {plan.slug === "credit-pack-10" && (
+                          <span className="inline-flex items-center rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                            Most Popular
+                          </span>
+                        )}
+                        {isSelectedFromQuery && (
+                          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-200">
+                            Selected
+                          </span>
+                        )}
+                      </div>
                       <div className="flex items-center justify-between gap-2">
                         <h2 className="font-bold text-[#0F172A]">{plan.name}</h2>
                         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
@@ -475,8 +512,8 @@ export default function BillingPage() {
                       {busySlug === plan.slug
                         ? "Processing..."
                         : finalCents === 0 && hasDiscount
-                        ? `Redeem ${plan.name} Free`
-                        : `Activate ${plan.name}`}
+                          ? `Redeem ${plan.name} Free`
+                          : `Activate ${plan.name}`}
                     </button>
                   </div>
                 );

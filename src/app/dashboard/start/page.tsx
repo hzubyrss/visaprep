@@ -39,6 +39,7 @@ import {
   type WizardHomeCountry,
 } from "@/components/wizard/TapFieldRenderer";
 import { ApiError, apiFetch } from "@/lib/api";
+import { isFreeDiagnosticEligible, useAuth } from "@/lib/auth-context";
 
 interface Category {
   id: number;
@@ -110,6 +111,7 @@ interface SavedQuestionnaireResponse {
 
 interface PastVisaSession {
   public_id: string;
+  status?: string;
   country?: { id: number; iso_code: string; slug: string; name: string };
   visa_type?: { id: number; code: string; slug: string; name: string };
   mode?: { id: number; slug: string; name: string };
@@ -163,6 +165,7 @@ function CategoryIcon({ slug, className }: { slug: string; className?: string })
 function StartInterviewWizardInner() {
   const router = useRouter();
   const params = useSearchParams();
+  const { user, refreshUser } = useAuth();
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [homeCountries, setHomeCountries] = useState<WizardHomeCountry[]>([]);
@@ -220,6 +223,13 @@ function StartInterviewWizardInner() {
   const [isCreditsError, setIsCreditsError] = useState(false);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [navigatingBilling, setNavigatingBilling] = useState(false);
+  const [completedPastCount, setCompletedPastCount] = useState<number>(0);
+
+  const isFreeDiagnosticSession = useMemo(
+    () => isFreeDiagnosticEligible(user, completedPastCount),
+    [user, completedPastCount],
+  );
+  const effectiveDurationMinutes = isFreeDiagnosticSession ? 3 : durationMinutes;
 
   useEffect(() => {
     Promise.all([
@@ -249,6 +259,9 @@ function StartInterviewWizardInner() {
         const cList = countryRes.data || [];
         setCountries(cList);
         const pastVisaSessions = pastVisaRes.data || [];
+        setCompletedPastCount(
+          pastVisaSessions.filter((s) => !s.status || s.status === "completed").length,
+        );
         const latestSession = pastVisaSessions[0];
         const targetVisaParam = params.get("visa");
 
@@ -620,7 +633,10 @@ function StartInterviewWizardInner() {
           interview_mode_id: selectedModeId,
           questionnaire_response_id: questionnaireResponseId,
           difficulty,
-          duration_minutes: durationMinutes,
+          duration_minutes: effectiveDurationMinutes,
+          ...(isFreeDiagnosticSession
+            ? { use_free_diagnostic: true, is_free_diagnostic: true }
+            : {}),
           language,
           voice_name: voiceName,
           media_mode: mediaMode,
@@ -630,6 +646,7 @@ function StartInterviewWizardInner() {
         }),
       });
 
+      void refreshUser();
       router.push(`/interview/${created.data.public_id}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not start interview session.";
@@ -717,16 +734,25 @@ function StartInterviewWizardInner() {
           <label className="block text-xs font-bold uppercase tracking-wide text-slate-600">
             Duration
           </label>
-          <select
-            value={durationMinutes}
-            onChange={(e) => setDurationMinutes(Number(e.target.value))}
-            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0F172A]"
-          >
-            <option value={5}>5 min (1 credit)</option>
-            <option value={10}>10 min (2 credits)</option>
-            <option value={15}>15 min (2 credits)</option>
-            <option value={25}>25 min (3 credits)</option>
-          </select>
+          {isFreeDiagnosticSession ? (
+            <div className="mt-1.5 flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#99F6E4] bg-[#F0FDFA] px-3 py-2 text-xs font-extrabold text-[#0F766E]">
+              <span>3 min (Free Diagnostic)</span>
+              <span className="rounded-full bg-[#0D9488] px-2 py-0.5 text-[10px] text-white">
+                0 Credits
+              </span>
+            </div>
+          ) : (
+            <select
+              value={durationMinutes}
+              onChange={(e) => setDurationMinutes(Number(e.target.value))}
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#0F172A]"
+            >
+              <option value={5}>5 min (1 credit)</option>
+              <option value={10}>10 min (2 credits)</option>
+              <option value={15}>15 min (2 credits)</option>
+              <option value={25}>25 min (3 credits)</option>
+            </select>
+          )}
         </div>
 
         <div>
@@ -983,6 +1009,25 @@ function StartInterviewWizardInner() {
           )}
         </div>
 
+        {isFreeDiagnosticSession && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#99F6E4] bg-gradient-to-r from-[#F0FDFA] via-white to-[#EFF6FF] px-4 py-3 text-xs text-[#0F172A] shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white">
+                <Sparkles className="h-3.5 w-3.5" />
+              </span>
+              <div>
+                <span className="font-extrabold text-[#0F766E]">
+                  1 Free 3-Minute Diagnostic Voice Round Unlocked
+                </span>
+                <span className="ml-1.5 text-slate-600">
+                  (0 paid credits required &bull; up to 180s / 4 consular exchanges + Readiness
+                  Score &amp; #1 Red Flag)
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Track Switcher (only shown when user clicks Switch Track) */}
         {showAllTracks && (
           <div className="mt-4 rounded-2xl border border-[#DCE8F8] bg-white p-4 shadow-[0_10px_28px_-14px_rgba(37,99,235,0.12)]">
@@ -1102,7 +1147,8 @@ function StartInterviewWizardInner() {
                         Officer &amp; Duration
                       </dt>
                       <dd className="mt-0.5 text-xs font-bold text-[#0F172A] sm:text-sm">
-                        {selectedOfficer.name} &bull; {durationMinutes} min
+                        {selectedOfficer.name} &bull; {effectiveDurationMinutes} min
+                        {isFreeDiagnosticSession ? " (Free Diagnostic)" : ""}
                       </dd>
                     </div>
                   </dl>
@@ -1365,10 +1411,15 @@ function StartInterviewWizardInner() {
                   </section>
 
                   {renderPreferencesBlock()}
-                  {renderConsentAndSubmit("Start Visa Voice Interview", () => {
-                    setError(null);
-                    setVisaStep(4);
-                  })}
+                  {renderConsentAndSubmit(
+                    isFreeDiagnosticSession
+                      ? "Start Free 3-Min Voice Diagnostic"
+                      : "Start Visa Voice Interview",
+                    () => {
+                      setError(null);
+                      setVisaStep(4);
+                    },
+                  )}
                 </div>
               )}
 
@@ -1507,7 +1558,9 @@ function StartInterviewWizardInner() {
               )}
 
               {renderPreferencesBlock()}
-              {renderConsentAndSubmit("Start AI Interview")}
+              {renderConsentAndSubmit(
+                isFreeDiagnosticSession ? "Start Free 3-Min Voice Diagnostic" : "Start AI Interview",
+              )}
             </>
           )}
         </form>

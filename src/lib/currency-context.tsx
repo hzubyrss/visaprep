@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useSyncExternalStore } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export type SupportedCurrency = "USD" | "PKR" | "INR";
 
@@ -27,17 +27,6 @@ function readStoredCurrency(): SupportedCurrency {
   return "USD";
 }
 
-function subscribeCurrency(callback: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const onChange = () => callback();
-  window.addEventListener("storage", onChange);
-  window.addEventListener(CURRENCY_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(CURRENCY_EVENT, onChange);
-  };
-}
-
 interface CurrencyContextValue {
   currency: SupportedCurrency;
   setCurrency: (next: SupportedCurrency) => void;
@@ -48,13 +37,25 @@ interface CurrencyContextValue {
 const CurrencyContext = createContext<CurrencyContextValue | undefined>(undefined);
 
 export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const currency = useSyncExternalStore<SupportedCurrency>(
-    subscribeCurrency,
-    readStoredCurrency,
-    () => "USD"
-  );
+  // Always start with "USD" on SSR and initial hydration pass to prevent React #418 hydration mismatches,
+  // then synchronize from localStorage immediately after client mount.
+  const [currency, setCurrencyState] = useState<SupportedCurrency>("USD");
+
+  useEffect(() => {
+    const syncFromStorage = () => {
+      setCurrencyState(readStoredCurrency());
+    };
+    syncFromStorage();
+    window.addEventListener("storage", syncFromStorage);
+    window.addEventListener(CURRENCY_EVENT, syncFromStorage);
+    return () => {
+      window.removeEventListener("storage", syncFromStorage);
+      window.removeEventListener(CURRENCY_EVENT, syncFromStorage);
+    };
+  }, []);
 
   const setCurrency = useCallback((next: SupportedCurrency) => {
+    setCurrencyState(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
       window.dispatchEvent(new Event(CURRENCY_EVENT));
@@ -80,7 +81,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
       }
       return `~₹${converted.toLocaleString("en-US")}`;
     },
-    [currency]
+    [currency],
   );
 
   return (

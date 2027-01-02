@@ -7,7 +7,7 @@ import { IsoCountryFlag } from "@/components/CountryFlag";
 import { DashboardShell } from "@/components/DashboardShell";
 import { WorkspaceLoader } from "@/components/WorkspaceLoader";
 import { apiFetch } from "@/lib/api";
-import { useAuth } from "@/lib/auth-context";
+import { isFreeDiagnosticEligible, useAuth } from "@/lib/auth-context";
 import { ScoreTierBadge } from "@/lib/score-feedback";
 
 interface SessionSummary {
@@ -37,6 +37,7 @@ export default function DashboardOverviewPage() {
 
   const completedCount = sessions.filter((s) => s.status === "completed").length;
   const firstName = user?.name?.split(" ")[0] || "Applicant";
+  const freeDiagnosticUnlocked = !loading && isFreeDiagnosticEligible(user, completedCount);
 
   return (
     <DashboardShell>
@@ -54,17 +55,51 @@ export default function DashboardOverviewPage() {
         </div>
 
         <Link
-          href="/dashboard/start?category=visa"
+          href={
+            freeDiagnosticUnlocked
+              ? "/dashboard/start?category=visa&diagnostic=1"
+              : "/dashboard/start?category=visa"
+          }
           onClick={() => setNavigatingLabel("Opening Visa Interview Setup...")}
           className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#1E40AF] px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_28px_-8px_rgba(37,99,235,0.55)] ring-1 ring-white/15 transition hover:brightness-105 active:scale-[0.98] sm:w-auto"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
             <Mic className="h-4 w-4" />
           </span>
-          <span>Start New Interview</span>
+          <span>
+            {freeDiagnosticUnlocked ? "Start Free 3-Min Diagnostic" : "Start New Interview"}
+          </span>
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
+
+      {freeDiagnosticUnlocked && (
+        <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-[#99F6E4] bg-gradient-to-r from-[#F0FDFA] via-white to-[#EFF6FF] p-4 shadow-2xs sm:flex-row sm:items-center sm:px-5">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white shadow-2xs">
+              <Sparkles className="h-4.5 w-4.5" />
+            </span>
+            <div>
+              <div className="text-sm font-extrabold text-[#0F172A]">
+                1 Free 3-Minute Diagnostic Voice Round Unlocked
+              </div>
+              <p className="mt-0.5 text-xs leading-5 text-[#475569]">
+                0 paid credits required &mdash; speak live with an AI consular officer (up to 3
+                minutes / 4 exchanges) and receive your Readiness Score (/100), 4-Pillar Summary
+                &amp; #1 Red Flag.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/dashboard/start?category=visa&diagnostic=1"
+            onClick={() => setNavigatingLabel("Launching Free 3-Min Diagnostic Setup...")}
+            className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#0D9488] px-4 py-2 text-xs font-extrabold text-white shadow-2xs transition hover:bg-[#0F766E]"
+          >
+            <span>Launch Free Diagnostic</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* Compact 3-Column Mini Stats Strip (Replaces 3 bulky stacked mobile cards) */}
       <div className="mt-4 grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-2xl border border-[#DCE8F8] bg-white px-1.5 py-2.5 shadow-[0_6px_20px_-12px_rgba(37,99,235,0.14)] sm:px-4 sm:py-3.5">

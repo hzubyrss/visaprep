@@ -121,14 +121,14 @@ const COMPARISON_MATRIX = [
     format: "In-person consular window",
     duration: "90 sec – 3 min",
     focus: "Travel purpose, salary/funding, 214(b) home ties",
-    href: "/visa-interview/usa/b1-b2",
+    href: "/b1-b2-visa",
   },
   {
     track: "US F-1 Student Visa",
     format: "In-person consular window",
     duration: "2 – 4 min",
     focus: "University shortlist, curriculum fit, Form I-20 funding",
-    href: "/visa-interview/usa/f1",
+    href: "/f1-visa",
   },
   {
     track: "UK Student Route / Visitor",
@@ -204,7 +204,7 @@ const FAQS = [
   },
   {
     q: "Can I rehearse in my native language before switching to English?",
-    a: "Yes. VisaPrep supports 11 live languages—including English, Urdu, Hindi, Arabic, Spanish, French, Punjabi, and Bengali—so you can organize your timeline naturally before practicing directly in English for official consular readiness.",
+    a: "Yes. VisaPrepAI supports 11 live practice languages—English, Urdu, Hindi, Arabic, Punjabi, Bengali, Spanish, French, German, Portuguese, and Mandarin Chinese—so you can organize your timeline naturally before practicing directly in English for official consular readiness.",
   },
   {
     q: "What documents should I keep consistent with my spoken practice?",
@@ -212,7 +212,7 @@ const FAQS = [
   },
   {
     q: "How do I get started?",
-    a: "Create a free VisaPrep account using a 6-digit Email verification code (no password needed), save your preparation profile, and activate Pro, Premium, or a Credit Pack for live AI interviews synced across Web and Android.",
+    a: "Create a Free Account ($0) via Google or 6-digit Email OTP to launch your 1 Free 3-Minute Diagnostic Voice Round, save your preparation profile, and activate a One-Time Credit Pack ($5–$39), Starter ($19/mo), or Pro ($49/mo) plan synced across desktop and our Mobile Browser Web App (Android & iOS — No Download Needed).",
   },
   {
     q: "Is VisaPrep affiliated with any embassy or government agency?",
@@ -282,7 +282,11 @@ export default function VisaInterviewHubPage() {
           imageSrc="/hero/practice-us-b1b2.jpg"
           imageAlt="Applicant preparing for global consular visa interview out loud on VisaPrep"
           imageBadge="US • UK • Canada • Schengen"
-          highlights={["Free to Join", "Email OTP • Web & Android", "11 Live Languages"]}
+          highlights={[
+            "1 Free 3-Min Diagnostic",
+            "Mobile Browser Web App (Android & iOS — No Download Needed)",
+            "11 Live Languages",
+          ]}
         />
 
         {/* AEO Quick Summary Banner */}
@@ -348,12 +352,14 @@ export default function VisaInterviewHubPage() {
                   <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] pt-5">
                     <Link
                       href={d.href}
+                      rel={d.href.startsWith("/register") ? "nofollow" : undefined}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#1D4ED8]"
                     >
                       Explore Full Guide <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                     <Link
                       href={d.secondaryHref}
+                      rel={d.secondaryHref.startsWith("/register") ? "nofollow" : undefined}
                       className="inline-flex items-center rounded-full border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                     >
                       {d.secondaryLabel}
@@ -400,6 +406,7 @@ export default function VisaInterviewHubPage() {
                         <td className="px-4 py-4">
                           <Link
                             href={row.href}
+                            rel={row.href.startsWith("/register") ? "nofollow" : undefined}
                             className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline"
                           >
                             Open <ArrowRight className="h-3.5 w-3.5" />

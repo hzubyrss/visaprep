@@ -34,6 +34,9 @@ export interface AuthUser {
   is_admin: boolean;
   audio_retention_days: number;
   credit_balance: number;
+  free_diagnostic_available?: boolean;
+  free_diagnostic_used?: boolean;
+  free_diagnostic_used_at?: string | null;
   subscription_renews_at?: string | null;
   plan?: {
     slug: string;
@@ -44,6 +47,29 @@ export interface AuthUser {
     allowed_modes?: string[];
   } | null;
   product_entitlements?: Record<string, ProductEntitlement>;
+}
+
+export type User = AuthUser;
+
+export function isFreeDiagnosticEligible(
+  user: AuthUser | null | undefined,
+  completedSessionsCount?: number,
+): boolean {
+  if (!user) return false;
+  if ((user.credit_balance ?? 0) > 0) return false;
+  if (user.free_diagnostic_available === false) return false;
+  if (user.free_diagnostic_used === true) return false;
+  if (user.free_diagnostic_used_at != null && user.free_diagnostic_used_at !== "") {
+    return false;
+  }
+  if (
+    typeof completedSessionsCount === "number" &&
+    completedSessionsCount > 0 &&
+    user.free_diagnostic_available !== true
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export interface EmailOtpRequestResult {

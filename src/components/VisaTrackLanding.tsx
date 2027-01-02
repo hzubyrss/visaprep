@@ -246,26 +246,31 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
                 </h2>
               </div>
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                {props.subTracks.map((sub) => (
-                  <Link
-                    key={sub.code}
-                    href={sub.href.replace(/^\/register/, "/login")}
-                    className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:shadow-md"
-                  >
-                    <div>
-                      <span className="inline-block rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
-                        {sub.code}
+                {props.subTracks.map((sub) => {
+                  const targetHref = sub.href.replace(/^\/register/, "/login");
+                  const shouldNoFollow = /^\/(login|register|dashboard)/.test(targetHref);
+                  return (
+                    <Link
+                      key={sub.code}
+                      href={targetHref}
+                      rel={shouldNoFollow ? "nofollow" : undefined}
+                      className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:shadow-md"
+                    >
+                      <div>
+                        <span className="inline-block rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#2563EB]">
+                          {sub.code}
+                        </span>
+                        <h3 className="mt-3 text-lg font-bold text-[#0F172A] group-hover:text-[#2563EB]">
+                          {sub.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-6 text-[#64748B]">{sub.desc}</p>
+                      </div>
+                      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]">
+                        Start {sub.code} Practice <ArrowRight className="h-4 w-4" />
                       </span>
-                      <h3 className="mt-3 text-lg font-bold text-[#0F172A] group-hover:text-[#2563EB]">
-                        {sub.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-6 text-[#64748B]">{sub.desc}</p>
-                    </div>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB]">
-                      Start {sub.code} Practice <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -334,8 +339,8 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
             highlights: [
               "Adaptive follow-up questions tailored to your exact preparation profile",
               "Instant rubric scores, consistency checks & stronger phrasing tips",
-              "11 practice languages supported (English, Urdu, Hindi, Arabic & more)",
-              "Seamless access across Web Browser and Android Mobile App",
+              "11 practice languages supported (English, Urdu, Hindi, Arabic, Punjabi & more)",
+              "Mobile Browser Web App (Android & iOS — No Download Needed)",
             ],
             screens: [
               {
@@ -472,8 +477,8 @@ export function VisaTrackLanding(props: VisaTrackLandingProps) {
               location: "track_final_cta_pricing",
             },
             reassurancePoints: [
-              "Free passwordless signup",
-              "Web & Android mobile app",
+              "1 Free 3-Min Diagnostic included",
+              "Mobile Browser Web App (Android & iOS — No Download Needed)",
               "Instant structured feedback",
             ],
             backgroundImageSrc: "/marketing/cta_airplane_sky.webp",

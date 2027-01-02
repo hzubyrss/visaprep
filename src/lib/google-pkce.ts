@@ -1,12 +1,18 @@
 "use client";
 
 import { getOrCreateDeviceId } from "./api";
+import { writeSavedCouponCode } from "./plans";
+import { savePendingReferral } from "./referral";
 
 const PKCE_STORAGE_KEY = "vp_google_pkce_v1";
 
 export interface StoredGooglePkceState {
   verifier: string;
   nextParam?: string | null;
+  visaParam?: string;
+  planParam?: string;
+  couponCode?: string;
+  croExperiment?: string;
   referralCode?: string;
   partnerLeadToken?: string;
   createdAt: number;
@@ -62,15 +68,33 @@ export function clearStoredGooglePkce(): void {
 
 export async function startVisaPrepGoogleSignIn(options: {
   nextParam?: string | null;
+  visaParam?: string;
+  planParam?: string;
+  couponCode?: string;
+  croExperiment?: string;
   referralCode?: string;
   partnerLeadToken?: string;
 }): Promise<void> {
   const { verifier, challenge } = await generatePkcePair();
 
+  const normalizedCoupon = options.couponCode?.trim().toUpperCase() || undefined;
+  const normalizedRef = options.referralCode?.trim().toUpperCase() || undefined;
+
+  if (normalizedCoupon) {
+    writeSavedCouponCode(normalizedCoupon);
+  }
+  if (normalizedRef) {
+    savePendingReferral(normalizedRef, "visaprep", "web_link");
+  }
+
   const statePayload: StoredGooglePkceState = {
     verifier,
     nextParam: options.nextParam ?? null,
-    referralCode: options.referralCode?.trim() || undefined,
+    visaParam: options.visaParam?.trim() || undefined,
+    planParam: options.planParam?.trim() || undefined,
+    couponCode: normalizedCoupon,
+    croExperiment: options.croExperiment?.trim() || undefined,
+    referralCode: normalizedRef,
     partnerLeadToken: options.partnerLeadToken?.trim() || undefined,
     createdAt: Date.now(),
   };
@@ -80,6 +104,21 @@ export async function startVisaPrepGoogleSignIn(options: {
   const returnUrl = new URL(window.location.pathname, window.location.origin);
   if (options.nextParam) {
     returnUrl.searchParams.set("next", options.nextParam);
+  }
+  if (options.visaParam?.trim()) {
+    returnUrl.searchParams.set("visa", options.visaParam.trim());
+  }
+  if (options.planParam?.trim()) {
+    returnUrl.searchParams.set("plan", options.planParam.trim());
+  }
+  if (normalizedCoupon) {
+    returnUrl.searchParams.set("coupon", normalizedCoupon);
+  }
+  if (normalizedRef) {
+    returnUrl.searchParams.set("ref", normalizedRef);
+  }
+  if (options.croExperiment?.trim()) {
+    returnUrl.searchParams.set("cro", options.croExperiment.trim());
   }
 
   const tz =
@@ -97,9 +136,12 @@ export async function startVisaPrepGoogleSignIn(options: {
     timezone: tz,
   });
 
-  if (options.referralCode?.trim()) {
-    query.set("referral_code", options.referralCode.trim().toUpperCase());
+  if (normalizedRef) {
+    query.set("referral_code", normalizedRef);
     query.set("referral_source", "web_link");
+  }
+  if (normalizedCoupon) {
+    query.set("coupon_code", normalizedCoupon);
   }
   if (options.partnerLeadToken?.trim()) {
     query.set("partner_lead_token", options.partnerLeadToken.trim());

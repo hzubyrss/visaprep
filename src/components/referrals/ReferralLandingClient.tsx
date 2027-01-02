@@ -112,6 +112,7 @@ export function ReferralLandingClient({ rawCode }: { rawCode: string }) {
             <div className="mt-6 flex flex-col gap-3">
               <Link
                 href="/register"
+                rel="nofollow"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
               >
                 Create Free Account
@@ -195,6 +196,7 @@ export function ReferralLandingClient({ rawCode }: { rawCode: string }) {
               <div className="mt-5 space-y-3">
                 <Link
                   href={`/register?ref=${encodeURIComponent(resolved.code)}`}
+                  rel="nofollow"
                   className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 py-3 text-sm font-bold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8]"
                 >
                   Accept Invite &amp; Create Free Account

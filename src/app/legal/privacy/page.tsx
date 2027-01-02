@@ -204,6 +204,7 @@ export default function PrivacyPage() {
               attempts. Signed-in users can visit{" "}
               <Link
                 href="/dashboard/settings"
+                rel="nofollow"
                 className="font-semibold text-[#2563EB] hover:underline"
               >
                 Dashboard &rarr; Privacy &amp; Settings

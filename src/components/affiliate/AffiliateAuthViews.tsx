@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, KeyRound, Mail, ShieldCheck } from "lucide-react";
 import { AffiliateApiError, affiliateClient } from "@/lib/affiliate-client";
 import type { AffiliateBrandTheme, AffiliateProgramInfo } from "@/lib/affiliate-types";
+import { trackAffiliateSignupCompleted } from "@/lib/analytics";
 import { AffiliatePortalFooter, AffiliatePortalHeader } from "./AffiliatePortalChrome";
 
 const COUNTRY_OPTIONS = [
@@ -131,6 +132,7 @@ export function AffiliateRegisterView({ theme }: { theme: AffiliateBrandTheme })
         promotion_description: promotionDescription.trim(),
         accept_terms: acceptTerms,
       });
+      trackAffiliateSignupCompleted(marketingPlatform);
       router.push("/affiliate/dashboard");
     } catch (err) {
       setError(err instanceof AffiliateApiError ? err.message : "Registration failed.");
@@ -167,7 +169,7 @@ export function AffiliateRegisterView({ theme }: { theme: AffiliateBrandTheme })
               <p className="mt-1">
                 New affiliate registrations for {theme.brandName} are currently paused by the
                 administrator. Existing partners can continue to{" "}
-                <Link href="/affiliate/login" className="font-bold underline">
+                <Link href="/affiliate/login" rel="nofollow" className="font-bold underline">
                   sign in here
                 </Link>
                 .
@@ -382,7 +384,7 @@ export function AffiliateRegisterView({ theme }: { theme: AffiliateBrandTheme })
               <div className="flex flex-col justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center">
                 <p className="text-xs text-slate-500">
                   Already applied?{" "}
-                  <Link href="/affiliate/login" className={`font-bold underline ${theme.primaryTextClass}`}>
+                  <Link href="/affiliate/login" rel="nofollow" className={`font-bold underline ${theme.primaryTextClass}`}>
                     Sign in to Partner Portal
                   </Link>
                 </p>
@@ -564,7 +566,7 @@ export function AffiliateLoginView({ theme }: { theme: AffiliateBrandTheme }) {
 
           <p className="mt-6 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
             New to the {theme.brandName} Affiliate Program?{" "}
-            <Link href="/affiliate/register" className={`font-bold underline ${theme.primaryTextClass}`}>
+            <Link href="/affiliate/register" rel="nofollow" className={`font-bold underline ${theme.primaryTextClass}`}>
               Apply now
             </Link>
           </p>

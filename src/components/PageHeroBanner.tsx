@@ -70,6 +70,13 @@ export function PageHeroBanner({
             <div className="mt-5 grid grid-cols-1 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href={primaryCta.href}
+                rel={
+                  /^\/(login|register|dashboard|interview|affiliate\/(login|register|dashboard))(\/|\?|$)/.test(
+                    primaryCta.href,
+                  )
+                    ? "nofollow"
+                    : undefined
+                }
                 className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_-6px_rgba(37,99,235,0.45)] transition hover:-translate-y-0.5 hover:bg-[#1D4ED8] sm:w-auto"
               >
                 {primaryCta.label}
@@ -78,6 +85,13 @@ export function PageHeroBanner({
               {secondaryCta && (
                 <Link
                   href={secondaryCta.href}
+                  rel={
+                    /^\/(login|register|dashboard|interview|affiliate\/(login|register|dashboard))(\/|\?|$)/.test(
+                      secondaryCta.href,
+                    )
+                      ? "nofollow"
+                      : undefined
+                  }
                   className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-[#CBD5E1] bg-white/95 px-5 py-3.5 text-sm font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB]/40 hover:bg-white sm:w-auto"
                 >
                   {secondaryCta.label}

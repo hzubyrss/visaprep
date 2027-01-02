@@ -25,6 +25,7 @@ export function LandingSubTrackShowcase({ config }: { config: LandingSubTracksCo
             <Link
               key={item.code}
               href={item.href}
+              rel={/^\/(login|register|dashboard)/.test(item.href) ? "nofollow" : undefined}
               className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/45 hover:shadow-[0_18px_40px_-20px_rgba(37,99,235,0.28)] sm:p-7"
             >
               <div className="flex items-start justify-between gap-4">

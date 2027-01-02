@@ -96,8 +96,8 @@ const TRUST_CAPABILITIES = [
   {
     icon: Sparkles,
     accent: "bg-gradient-to-br from-[#3B82F6] to-[#2563EB] text-white shadow-[0_8px_18px_-4px_rgba(37,99,235,0.45)]",
-    title: "Free Account Signup",
-    subtitle: "Upgrade anytime for live AI calls",
+    title: "Free 3-Min Diagnostic",
+    subtitle: "Test live AI voice free first",
   },
 ];
 
@@ -151,7 +151,7 @@ const WHY_CHOOSE_ITEMS = [
     icon: Smartphone,
     accent: "bg-[#F0FDFA] text-[#0D9488]",
     title: "Easy & Flexible",
-    desc: "Rehearse smoothly on desktop web or Android mobile anytime with saved progress.",
+    desc: "Rehearse smoothly on desktop or Mobile Browser Web App (Android & iOS — No Download Needed) with saved progress.",
   },
 ];
 
@@ -214,7 +214,7 @@ const HOME_FAQS: HomeFaqItem[] = [
   },
   {
     q: "Can I practice in English only or Urdu & Hindi too?",
-    a: "Yes. VisaPrep supports 11 practice languages including English, Urdu, Hindi, Arabic, Punjabi, Bengali, Spanish, and French so you can clarify your logic—while noting most U.S. and UK interviews take place in English.",
+    a: "Yes. VisaPrepAI supports 11 live practice languages: English, Urdu, Hindi, Arabic, Punjabi, Bengali, Spanish, French, German, Portuguese, and Mandarin Chinese—so you can clarify your logic naturally while noting most U.S. and UK interviews take place in English.",
   },
   {
     q: "Is my data safe and private?",
@@ -222,15 +222,15 @@ const HOME_FAQS: HomeFaqItem[] = [
   },
   {
     q: "Do you offer a free plan?",
-    a: "Joining VisaPrep via Email OTP is free so you can create an account, save your visa preparation profile, and preview sample interview videos. Live AI voice interviews require a Pro or Premium subscription or a one-time Credit Pack.",
+    a: "Yes. Every Free Account ($0) via Google or Email OTP includes 1 Free 3-Minute Diagnostic Voice Round, a saved visa preparation profile, destination guides, and /demo walkthroughs. Full live AI voice interviews are unlocked with One-Time Packs (1-Interview Trial Pack $5, 10-Credit Pack $15, 30-Credit Pack $39) or Monthly Plans (Starter $19/month, Pro $49/month, Business & Institutions $199/month).",
   },
   {
     q: "How can I cancel or upgrade my plan?",
-    a: "Monthly Pro and Premium subscriptions can be managed or cancelled anytime from your dashboard billing page. Failed connections before conversation starts automatically refund credits.",
+    a: "Monthly Starter, Pro, and Business & Institutions subscriptions can be managed or cancelled anytime in one click from your dashboard billing page, or you can buy non-recurring One-Time Packs ($5–$39). Failed connections before conversation starts automatically refund credits.",
   },
   {
     q: "Can I use VisaPrep on mobile?",
-    a: "Yes. VisaPrep works smoothly across mobile web browsers (Chrome, Safari, Edge) on Android and iOS, with your preparation profile, credits, and readiness reports synced automatically via Email OTP.",
+    a: "Yes. VisaPrepAI runs instantly as a Mobile Browser Web App (Android & iOS — No Download Needed) across Chrome, Safari, and Edge, with your preparation profile, credits, and readiness reports synced automatically.",
   },
 ];
 
@@ -245,12 +245,12 @@ const SCHEMA_SOFTWARE = {
     "AI-powered voice interview practice simulator focused on visa interview preparation (US B1/B2, F-1, UK, Canada, Australia, Schengen) with instant rubric feedback. Educational practice tool only; does not guarantee visa approval.",
   offers: {
     "@type": "AggregateOffer",
-    lowPrice: "15.00",
-    highPrice: "49.99",
-    offerCount: 4,
+    lowPrice: "0.00",
+    highPrice: "199.00",
+    offerCount: 7,
     priceCurrency: "USD",
     description:
-      "Free Email OTP account registration; paid Credit Packs ($15-$39) and Monthly Pro/Premium plans ($19.99-$49.99) unlock live AI voice interview sessions",
+      "Free Account ($0) includes 1 Free 3-Minute Diagnostic Voice Round; One-Time Packs ($5 1-Interview Trial Pack, $15 10-Credit Pack, $39 30-Credit Pack) and Monthly Plans (Starter $19/month, Pro $49/month, Business & Institutions $199/month) unlock full live AI voice interview sessions.",
   },
 };
 
@@ -514,9 +514,9 @@ export default async function VisaPrepHomePage() {
                 <ul className="mt-5 space-y-2.5 text-sm font-medium text-[#0F172A]">
                   {[
                     "Built for applicants in Pakistan, India & globally",
-                    "Flexible Free, Monthly Pro & Premium tiers",
-                    "Clear credit & minute limits per session",
-                    "Manage or cancel anytime",
+                    "Start with 1 Free 3-Min Diagnostic Voice Round ($0)",
+                    "One-Time Packs ($5, $15, $39) — never auto-renew",
+                    "Starter ($19/mo) & Pro ($49/mo) — cancel anytime",
                   ].map((bullet) => (
                     <li key={bullet} className="flex items-start gap-2.5">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
@@ -526,8 +526,8 @@ export default async function VisaPrepHomePage() {
                 </ul>
 
                 <div className="mt-6 rounded-2xl border border-[#BFDBFE] bg-white/85 p-3.5 text-xs leading-5 text-[#475569] shadow-2xs">
-                  <strong className="text-[#0F172A]">Free to join via Email OTP</strong> &mdash;
-                  save your visa profile first and purchase Pro, Premium, or a Credit Pack for live AI sessions.
+                  <strong className="text-[#0F172A]">1 Free 3-Min Diagnostic Included</strong> &mdash;
+                  test your live spoken score free, then pick a $5 or $15 One-Time Pack or Starter/Pro plan.
                 </div>
 
                 <div className="mt-5">
@@ -634,9 +634,10 @@ export default async function VisaPrepHomePage() {
                 </div>
                 <Link
                   href="/register"
+                  rel="nofollow"
                   className="inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-[#2563EB] shadow-md transition hover:bg-blue-50 sm:w-auto"
                 >
-                  Create Free Account
+                  Start Free 3-Min Diagnostic
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>

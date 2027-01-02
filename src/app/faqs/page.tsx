@@ -26,7 +26,7 @@ const FAQ_GROUPS = [
       },
       {
         q: "Can I practice in Urdu, Hindi, Arabic, or other languages first?",
-        a: "Yes. VisaPrep supports 11 languages for conceptual clarity and preparation, while noting transparently when official embassy interviews are conducted in English.",
+        a: "Yes. VisaPrepAI supports all 11 live practice languages—English, Urdu, Hindi, Arabic, Punjabi, Bengali, Spanish, French, German, Portuguese, and Mandarin Chinese—for conceptual clarity and preparation, while noting transparently when official embassy interviews are conducted in English.",
       },
     ],
   },
@@ -60,11 +60,11 @@ const FAQ_GROUPS = [
       },
       {
         q: "Is creating an account free, or are there free interview minutes?",
-        a: "Creating an Email OTP account is free so you can save your reusable visa profile, read all destination guides, and test our interactive sample demo. Live two-way AI voice interviews require purchasing a Pro ($19.99/mo) or Premium ($49.99/mo) plan or a one-time Credit Pack.",
+        a: "Yes! Creating a Free Account ($0) via Google or 6-digit Email OTP includes 1 Free 3-Minute Diagnostic Voice Round, a saved reusable visa profile, destination guides, and interactive /demo walkthroughs. Full live two-way AI voice interviews are available via One-Time Packs (1-Interview Trial Pack $5 for +2 credits up to 10 min/session, 10-Credit Pack $15 for +10 credits up to 15 min/session, or 30-Credit Pack $39 for +30 credits up to 15 min/session) or Monthly Plans (Starter $19/month for 16 credits up to 15 min/session, Pro $49/month for 50 credits up to 30 min/session, or Business & Institutions $199/month for +250 credits up to 30 min/session).",
       },
       {
         q: "How does mobile practice work?",
-        a: `You can practice immediately in Chrome or Safari on any smartphone at ${SITE_DOMAIN} using your Email OTP account, with full credit and report sync across devices.`,
+        a: `VisaPrepAI runs directly in Chrome, Safari, or Edge as a Mobile Browser Web App (Android & iOS — No Download Needed) at ${SITE_DOMAIN}, with full credit, profile, and readiness report sync across devices.`,
       },
       {
         q: "What happens if a session fails to connect due to a technical error?",

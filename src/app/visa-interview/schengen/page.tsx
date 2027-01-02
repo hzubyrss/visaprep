@@ -160,7 +160,7 @@ export default function SchengenVisaPage() {
           desc: "Student Route credibility & Standard Visitor",
         },
         {
-          href: "/visa-interview/usa/b1-b2",
+          href: "/b1-b2-visa",
           label: "US B1/B2 Visitor Visa Prep",
           desc: "Consular tourism & business travel prep",
         },

@@ -94,6 +94,28 @@ const nextConfig: NextConfig = {
         destination: "/affiliate",
         permanent: true,
       },
+      // Consolidate cannibalized US visa sub-routes into canonical landing pages (Ticket 001 §1.4)
+      {
+        source: "/visa-interview/usa/b1-b2",
+        destination: "/b1-b2-visa",
+        permanent: true,
+      },
+      {
+        source: "/visa-interview/usa/f1",
+        destination: "/f1-visa",
+        permanent: true,
+      },
+      // Recover legacy /blogs/* organic & referral URLs (Ticket 001 §1.4)
+      {
+        source: "/blogs/top-10-most-asked-questions-in-f1-visa-interview",
+        destination: "/f1-visa-interview-questions",
+        permanent: true,
+      },
+      {
+        source: "/blogs/:slug*",
+        destination: "/blog/:slug*",
+        permanent: true,
+      },
       // Consolidate duplicate / thin utility pages per SEO audit
       {
         source: "/guides",

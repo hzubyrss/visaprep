@@ -124,6 +124,7 @@ export function PartnerEarningsCalculator() {
         </div>
         <Link
           href="/register?next=%2Fdashboard%2Freferrals"
+          rel="nofollow"
           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
         >
           <span>Get My 10% Partner Link</span>

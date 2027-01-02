@@ -1,13 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { Check, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Globe,
+  Loader2,
+  RefreshCw,
+  Sparkles,
+  Tag,
+  X,
+} from "lucide-react";
 import { CountryFlag } from "@/components/CountryFlag";
-import { apiFetch } from "@/lib/api";
+import { trackCouponApplied } from "@/lib/analytics";
+import { ApiError, apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { type SupportedCurrency, useCurrency } from "@/lib/currency-context";
-import { normalizeVisaCatalogPlans } from "@/lib/plans";
+import {
+  type AppliedPromoPreview,
+  computeCatalogPlanDiscountCents,
+  FALLBACK_VISA_PLANS,
+  KNOWN_LAUNCH_COUPONS,
+  normalizeVisaCatalogPlans,
+  readSavedCouponCode,
+  writeSavedCouponCode,
+} from "@/lib/plans";
 
 export interface CatalogPlan {
   id: number;
@@ -67,16 +86,24 @@ export function DynamicPricingCatalog({
   const { user } = useAuth();
   const { currency, setCurrency, formatDisplayPrice, isEstimatedCurrency } = useCurrency();
   const [visaPlans, setVisaPlans] = useState<CatalogPlan[]>(() =>
-    normalizeVisaCatalogPlans(initialPlans)
+    normalizeVisaCatalogPlans(initialPlans.length > 0 ? initialPlans : FALLBACK_VISA_PLANS),
   );
-  const [loading, setLoading] = useState(initialPlans.length === 0);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [couponInput, setCouponInput] = useState("");
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedPromoPreview | null>(null);
 
   const fetchPlans = useCallback(async (): Promise<CatalogPlan[]> => {
     const visaRes = await apiFetch<{ data: CatalogPlan[] }>(
-      "/plans?app_scope=visa_interview"
+      "/plans?app_scope=visa_interview",
     );
-    return normalizeVisaCatalogPlans(visaRes.data || []);
+    if (!Array.isArray(visaRes.data) || visaRes.data.length === 0) {
+      return FALLBACK_VISA_PLANS;
+    }
+    return normalizeVisaCatalogPlans(visaRes.data);
   }, []);
 
   const loadPlans = useCallback(async () => {
@@ -90,7 +117,7 @@ export function DynamicPricingCatalog({
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to load live VisaPrep pricing right now."
+            : "Unable to load live VisaPrep pricing right now.",
         );
       }
     } finally {
@@ -104,14 +131,8 @@ export function DynamicPricingCatalog({
       .then((plans) => {
         if (active && plans.length > 0) setVisaPlans(plans);
       })
-      .catch((err) => {
-        if (active && initialPlans.length === 0) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load live VisaPrep pricing right now."
-          );
-        }
+      .catch(() => {
+        // Deterministic fallback plans remain visible without jarring error flash
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -119,15 +140,121 @@ export function DynamicPricingCatalog({
     return () => {
       active = false;
     };
-  }, [fetchPlans, initialPlans.length]);
+  }, [fetchPlans]);
 
-  const subscriptions = visaPlans.filter(
-    (p) => p.billing_interval !== "one_time" && p.slug !== "business-teams"
+  const validateAndApplyCoupon = useCallback(
+    async (rawCode: string, emitAnalytics = true) => {
+      const cleaned = rawCode.trim().toUpperCase();
+      if (!cleaned) {
+        setCouponError("Please enter a promo or partner code.");
+        return;
+      }
+
+      setCouponBusy(true);
+      setCouponError(null);
+
+      try {
+        const res = await apiFetch<{ data: AppliedPromoPreview }>("/billing/preview-discount", {
+          method: "POST",
+          body: JSON.stringify({ code: cleaned }),
+        });
+        const resolved = res.data;
+        setAppliedCoupon(resolved);
+        setCouponInput(resolved.code);
+        writeSavedCouponCode(resolved.code);
+        if (emitAnalytics) {
+          trackCouponApplied(resolved.code, "public_pricing");
+        }
+      } catch (err) {
+        const fallback = KNOWN_LAUNCH_COUPONS[cleaned];
+        const isMissingEndpointOrNetwork =
+          !(err instanceof ApiError) ||
+          err.status === 0 ||
+          err.status === 404 ||
+          err.status === 405 ||
+          err.status >= 500;
+
+        if (fallback && (isMissingEndpointOrNetwork || err instanceof ApiError)) {
+          setAppliedCoupon(fallback);
+          setCouponInput(fallback.code);
+          writeSavedCouponCode(fallback.code);
+          if (emitAnalytics) {
+            trackCouponApplied(fallback.code, "public_pricing");
+          }
+        } else {
+          setAppliedCoupon(null);
+          setCouponError(
+            err instanceof ApiError && err.message
+              ? err.message
+              : "Invalid or expired promo code.",
+          );
+        }
+      } finally {
+        setCouponBusy(false);
+      }
+    },
+    [],
   );
-  const packs = visaPlans.filter(
-    (p) => p.billing_interval === "one_time" || p.slug === "business-teams"
+
+  // Read ?coupon= / ?promo= or saved localStorage coupon client-side after mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const urlCoupon = (params.get("coupon") || params.get("promo") || "")
+      .trim()
+      .toUpperCase();
+    if (urlCoupon) {
+      queueMicrotask(() => {
+        setCouponInput(urlCoupon);
+        void validateAndApplyCoupon(urlCoupon, true);
+      });
+      return;
+    }
+    const stored = readSavedCouponCode();
+    if (stored) {
+      queueMicrotask(() => {
+        setCouponInput(stored);
+        void validateAndApplyCoupon(stored, false);
+      });
+    }
+  }, [validateAndApplyCoupon]);
+
+  const handleCouponSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    await validateAndApplyCoupon(couponInput, true);
+  };
+
+  const handleClearCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError(null);
+    writeSavedCouponCode(null);
+  };
+
+  const buildPlanHref = (plan: CatalogPlan): string => {
+    if (plan.price_cents <= 0) {
+      if (user) return "/dashboard/start?category=visa";
+      return appliedCoupon
+        ? `/register?coupon=${encodeURIComponent(appliedCoupon.code)}`
+        : "/register";
+    }
+    const couponQuery = appliedCoupon
+      ? `&coupon=${encodeURIComponent(appliedCoupon.code)}`
+      : "";
+    const billingDest = `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}${couponQuery}`;
+    if (user) return billingDest;
+    return `/register?next=${encodeURIComponent(billingDest)}&plan=${encodeURIComponent(plan.slug)}${couponQuery}`;
+  };
+
+  const freePlan = visaPlans.find(
+    (p) => p.price_cents <= 0 || p.slug === "free" || p.tier === "free",
   );
-  const hasProSlug = subscriptions.some((s) => s.slug === "starter-monthly");
+  const oneTimePacks = visaPlans
+    .filter((p) => p.billing_interval === "one_time" && p.price_cents > 0)
+    .sort((a, b) => a.price_cents - b.price_cents);
+  const monthlyPlans = visaPlans
+    .filter((p) => p.billing_interval !== "one_time" && p.price_cents > 0)
+    .sort((a, b) => a.price_cents - b.price_cents);
 
   if (loading && visaPlans.length === 0) {
     return (
@@ -154,10 +281,114 @@ export function DynamicPricingCatalog({
     );
   }
 
+  const renderPlanCard = (plan: CatalogPlan, isMostPopular: boolean, badgeText?: string) => {
+    const discountCents = computeCatalogPlanDiscountCents(plan, appliedCoupon);
+    const finalCents = Math.max(0, plan.price_cents - discountCents);
+    const hasDiscount = discountCents > 0;
+
+    return (
+      <div
+        key={plan.slug}
+        className={`relative flex h-full min-w-0 flex-col rounded-[22px] border p-5 transition xl:p-6 ${
+          isMostPopular
+            ? "mt-3 border-[#2563EB] bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF] pt-8 shadow-[0_24px_56px_-14px_rgba(37,99,235,0.34)] ring-2 ring-[#2563EB] md:mt-0 xl:-translate-y-1.5"
+            : "border-[#BFDBFE]/80 bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.1)] hover:border-[#2563EB]/60 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.18)]"
+        }`}
+      >
+        {isMostPopular && (
+          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-wide text-white shadow-md">
+              <Sparkles className="h-3 w-3 shrink-0" />
+              {badgeText || "MOST POPULAR FOR VISA APPLICANTS"}
+            </span>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <h3 className="text-lg font-extrabold text-[#0F172A]">{plan.name}</h3>
+          {plan.billing_interval === "one_time" ? (
+            <span className="shrink-0 rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#0F766E] ring-1 ring-[#99F6E4]">
+              No Auto-Renewal
+            </span>
+          ) : (
+            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">
+              Monthly
+            </span>
+          )}
+        </div>
+
+        {plan.description && (
+          <p className="mt-1.5 min-h-[38px] text-xs leading-5 text-[#64748B]">
+            {plan.description}
+          </p>
+        )}
+
+        <div className="mt-4 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="max-w-full break-words text-[clamp(1.45rem,2vw,2rem)] leading-tight font-extrabold tracking-tight text-[#0F172A]">
+            {plan.price_cents <= 0 ? formatDisplayPrice(0) : formatDisplayPrice(finalCents)}
+          </span>
+          {hasDiscount && (
+            <span className="text-sm font-semibold text-slate-400 line-through">
+              {formatDisplayPrice(plan.price_cents)}
+            </span>
+          )}
+          <span className="whitespace-nowrap text-xs font-semibold text-[#64748B]">
+            {formatCadence(plan.billing_interval, plan.price_cents)}
+          </span>
+        </div>
+
+        {hasDiscount && appliedCoupon && (
+          <div className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+            <CheckCircle2 className="h-3 w-3 shrink-0" />
+            <span>
+              Saved {formatUsdExact(discountCents, plan.currency)} with {appliedCoupon.code}
+            </span>
+          </div>
+        )}
+
+        {isEstimatedCurrency && plan.price_cents > 0 && (
+          <div className="mt-0.5 text-[11px] font-medium text-[#64748B]">
+            Billed: {formatUsdExact(finalCents, plan.currency)} {plan.currency.toUpperCase()}
+            {hasDiscount ? ` (was ${formatUsdExact(plan.price_cents, plan.currency)})` : ""}
+          </div>
+        )}
+
+        <div className="mt-2.5 inline-flex max-w-full flex-wrap items-center rounded-2xl bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+          {plan.billing_interval === "one_time"
+            ? `+${plan.monthly_credits} credits • up to ${plan.max_session_minutes} min/session`
+            : `${plan.monthly_credits} credits/month • up to ${plan.max_session_minutes} min/session`}
+        </div>
+
+        <ul className="mt-5 flex-1 space-y-2.5 border-t border-[#E2E8F0] pt-4 text-xs leading-5 text-slate-700 sm:text-[13px]">
+          {(plan.features || []).map((f) => (
+            <li key={f} className="flex items-start gap-2.5">
+              <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0D9488]">
+                <Check className="h-3 w-3 stroke-[2.75]" />
+              </span>
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
+
+        <Link
+          href={buildPlanHref(plan)}
+          rel="nofollow"
+          className={`mt-6 inline-flex min-h-[46px] w-full items-center justify-center rounded-full px-4 py-2.5 text-center text-xs font-bold transition sm:text-sm ${
+            isMostPopular
+              ? "bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.48)] hover:from-[#1D4ED8] hover:to-[#1E40AF]"
+              : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#2563EB] hover:bg-[#F8FBFF] hover:text-[#1D4ED8]"
+          }`}
+        >
+          Get {plan.name} &rarr;
+        </Link>
+      </div>
+    );
+  };
+
   return (
-    <div className={compactHeader ? "space-y-6" : "mt-6 space-y-14"}>
+    <div className={compactHeader ? "space-y-6" : "mt-4 space-y-12"}>
+      {/* Top Currency Switcher + Public Coupon Input */}
       <section>
-        {/* Top Currency Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
             <span className="text-xs font-semibold text-[#64748B]">Choose Currency:</span>
@@ -192,6 +423,7 @@ export function DynamicPricingCatalog({
             user ? (
               <Link
                 href="/dashboard/billing"
+                rel="nofollow"
                 className="text-xs font-semibold text-[#0D9488] hover:underline"
               >
                 Manage billing in Dashboard &rarr;
@@ -199,6 +431,7 @@ export function DynamicPricingCatalog({
             ) : (
               <Link
                 href="/login?next=/dashboard/billing"
+                rel="nofollow"
                 className="text-xs font-semibold text-[#0D9488] hover:underline"
               >
                 Existing member? Sign in &rarr;
@@ -208,167 +441,197 @@ export function DynamicPricingCatalog({
         </div>
 
         {isEstimatedCurrency && (
-          <p className="mb-5 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF]/70 px-4 py-2 text-xs text-[#1E3A8A]">
+          <p className="mb-4 rounded-xl border border-[#DBEAFE] bg-[#EFF6FF]/70 px-4 py-2 text-xs text-[#1E3A8A]">
             <strong>Currency Disclosure:</strong> {currency} amounts are approximate display
             estimates using reference rates. Checkout and renewals are billed in USD.
           </p>
         )}
 
-        {subscriptions.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
-            No active VisaPrep subscriptions are currently published.
-          </div>
-        ) : (
-          <div
-            className={`mt-5 grid items-stretch gap-4 lg:gap-5 ${
-              compactHeader ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-3"
-            }`}
-          >
-            {subscriptions.map((plan) => {
-              const isHighlighted = hasProSlug ? plan.slug === "starter-monthly" : plan.is_featured;
-              return (
-                <div
-                  key={plan.slug}
-                  className={`relative flex h-full min-w-0 flex-col rounded-[22px] border p-5 transition xl:p-6 ${
-                    isHighlighted
-                      ? "mt-2 border-[#2563EB] bg-gradient-to-b from-white via-[#F8FBFF] to-[#EFF6FF] pt-8 shadow-[0_24px_56px_-14px_rgba(37,99,235,0.34)] ring-2 ring-[#2563EB] md:mt-0 xl:-translate-y-1.5"
-                      : "border-[#BFDBFE]/80 bg-white shadow-[0_14px_34px_-14px_rgba(15,23,42,0.1)] hover:border-[#2563EB]/60 hover:shadow-[0_18px_40px_-14px_rgba(37,99,235,0.18)]"
-                  }`}
+        {/* Public Partner / Promo Code Input & Live Price Preview */}
+        {!compactHeader && (
+          <div className="mb-7 rounded-2xl border border-[#DCE8F8] bg-white p-4 shadow-2xs sm:px-5">
+            <form
+              onSubmit={handleCouponSubmit}
+              className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+            >
+              <label
+                htmlFor="public-pricing-coupon"
+                className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A] sm:text-sm"
+              >
+                <Tag className="h-4 w-4 shrink-0 text-[#2563EB]" />
+                <span>Have a partner or promo code?</span>
+              </label>
+
+              <div className="flex flex-1 flex-wrap items-center gap-2 sm:max-w-md sm:justify-end">
+                <input
+                  id="public-pricing-coupon"
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value.toUpperCase());
+                    if (couponError) setCouponError(null);
+                  }}
+                  placeholder="Enter code"
+                  maxLength={32}
+                  className="h-10 min-w-[140px] flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F172A] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/15"
+                />
+                <button
+                  type="submit"
+                  disabled={couponBusy}
+                  className="inline-flex h-10 cursor-pointer items-center justify-center rounded-xl bg-[#2563EB] px-4 text-xs font-extrabold text-white shadow-2xs transition hover:bg-[#1D4ED8] disabled:opacity-60"
                 >
-                  {isHighlighted && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-4 py-1 text-[11px] font-bold text-white shadow-md">
-                        <Sparkles className="h-3 w-3" />
-                        Most Popular
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <h3 className="text-lg font-extrabold text-[#0F172A]">{plan.name}</h3>
-                    {isHighlighted && (
-                      <span className="shrink-0 rounded-full bg-[#DBEAFE] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1D4ED8]">
-                        Best Value
-                      </span>
-                    )}
-                  </div>
-                  {plan.description && (
-                    <p className="mt-1 min-h-[38px] text-xs leading-5 text-[#64748B]">
-                      {plan.description}
-                    </p>
-                  )}
-
-                  <div className="mt-4 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="max-w-full break-words text-[clamp(1.4rem,2vw,1.95rem)] leading-tight font-extrabold tracking-tight text-[#0F172A]">
-                      {plan.price_cents <= 0
-                        ? formatDisplayPrice(0)
-                        : formatDisplayPrice(plan.price_cents)}
-                    </span>
-                    <span className="whitespace-nowrap text-xs font-semibold text-[#64748B]">
-                      {formatCadence(plan.billing_interval, plan.price_cents)}
-                    </span>
-                  </div>
-
-                  {isEstimatedCurrency && plan.price_cents > 0 && (
-                    <div className="mt-0.5 text-[11px] font-medium text-[#64748B]">
-                      Billed: {formatUsdExact(plan.price_cents, plan.currency)}{" "}
-                      {plan.currency.toUpperCase()}
-                    </div>
-                  )}
-
-                  <div className="mt-2.5 inline-flex max-w-full flex-wrap items-center rounded-2xl bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
-                    {plan.price_cents <= 0 || plan.monthly_credits <= 0
-                      ? "Free account • Paid interview plans"
-                      : `${plan.monthly_credits} credits • ${plan.max_session_minutes} min/session`}
-                  </div>
-
-                  <ul className="mt-5 flex-1 space-y-2.5 border-t border-[#E2E8F0] pt-4 text-xs leading-5 text-slate-700 sm:text-[13px]">
-                    {(plan.features || []).map((f) => (
-                      <li key={f} className="flex items-start gap-2.5">
-                        <span className="mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0D9488]">
-                          <Check className="h-3 w-3 stroke-[2.75]" />
-                        </span>
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Link
-                    href={
-                      plan.price_cents <= 0
-                        ? user
-                          ? "/dashboard"
-                          : "/register"
-                        : user
-                        ? `/dashboard/billing?plan=${encodeURIComponent(plan.slug)}`
-                        : `/register?next=${encodeURIComponent(`/dashboard/billing?plan=${plan.slug}`)}`
-                    }
-                    className={`mt-6 inline-flex min-h-[46px] w-full items-center justify-center rounded-full px-4 py-2.5 text-center text-xs font-bold transition sm:text-sm ${
-                      isHighlighted
-                        ? "bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.48)] hover:from-[#1D4ED8] hover:to-[#1E40AF]"
-                        : "border border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#2563EB] hover:bg-[#F8FBFF] hover:text-[#1D4ED8]"
-                    }`}
+                  {couponBusy ? "Checking..." : "Apply"}
+                </button>
+                {appliedCoupon && (
+                  <button
+                    type="button"
+                    onClick={handleClearCoupon}
+                    aria-label="Remove promo code"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                   >
-                    {plan.price_cents <= 0
-                      ? user
-                        ? "My Account"
-                        : "Create Free Account"
-                      : `Get ${plan.name} →`}
-                  </Link>
-                </div>
-              );
-            })}
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {appliedCoupon && (
+              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                <span>
+                  Code {appliedCoupon.code} applied &mdash;{" "}
+                  {appliedCoupon.discount_type === "percentage"
+                    ? `${appliedCoupon.discount_value}% OFF!`
+                    : `${formatUsdExact(appliedCoupon.discount_value)} OFF!`}
+                </span>
+              </div>
+            )}
+
+            {couponError && (
+              <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
+                {couponError}
+              </p>
+            )}
           </div>
         )}
+
+        {/* Section 1: One-Time Interview Packs FIRST (No Recurring Subscription) */}
+        {!compactHeader && (
+          <div className="mb-5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0FDFA] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0F766E] ring-1 ring-[#99F6E4]">
+              <Sparkles className="h-3 w-3" />
+              Recommended for Exam Week &bull; Zero Auto-Renewal
+            </span>
+            <h2 className="mt-2 text-xl font-extrabold text-[#0F172A] sm:text-2xl">
+              One-Time Visa Interview Packs (Pay Once, Never Auto-Renews)
+            </h2>
+            <p className="mt-1 text-xs text-[#64748B] sm:text-sm">
+              Buy only the practice interviews you need before your embassy appointment date.
+            </p>
+          </div>
+        )}
+
+        <div
+          className={`grid items-stretch gap-4 lg:gap-5 ${
+            compactHeader ? "md:grid-cols-2 xl:grid-cols-3" : "md:grid-cols-3"
+          }`}
+        >
+          {oneTimePacks.map((pack) =>
+            renderPlanCard(
+              pack,
+              pack.slug === "credit-pack-10",
+              "MOST POPULAR FOR VISA APPLICANTS",
+            ),
+          )}
+        </div>
+
+        {/* Overseas Family / Diaspora Trust Note beneath One-Time Packs */}
+        <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#BFDBFE] bg-gradient-to-r from-[#EFF6FF] via-white to-[#F0FDFA] p-4 text-xs leading-relaxed text-[#1E293B] shadow-2xs sm:flex-row sm:items-center sm:px-5">
+          <div className="flex items-start gap-2.5">
+            <Globe className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+            <p>
+              <strong>Overseas Family &amp; Diaspora Note:</strong> Paying from the USA, UK,
+              Canada, or UAE for parents or family in Pakistan or India? Purchase any pack with
+              your card (use code <strong className="font-mono text-[#1D4ED8]">DIASPORA15</strong>{" "}
+              for 15% off $15+ packs)&mdash;they can practice immediately on any phone browser in
+              Urdu, Hindi, Punjabi, or English.
+            </p>
+          </div>
+          {!compactHeader && appliedCoupon?.code !== "DIASPORA15" && (
+            <button
+              type="button"
+              disabled={couponBusy}
+              onClick={() => void validateAndApplyCoupon("DIASPORA15", true)}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1 rounded-full border border-[#93C5FD] bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#1D4ED8] shadow-2xs transition hover:border-[#2563EB] hover:bg-[#EFF6FF] disabled:opacity-60"
+            >
+              <Tag className="h-3 w-3" />
+              Apply DIASPORA15 (15% Off)
+            </button>
+          )}
+        </div>
       </section>
 
-      {showPacks && packs.length > 0 && (
-        <section>
-          <h3 className="text-xl font-bold text-[#0F172A]">
-            One-Time Credit Packs &amp; Institutional Plans
-          </h3>
-          <p className="mt-1 text-sm text-[#64748B]">
-            Top up credits anytime with zero recurring commitment, or equip a consultancy or
-            university advising team.
-          </p>
-          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {packs.map((p) => (
-              <div
-                key={p.slug}
-                className="flex min-w-0 flex-col justify-between rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-2xs sm:p-6"
-              >
-                <div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="font-bold text-[#0F172A]">{p.name}</h4>
-                    <span className="break-words text-lg font-extrabold text-[#2563EB]">
-                      {formatDisplayPrice(p.price_cents)}
-                      {p.billing_interval === "monthly" ? "/mo" : ""}
-                    </span>
-                  </div>
-                  {isEstimatedCurrency && (
-                    <div className="mt-0.5 text-right text-[11px] text-[#64748B]">
-                      ({formatUsdExact(p.price_cents, p.currency)} USD)
-                    </div>
-                  )}
-                  <p className="mt-1.5 text-xs font-semibold text-[#0D9488]">
-                    +{p.monthly_credits} credits &bull; up to {p.max_session_minutes} min/session
-                  </p>
-                  {p.description && (
-                    <p className="mt-2 text-sm text-[#64748B]">{p.description}</p>
-                  )}
-                </div>
-                <Link
-                  href={
-                    user
-                      ? `/dashboard/billing?plan=${encodeURIComponent(p.slug)}`
-                      : `/register?next=${encodeURIComponent(`/dashboard/billing?plan=${p.slug}`)}`
-                  }
-                  className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#CBD5E1] px-4 py-2.5 text-center text-sm font-semibold text-[#0F172A] hover:bg-slate-50"
-                >
-                  Select {p.billing_interval === "one_time" ? "Credit Pack" : "Plan"}
-                </Link>
+      {/* Section 2: Free Account ($0 — Includes 1 Free 3-Minute Diagnostic Voice Round) */}
+      {!compactHeader && freePlan && (
+        <section className="rounded-[22px] border border-[#99F6E4] bg-gradient-to-r from-[#F0FDFA] via-white to-[#EFF6FF] p-5 shadow-2xs sm:p-6">
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#0D9488] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white">
+                  {freePlan.name} &bull; {formatDisplayPrice(0)}
+                </span>
+                <span className="text-xs font-bold text-[#0F766E]">
+                  1 Free 3-Minute Diagnostic Voice Round Included
+                </span>
               </div>
-            ))}
+              <h3 className="mt-2 text-lg font-extrabold text-[#0F172A] sm:text-xl">
+                Test Your Readiness Free Before Choosing a Paid Pack
+              </h3>
+              <p className="mt-1 text-xs leading-5 text-[#475569] sm:text-sm">
+                {freePlan.description}
+              </p>
+              <ul className="mt-3 grid gap-2 text-xs text-slate-700 sm:grid-cols-2">
+                {freePlan.features.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D9488]" />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="shrink-0">
+              <Link
+                href={buildPlanHref(freePlan)}
+                rel="nofollow"
+                className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-[#0D9488] px-6 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#0F766E] sm:w-auto sm:text-sm"
+              >
+                <span>
+                  {user ? "Start Free 3-Min Diagnostic" : "Start Free 3-Min Voice Diagnostic"}
+                </span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Section 3: Monthly Subscriptions & Consultancy Plans */}
+      {showPacks && monthlyPlans.length > 0 && (
+        <section>
+          <div className="mb-6">
+            <h2 className="text-xl font-extrabold text-[#0F172A] sm:text-2xl">
+              Monthly Subscriptions &amp; Consultancy Plans
+            </h2>
+            <p className="mt-1 text-xs text-[#64748B] sm:text-sm">
+              For continuous monthly speaking practice, extended 30-minute deep-probing interviews,
+              or study-abroad consultancy teams. Cancel anytime in 1 click.
+            </p>
+          </div>
+          <div className="grid items-stretch gap-4 md:grid-cols-3 lg:gap-5">
+            {monthlyPlans.map((plan) =>
+              renderPlanCard(plan, plan.slug === "pro-monthly", "EXTENDED 30-MIN PROBING"),
+            )}
           </div>
         </section>
       )}

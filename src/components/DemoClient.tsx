@@ -166,14 +166,16 @@ export function DemoClient() {
             Jump Directly Into a Full Interview Track
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Create your free account with a 6-digit Email OTP code — save your applicant profile once
-            and choose a Pro, Premium, or Credit Pack plan whenever you&apos;re ready for live AI
-            voice sessions.
+            Create your free account via Google or 6-digit Email OTP — start with 1 Free 3-Minute
+            Diagnostic Voice Round, save your applicant profile once, and choose a One-Time Credit
+            Pack ($5–$39), Starter ($19/mo), or Pro ($49/mo) plan whenever you&apos;re ready for
+            full live AI voice sessions.
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <Link
               href={linkFor("/dashboard/start?category=visa&visa=b1-b2")}
+              rel="nofollow"
               className="flex items-center justify-between rounded-2xl bg-[#1E3A8A] p-6 text-left text-white shadow-sm transition hover:bg-[#172E6E]"
             >
               <div>
@@ -190,6 +192,7 @@ export function DemoClient() {
 
             <Link
               href={linkFor("/dashboard/start?category=visa&visa=f1")}
+              rel="nofollow"
               className="flex items-center justify-between rounded-2xl bg-[#0F766E] p-6 text-left text-white shadow-sm transition hover:bg-[#0D5F58]"
             >
               <div>
@@ -208,6 +211,7 @@ export function DemoClient() {
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <Link
               href={linkFor("/dashboard/start?category=job")}
+              rel="nofollow"
               className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
             >
               <span className="inline-flex items-center gap-2">
@@ -219,6 +223,7 @@ export function DemoClient() {
 
             <Link
               href={linkFor("/dashboard/start?category=academic")}
+              rel="nofollow"
               className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
             >
               <span className="inline-flex items-center gap-2">
@@ -230,6 +235,7 @@ export function DemoClient() {
 
             <Link
               href={linkFor("/dashboard/custom")}
+              rel="nofollow"
               className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
             >
               <span className="inline-flex items-center gap-2">

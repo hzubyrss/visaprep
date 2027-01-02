@@ -85,6 +85,7 @@ export function AffiliateLandingView({ theme }: { theme: AffiliateBrandTheme }) 
           <div className="flex items-center gap-2.5">
             <Link
               href="/affiliate/login"
+              rel="nofollow"
               className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 sm:px-4 sm:text-sm"
             >
               Affiliate Login
@@ -92,6 +93,7 @@ export function AffiliateLandingView({ theme }: { theme: AffiliateBrandTheme }) 
             {registrationEnabled ? (
               <Link
                 href="/affiliate/register"
+                rel="nofollow"
                 className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white shadow-sm transition sm:text-sm ${theme.primaryBgClass} ${theme.primaryHoverClass}`}
               >
                 <span>Join Affiliate Program</span>
@@ -131,6 +133,7 @@ export function AffiliateLandingView({ theme }: { theme: AffiliateBrandTheme }) 
                 {registrationEnabled ? (
                   <Link
                     href="/affiliate/register"
+                    rel="nofollow"
                     className={`inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold shadow-lg transition hover:opacity-95 ${theme.accentPillClass}`}
                   >
                     <span>Join Affiliate Program</span>
@@ -144,6 +147,7 @@ export function AffiliateLandingView({ theme }: { theme: AffiliateBrandTheme }) 
 
                 <Link
                   href="/affiliate/login"
+                  rel="nofollow"
                   className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20"
                 >
                   <span>Affiliate Login</span>
@@ -489,6 +493,7 @@ export function AffiliateLandingView({ theme }: { theme: AffiliateBrandTheme }) 
               {registrationEnabled && (
                 <Link
                   href="/affiliate/register"
+                  rel="nofollow"
                   className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white transition ${theme.primaryBgClass} ${theme.primaryHoverClass}`}
                 >
                   <span>Apply to Join {theme.brandName} Affiliates</span>
@@ -497,6 +502,7 @@ export function AffiliateLandingView({ theme }: { theme: AffiliateBrandTheme }) 
               )}
               <Link
                 href="/affiliate/login"
+                rel="nofollow"
                 className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
                 Existing Partner Login

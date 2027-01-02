@@ -260,12 +260,14 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
               <Link
                 href={user ? "/dashboard" : "/login"}
+                rel="nofollow"
                 className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full border border-[#CBD5E1] bg-white px-4.5 text-sm font-semibold text-[#0F172A] transition hover:bg-slate-50"
               >
                 {user ? "My Account" : "Log In"}
               </Link>
               <Link
                 href={user ? "/dashboard/start?category=visa" : "/login"}
+                rel="nofollow"
                 className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2563EB] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
               >
                 {user ? "Interview Now" : "Get Started Free"}
@@ -277,6 +279,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             <div className="flex items-center gap-2 lg:hidden">
               <Link
                 href={user ? "/dashboard" : "/login"}
+                rel="nofollow"
                 className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-[#2563EB] px-3.5 text-xs font-bold text-white shadow-2xs transition hover:bg-[#1D4ED8]"
               >
                 {user ? "Dashboard" : "Start Free"}
@@ -501,6 +504,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
           <div className="shrink-0 space-y-2 border-t border-slate-100 bg-[#F8FBFF] px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)]">
             <Link
               href={user ? "/dashboard/start?category=visa" : "/login"}
+              rel="nofollow"
               onClick={() => setMobileOpen(false)}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-5 text-sm font-extrabold text-white shadow-[0_10px_24px_-8px_rgba(37,99,235,0.5)] transition hover:brightness-105"
             >
@@ -509,6 +513,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             </Link>
             <Link
               href={user ? "/dashboard" : "/login"}
+              rel="nofollow"
               onClick={() => setMobileOpen(false)}
               className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 text-xs font-bold text-[#0F172A] transition hover:bg-slate-50"
             >

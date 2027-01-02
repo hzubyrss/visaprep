@@ -8,6 +8,7 @@ import { GoogleTagManager } from "@/components/GoogleTagManager";
 import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { AffiliateClickTracker } from "@/components/affiliate/AffiliateClickTracker";
 import { UtmCaptureTracker } from "@/components/UtmCaptureTracker";
+import { getOrganizationSameAsUrls } from "@/config/socials";
 import { SITE_URL } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -21,6 +22,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const activeSameAsUrls = getOrganizationSameAsUrls();
+
 const ORG_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -30,6 +33,7 @@ const ORG_SCHEMA = {
   logo: `${SITE_URL}/icon-192.png`,
   description:
     "Independent AI voice interview simulator for international visa interviews, career hiring panels, and university admissions readiness.",
+  ...(activeSameAsUrls.length > 0 ? { sameAs: activeSameAsUrls } : {}),
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",

@@ -171,10 +171,11 @@ export function HeroPracticeShowcase() {
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
               <Link
                 href={simulatorCtaHref}
+                rel="nofollow"
                 onClick={() => handleStartFeedbackClick(active)}
                 className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full bg-[#0D9488] px-4 py-1.5 text-xs font-extrabold text-white shadow-2xs transition hover:bg-[#0F766E]"
               >
-                <span>Start Instant AI Feedback</span>
+                <span>Start Free 3-Min Voice Diagnostic</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
@@ -326,9 +327,10 @@ export function HeroPracticeShowcase() {
           <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
             <Link
               href={user ? "/dashboard/start?category=visa" : "/register"}
+              rel="nofollow"
               className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-7 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)] transition hover:bg-[#1D4ED8] sm:w-auto"
             >
-              {user ? "Start Interview Now" : "Create Free Account"}
+              {user ? "Start Interview Now" : "Start Free 3-Min Diagnostic"}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link

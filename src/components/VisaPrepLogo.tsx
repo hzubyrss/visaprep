@@ -14,7 +14,7 @@ export function VisaPrepLogo({
   size = "md",
   inverted = false,
 }: VisaPrepLogoProps) {
-  const heightClass = size === "sm" ? "h-9 sm:h-10" : "h-10 sm:h-11";
+  const heightClass = size === "sm" ? "h-8 sm:h-9" : "h-9 sm:h-[42px]";
   const src = inverted
     ? "/images/brand/visaprepai-logo-inverted.webp"
     : "/images/brand/visaprepai-logo.webp";
@@ -23,9 +23,9 @@ export function VisaPrepLogo({
     <span className="inline-flex items-center group">
       <Image
         src={src}
-        alt="VisaPrepAI — Practice, Prepare, Pass with Confidence"
-        width={size === "sm" ? 132 : 148}
-        height={size === "sm" ? 40 : 45}
+        alt="VisaPrep — AI Visa Interview Preparation"
+        width={size === "sm" ? 111 : 130}
+        height={size === "sm" ? 36 : 42}
         unoptimized
         priority={size === "md"}
         className={`${heightClass} w-auto object-contain transition-transform duration-200 group-hover:scale-[1.015]`}

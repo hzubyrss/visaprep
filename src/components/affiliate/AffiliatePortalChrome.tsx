@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React from "react";
+import { VisaPrepLogo } from "@/components/VisaPrepLogo";
 import type { AffiliateBrandTheme } from "@/lib/affiliate-types";
 
 export function AffiliatePortalHeader({
@@ -15,28 +16,39 @@ export function AffiliatePortalHeader({
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
-          <Link href="/affiliate" className="flex items-center gap-2.5">
-            <span
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black text-white shadow-sm ${theme.primaryBgClass}`}
-            >
-              {theme.tenant === "galkar" ? "GK" : "VP"}
-            </span>
-            <div className="leading-tight">
-              <div className="flex items-center gap-2">
-                <span className="text-base font-extrabold tracking-tight text-[#0F172A] sm:text-lg">
-                  {theme.brandName}
-                </span>
-                <span
-                  className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${theme.badgeClass}`}
-                >
-                  Partners
-                </span>
-              </div>
-              <p className="hidden text-[11px] text-slate-500 sm:block">
-                Official Affiliate &amp; Partner Portal
-              </p>
+          {theme.tenant === "visaprep" ? (
+            <div className="flex items-center gap-2.5">
+              <VisaPrepLogo href="/affiliate" size="sm" showSubtitle={false} />
+              <span
+                className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${theme.badgeClass}`}
+              >
+                Partners
+              </span>
             </div>
-          </Link>
+          ) : (
+            <Link href="/affiliate" className="flex items-center gap-2.5">
+              <span
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black text-white shadow-sm ${theme.primaryBgClass}`}
+              >
+                GK
+              </span>
+              <div className="leading-tight">
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-extrabold tracking-tight text-[#0F172A] sm:text-lg">
+                    {theme.brandName}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${theme.badgeClass}`}
+                  >
+                    Partners
+                  </span>
+                </div>
+                <p className="hidden text-[11px] text-slate-500 sm:block">
+                  Official Affiliate &amp; Partner Portal
+                </p>
+              </div>
+            </Link>
+          )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">

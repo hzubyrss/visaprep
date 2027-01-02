@@ -6,7 +6,7 @@ export const metadata: Metadata = buildPageMetadata({
   title: "F-1 Visa Interview Questions & Practice",
   description:
     "Practice US F-1 student visa interviews out loud. Rehearse university fit, Form I-20 funding breakdown, and post-graduation home career goals.",
-  path: "/visa-interview/usa/f1",
+  path: "/f1-visa",
   image: "/images/landing/f1-hero-bg.webp",
   imageAlt: "University applicant rehearsing US F-1 student visa questions out loud",
 });
@@ -14,7 +14,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function UsF1Page() {
   return (
     <VisaTrackLanding
-      canonicalPath="/visa-interview/usa/f1"
+      canonicalPath="/f1-visa"
       heroVariant="product"
       productPreviewSrc="/media/screenshots/visaprep-report.webp"
       breadcrumbs={[
@@ -156,7 +156,7 @@ export default function UsF1Page() {
       ]}
       relatedTracks={[
         {
-          href: "/visa-interview/usa/b1-b2",
+          href: "/b1-b2-visa",
           label: "US B1/B2 Visitor Visa Prep",
           desc: "Tourism, business trips & family visit rehearsal",
         },

@@ -8,6 +8,8 @@ import { BLOG_POSTS, formatBlogDate } from "@/lib/blog-posts";
 import { buildPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = buildPageMetadata({
   title: "Visa Interview Tips & Guides | VisaPrepAI Blog",
   absoluteTitle: true,
@@ -27,7 +29,7 @@ const BLOG_CATEGORIES = [
 const BEFORE_PRACTICE_CHECKLISTS = [
   {
     title: "US B1/B2 & Short-Stay Visitor Checklist",
-    trackHref: "/visa-interview/usa/b1-b2",
+    trackHref: "/b1-b2-visa",
     trackLabel: "Open B1/B2 Simulator",
     items: [
       "Confirm your spoken arrival city, hotel stay, and return date match your submitted DS-160 or Schengen itinerary.",
@@ -38,7 +40,7 @@ const BEFORE_PRACTICE_CHECKLISTS = [
   },
   {
     title: "Student Visa Checklist (F-1, UK CAS, Canada & Australia GS)",
-    trackHref: "/visa-interview/usa/f1",
+    trackHref: "/f1-visa",
     trackLabel: "Open F-1 & Student Hub",
     items: [
       "Name 2–3 core curriculum modules or labs and explain how they extend your prior degree or work history.",

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Clock, HelpCircle, ShieldCheck } from "lucide-react";
+import { Building2, Clock, ExternalLink, HelpCircle, ShieldCheck, Users } from "lucide-react";
 import { ContactFormClient } from "@/components/ContactFormClient";
 import { HeroBackgroundBackdrop } from "@/components/HeroBackgroundBackdrop";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getActiveSocialLinks } from "@/config/socials";
 import { buildPageMetadata } from "@/lib/seo";
 import { SITE_DOMAIN, SITE_URL } from "@/lib/site";
 
@@ -117,6 +118,7 @@ export default function ContactPage() {
                 review directly inside{" "}
                 <Link
                   href="/login?next=/dashboard/settings"
+                  rel="nofollow"
                   className="font-semibold text-[#2563EB] hover:underline"
                 >
                   Privacy &amp; Settings
@@ -124,6 +126,33 @@ export default function ContactPage() {
                 .
               </p>
             </div>
+
+            {getActiveSocialLinks().length > 0 && (
+              <div className="rounded-3xl border border-[#DBEAFE] bg-gradient-to-br from-[#EFF6FF] to-white p-6 shadow-2xs">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                  <Users className="h-4 w-4 text-[#2563EB]" />
+                  Follow &amp; Join Our Visa Prep Community
+                </div>
+                <p className="mt-1.5 text-xs leading-5 text-slate-600">
+                  Watch daily spoken answer breakdowns and connect with fellow applicants preparing
+                  for embassy interviews.
+                </p>
+                <div className="mt-3.5 flex flex-wrap gap-2">
+                  {getActiveSocialLinks().map((social) => (
+                    <a
+                      key={social.id}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#BFDBFE] bg-white px-3 py-1.5 text-xs font-bold text-[#1D4ED8] shadow-2xs transition hover:border-[#2563EB] hover:bg-[#EFF6FF]"
+                    >
+                      <span>{social.shortLabel}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="rounded-3xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
               <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">

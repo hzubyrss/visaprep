@@ -47,7 +47,10 @@ export default function UkVisaPage() {
         { label: "Typical Format", value: "Structured Video / Audio Credibility Interview" },
         { label: "Key Document Base", value: "CAS Letter, Sponsor Funds, Course Syllabus" },
         { label: "Critical Assessment", value: "Specific knowledge of modules & living costs" },
-        { label: "Practice Access", value: "Web Browser + Android Mobile App" },
+        {
+          label: "Practice Access",
+          value: "Mobile Browser Web App (Android & iOS — No Download Needed)",
+        },
       ]}
       focusSectionTitle="What UKVI Interviewers Expect From Genuine Applicants"
       focusSectionSubtitle="Generic statements about UK reputation aren't enough—demonstrate thorough personal research into your university and budget."
@@ -150,7 +153,7 @@ export default function UkVisaPage() {
       ]}
       relatedTracks={[
         {
-          href: "/visa-interview/usa/f1",
+          href: "/f1-visa",
           label: "US F-1 Student Visa Prep",
           desc: "Compare U.S. Form I-20 & consular F-1 prep",
         },

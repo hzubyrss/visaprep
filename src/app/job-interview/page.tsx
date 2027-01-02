@@ -115,7 +115,7 @@ const FAQS = [
   },
   {
     q: "Do job interview tracks use the same account credits as visa interview practice?",
-    a: "Yes. One Email OTP account unlocks both our primary visa interview tracks and all career/custom interview modes using your shared Pro, Premium, or Credit Pack balance.",
+    a: "Yes. One account unlocks both our primary visa interview tracks and all career/custom interview modes using your shared One-Time Credit Pack ($5–$39), Starter ($19/mo), or Pro ($49/mo) balance.",
   },
 ];
 
@@ -201,6 +201,7 @@ export default function JobInterviewHubPage() {
                 </div>
                 <Link
                   href={f.slug ? `/job-interview/${f.slug}` : "/register?next=%2Fdashboard%2Fjobs"}
+                  rel={f.slug ? undefined : "nofollow"}
                   className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] hover:underline"
                 >
                   {f.slug ? `Explore ${f.name.split(" ")[0]} Guide` : "Practice this field"}
@@ -264,6 +265,7 @@ export default function JobInterviewHubPage() {
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/register?next=%2Fdashboard%2Fcustom"
+                    rel="nofollow"
                     className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8]"
                   >
                     Open Custom Studio <ArrowRight className="h-4 w-4" />

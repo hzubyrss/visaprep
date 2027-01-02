@@ -18,7 +18,7 @@ export function MobilePracticeShowcase() {
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1D4ED8] shadow-2xs">
               <Smartphone className="h-3.5 w-3.5 text-[#2563EB]" />
-              Mobile-Friendly Web Experience
+              Mobile Browser Web App (Android &amp; iOS &mdash; No Download Needed)
             </div>
             <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-[36px] sm:leading-[1.15]">
               Practice on Mobile
@@ -31,6 +31,7 @@ export function MobilePracticeShowcase() {
             <div className="mt-6 grid grid-cols-1 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
               <Link
                 href="/register"
+                rel="nofollow"
                 className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8] sm:w-auto"
               >
                 Open Mobile Web App

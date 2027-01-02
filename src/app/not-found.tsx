@@ -50,8 +50,8 @@ export default function NotFound() {
 
         <div className="mt-10 grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2">
           {[
-            { href: "/visa-interview/usa/b1-b2", label: "US B1/B2 Visitor Visa Prep" },
-            { href: "/visa-interview/usa/f1", label: "US F-1 Student Visa Prep" },
+            { href: "/b1-b2-visa", label: "US B1/B2 Visitor Visa Prep" },
+            { href: "/f1-visa", label: "US F-1 Student Visa Prep" },
             { href: "/visa-interview/uk", label: "UK Student & Visitor Visa Prep" },
             { href: "/visa-interview/canada", label: "Canada Study Permit & TRV Prep" },
             { href: "/visa-interview/australia", label: "Australia Subclass 500 & 600 Prep" },

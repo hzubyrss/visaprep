@@ -6,7 +6,7 @@ export const metadata: Metadata = buildPageMetadata({
   title: "B1/B2 Visa Interview Questions & Practice",
   description:
     "Prepare for your US B1/B2 tourist or business visa interview with realistic AI voice practice, DS-160 consistency checks, and sample answers.",
-  path: "/visa-interview/usa/b1-b2",
+  path: "/b1-b2-visa",
   image: "/images/landing/b1b2-hero-bg.webp",
   imageAlt: "Applicant practicing US B1/B2 tourist and business visa answers on VisaPrepAI",
 });
@@ -14,7 +14,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function UsB1B2Page() {
   return (
     <VisaTrackLanding
-      canonicalPath="/visa-interview/usa/b1-b2"
+      canonicalPath="/b1-b2-visa"
       heroVariant="cinematic"
       breadcrumbs={[
         { label: "Home", href: "/" },
@@ -155,7 +155,7 @@ export default function UsB1B2Page() {
       ]}
       relatedTracks={[
         {
-          href: "/visa-interview/usa/f1",
+          href: "/f1-visa",
           label: "US F-1 Student Visa Prep",
           desc: "University fit, Form I-20 funding & return career logic",
         },

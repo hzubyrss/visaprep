@@ -200,7 +200,7 @@ const USA_LANDING_CONFIG: LandingPageConfig = {
           "Answer realistic embassy prompts by voice at true consular pacing. If an answer sounds vague or leaves a gap, the AI officer immediately asks a targeted follow-up question.",
         durationNote: "3–8 min session",
         bullets: [
-          "Natural hands-free voice conversation on Web or Android",
+          "Natural hands-free voice conversation on Desktop or Mobile Browser Web App (Android & iOS — No Download Needed)",
           "Simulates skeptical clarification probes on funding & ties",
         ],
         screenshotSrc: "/media/screenshots/visaprep-interview-room.webp",
@@ -301,14 +301,14 @@ const USA_LANDING_CONFIG: LandingPageConfig = {
   },
   productShowcase: {
     eyebrow: "Inside the VisaPrepAI Experience",
-    title: "Built for Realistic Spoken Practice—On Desktop Web & Android",
+    title: "Built for Realistic Spoken Practice—Desktop & Mobile Browser Web App",
     subtitle:
       "Inspect actual product screens from the VisaPrepAI simulator. Every session adapts to your visa category, tracks answer clarity over repeat runs, and helps you refine weak spots before appointment morning.",
     highlights: [
       "Realistic AI consular voices with adaptive follow-up questioning",
       "Instant transcripts, consistency checks & personalized coaching tips",
-      "Practice in English or prepare your ideas in 10+ support languages",
-      "Single passwordless account works seamlessly across Web & Android",
+      "Practice in all 11 supported languages (English, Urdu, Hindi, Arabic, Punjabi & more)",
+      "Mobile Browser Web App (Android & iOS — No Download Needed)",
     ],
     screens: [
       {
@@ -501,7 +501,7 @@ const USA_LANDING_CONFIG: LandingPageConfig = {
       },
       {
         q: "Which U.S. visa tracks are included inside VisaPrepAI?",
-        a: "VisaPrepAI supports dedicated preparation setups for US B1/B2 Visitor, F-1 Student, J-1 Exchange, and H-1B/L-1 employment interviews across both Web and Android.",
+        a: "VisaPrepAI supports dedicated preparation setups for US B1/B2 Visitor, F-1 Student, J-1 Exchange, C1/D Crewmember, and H-1B/L-1 employment interviews across desktop and our Mobile Browser Web App (Android & iOS — No Download Needed).",
       },
       {
         q: "What should I avoid bringing or saying at the consular window?",
@@ -537,8 +537,8 @@ const USA_LANDING_CONFIG: LandingPageConfig = {
       location: "usa_final_cta_pricing",
     },
     reassurancePoints: [
-      "Free passwordless account setup",
-      "Web & Android mobile access",
+      "1 Free 3-Min Diagnostic included",
+      "Mobile Browser Web App (Android & iOS — No Download Needed)",
       "11 supported practice languages",
     ],
     backgroundImageSrc: "/marketing/cta_airplane_sky.webp",

@@ -81,7 +81,7 @@ const FAQS = [
   },
   {
     q: "Is creating an account free, and how do interview credits work?",
-    a: "Creating your Email OTP account, saving your visa profile, reading all guides, and trying the interactive browser demo are completely free. Live two-way AI voice sessions use credits from a Pro or Premium plan or a one-time Credit Pack—and any session that fails to connect before speaking begins refunds its credit automatically.",
+    a: "Creating your Free Account ($0) via Google or Email OTP includes 1 Free 3-Minute Diagnostic Voice Round, a saved visa profile, all destination guides, and our interactive /demo preview. Full live two-way AI voice sessions use credits from a One-Time Credit Pack ($5, $15, or $39) or a monthly Starter ($19/month) or Pro ($49/month) plan—and any session that fails to connect before speaking begins refunds its credit automatically.",
   },
   {
     q: "What are the limitations of AI visa interview practice?",
@@ -251,9 +251,9 @@ export default function HowItWorksPage() {
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
                 Rehearse in English, Urdu, Hindi, Arabic, Punjabi, Bengali, Spanish, French, German,
-                Turkish, or Mandarin. If you want to test your underlying reasoning in Urdu or Hindi
-                first—or switch back to crisp English mid-call—the AI interviewer transitions
-                professionally while staying strictly on your visa interview track.
+                Portuguese, or Mandarin Chinese. If you want to test your underlying reasoning in
+                Urdu or Hindi first—or switch back to crisp English mid-call—the AI interviewer
+                transitions professionally while staying strictly on your visa interview track.
               </p>
             </div>
 
