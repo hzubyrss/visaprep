@@ -81,7 +81,7 @@ export function SiteFooter() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
             {/* Brand Summary */}
             <div className="col-span-2 lg:col-span-4">
-              <VisaPrepLogo size="sm" inverted />
+              <VisaPrepLogo size="md" inverted />
               <p className="mt-4 max-w-sm text-sm leading-7 text-slate-300">
                 AI-powered voice interview preparation for international visa applicants, students,
                 and professionals across {SITE_DOMAIN}. Build clarity before interview day.

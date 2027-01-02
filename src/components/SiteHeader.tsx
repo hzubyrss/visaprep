@@ -138,7 +138,9 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
     <>
       <div
         className={`${
-          overlayHero ? "sticky top-0 z-40 -mb-[68px]" : "sticky top-0 z-40"
+          overlayHero
+            ? "sticky top-0 z-40 -mb-[73px] sm:-mb-[79px]"
+            : "sticky top-0 z-40"
         } border-b border-[#DBEAFE]/75 bg-white/90 backdrop-blur-md`}
       >
         <a
@@ -149,8 +151,8 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
         </a>
 
         <header className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
-          <div className="flex h-[67px] items-center justify-between gap-3">
-            <VisaPrepLogo showSubtitle={false} />
+          <div className="flex h-[72px] items-center justify-between gap-3 sm:h-[78px]">
+            <VisaPrepLogo size="lg" showSubtitle={false} />
 
             {/* Desktop Navigation */}
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary navigation">
